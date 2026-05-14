@@ -1,1 +1,2 @@
-# Bglicken.github.io
+Ben Glicken
+Game Designer
