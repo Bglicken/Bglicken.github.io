@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Ben Glicken — Game Designer">
+  <meta name="color-scheme" content="light dark">
   <title>Ben Glicken | Game Designer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="Ben Glicken home">BG<span>.</span></a>
+    <a class="wordmark" href="index.html" aria-label="Ben Glicken home">BG<span>.</span></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a href="#work">Work</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
+      <a href="about-me.html">About Me</a>
+      <a href="projects.html">Projects</a>
+      <a href="contact-me.html">Contact Me</a>
     </nav>
-    <a class="header-link" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
+    <button class="theme-toggle" type="button" aria-label="Switch color theme">◐ <span>Dark mode</span></button>
   </header>
-
   <main id="home">
     <section class="hero">
       <div class="hero-content">
@@ -28,7 +29,7 @@
         <h1>Ben Glicken:<br><span>Game Designer</span></h1>
         <div class="hero-bottom">
           <p class="placeholder">[ Intro / short description placeholder ]</p>
-          <a class="scroll-link" href="#work">Explore selected work <span aria-hidden="true">↓</span></a>
+          <a class="scroll-link" href="projects.html">Explore selected work <span aria-hidden="true">↗</span></a>
         </div>
       </div>
       <div class="hero-mark" aria-hidden="true">
@@ -38,62 +39,12 @@
         <span class="mark-caption">DESIGN<br>BUILD<br>PLAY</span>
       </div>
     </section>
-
-    <section class="section work-section" id="work">
-      <div class="section-heading">
-        <div><p class="eyebrow">01 / SELECTED WORK</p><h2>Projects<span class="heading-dot">.</span></h2></div>
-        <span class="section-note">[ Section subtitle ]</span>
-      </div>
-      <div class="project-grid">
-        <a class="project-card project-feature" href="#" aria-label="Project one placeholder">
-          <div class="project-art art-one"><span class="art-label">PROJECT 01</span><span class="art-symbol">✳</span></div>
-          <div class="project-meta"><div><h3>[ Project Title ]</h3><p>[ Role / Category ]</p></div><span class="arrow">↗</span></div>
-        </a>
-        <a class="project-card" href="#" aria-label="Project two placeholder">
-          <div class="project-art art-two"><span class="art-label">PROJECT 02</span><span class="art-symbol">◈</span></div>
-          <div class="project-meta"><div><h3>[ Project Title ]</h3><p>[ Role / Category ]</p></div><span class="arrow">↗</span></div>
-        </a>
-        <a class="project-card" href="#" aria-label="Project three placeholder">
-          <div class="project-art art-three"><span class="art-label">PROJECT 03</span><span class="art-symbol">⌘</span></div>
-          <div class="project-meta"><div><h3>[ Project Title ]</h3><p>[ Role / Category ]</p></div><span class="arrow">↗</span></div>
-        </a>
-      </div>
-    </section>
-
-    <section class="section about-section" id="about">
-      <div class="section-heading">
-        <div><p class="eyebrow">02 / PROFILE</p><h2>About<span class="heading-dot">.</span></h2></div>
-      </div>
-      <div class="about-grid">
-        <div class="about-number">BG<span>.</span></div>
-        <div class="placeholder-panel">
-          <p class="placeholder">[ About section placeholder ]</p>
-          <div class="placeholder-rule"></div>
-          <div class="placeholder-columns">
-            <div><span class="mini-label">SKILLS</span><p>[ Skill list ]</p></div>
-            <div><span class="mini-label">TOOLS</span><p>[ Tools list ]</p></div>
-            <div><span class="mini-label">EDUCATION</span><p>[ Education ]</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section contact-section" id="contact">
-      <div class="section-heading">
-        <div><p class="eyebrow">03 / CONTACT</p><h2>Let's connect<span class="heading-dot">.</span></h2></div>
-      </div>
-      <div class="contact-row">
-        <p class="placeholder">[ Contact details placeholder ]</p>
-        <a class="contact-button" href="mailto:your-email@example.com">[ Email ] <span aria-hidden="true">↗</span></a>
-      </div>
+    <section class="home-links" aria-label="Portfolio sections">
+      <a class="home-link" href="about-me.html"><span class="link-index">01</span><span class="link-title">About Me</span><span class="link-arrow">↗</span></a>
+      <a class="home-link" href="projects.html"><span class="link-index">02</span><span class="link-title">Projects</span><span class="link-arrow">↗</span></a>
+      <a class="home-link" href="contact-me.html"><span class="link-index">03</span><span class="link-title">Contact Me</span><span class="link-arrow">↗</span></a>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <span>© <span id="year"></span> BEN GLICKEN</span>
-    <span>[ Footer placeholder ]</span>
-    <a href="#home">BACK TO TOP ↑</a>
-  </footer>
   <script src="script.js"></script>
 </body>
 </html>
