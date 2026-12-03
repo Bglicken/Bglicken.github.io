@@ -151,3 +151,24 @@ h1 span { color: var(--accent); }
 @media (max-width: 760px) {
   .project-grid { grid-template-columns: 1fr; }
 }
+
+
+/* Final project layout refinements */
+.linkedin-icon { width: 17px; height: 17px; }
+.project-grid {
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+.project-card { width: 100%; min-height: 190px; }
+.killer-circuit-card { min-height: 0; }
+.project-card-link { min-height: 142px; padding: 28px; }
+.project-trailer {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.project-trailer iframe { border: 0; }
