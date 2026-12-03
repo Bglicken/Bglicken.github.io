@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Hypixel Skyblock | Ben Glicken</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="index.html" aria-label="Ben Glicken home">BG<span>.</span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="about-me.html">About Me</a>
+      <a href="projects.html" aria-current="page">Projects</a>
+      <a href="contact-me.html">Contact Me</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch color theme">◐ <span>Dark mode</span></button>
+  </header>
+  <main class="subpage-main">
+    <p class="eyebrow"><span class="eyebrow-line"></span> PROJECT / 01</p>
+    <h1>Hypixel Skyblock<span class="heading-dot">.</span></h1>
+    <section class="password-panel" id="password-panel">
+      <p class="placeholder">This project page is password protected.</p>
+      <form id="password-form">
+        <label for="project-password">Password</label>
+        <div class="password-row">
+          <input id="project-password" name="password" type="password" autocomplete="current-password" required>
+          <button class="theme-toggle" type="submit">Unlock</button>
+        </div>
+        <p class="password-error" id="password-error" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="protected-content" id="protected-content" hidden>
+      <h2>Hypixel Skyblock</h2>
+      <p class="placeholder">[ Add your project overview, details, screenshots, and links here. ]</p>
+    </section>
+    <a class="scroll-link back-link" href="projects.html">← Back to projects</a>
+  </main>
+  <script>
+    document.getElementById("password-form").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const entered = document.getElementById("project-password").value;
+      const error = document.getElementById("password-error");
+      if (entered === "Password") {
+        document.getElementById("password-panel").hidden = true;
+        document.getElementById("protected-content").hidden = false;
+        error.textContent = "";
+      } else {
+        error.textContent = "Incorrect password. Please try again.";
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>
