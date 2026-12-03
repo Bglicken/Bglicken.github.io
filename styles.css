@@ -113,3 +113,7 @@ h1 span { color: var(--accent); }
 .password-error { min-height: 18px; margin: 10px 0 0; color: #dc5555; font-size: 12px; }
 .protected-content { max-width: 720px; margin: 38px 0 48px; }
 [hidden] { display: none !important; }
+
+.unlock-button { border: 1px solid var(--accent); border-radius: 3px; color: #fff; background: var(--accent); padding: 10px 15px; cursor: pointer; font: 600 12px "DM Sans", sans-serif; white-space: nowrap; }
+.unlock-button:hover { filter: brightness(1.08); }
+.unlock-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
