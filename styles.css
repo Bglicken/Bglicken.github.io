@@ -449,3 +449,26 @@ h1 span { color: var(--accent); }
   .steam-stat { padding: 14px 12px; }
   .steam-stat .stat-label { font-size: 10px; }
 }
+
+
+/* Steam Workshop project branding */
+.steam-project-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.steam-workshop-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  object-fit: contain;
+}
+@media (max-width: 520px) {
+  .steam-project-title { gap: 9px; }
+  .steam-workshop-logo {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+  }
+}
