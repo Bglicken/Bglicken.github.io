@@ -472,3 +472,24 @@ h1 span { color: var(--accent); }
     flex-basis: 29px;
   }
 }
+
+
+/* Match Steam mark to the site's theme accent and keep it compact */
+.steam-workshop-logo {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  background-color: var(--accent);
+  -webkit-mask: url("https://cdn.simpleicons.org/steam") center / contain no-repeat;
+  mask: url("https://cdn.simpleicons.org/steam") center / contain no-repeat;
+}
+.steam-project-title { gap: 10px; }
+@media (max-width: 520px) {
+  .steam-workshop-logo {
+    width: 20px;
+    height: 20px;
+    flex-basis: 20px;
+  }
+  .steam-project-title { gap: 8px; }
+}
