@@ -493,3 +493,34 @@ h1 span { color: var(--accent); }
   }
   .steam-project-title { gap: 8px; }
 }
+
+
+/* About Me resume and education details */
+.resume-link-row { margin: 28px 0 0; }
+.resume-link { color: var(--ink); }
+.resume-link span { margin-left: 10px; color: var(--accent); }
+.education-school-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.education-school-row h3 { margin: 0; }
+.ucf-logo {
+  display: block;
+  width: 52px;
+  height: 42px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+.education-class-year {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+@media (max-width: 430px) {
+  .ucf-logo { width: 44px; height: 36px; }
+  .education-school-row { gap: 12px; }
+}
