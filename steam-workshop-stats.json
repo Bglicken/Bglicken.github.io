@@ -1,0 +1,60 @@
+{
+  "updated_at": "2026-12-05T00:00:00+00:00",
+  "source": "Public Steam Community Workshop item pages",
+  "aggregation_note": "Visitors and subscribers are summed across items. The visitor total is per-item unique visitors, not deduplicated people across the entire profile.",
+  "items": [
+    {
+      "id": "3669388196",
+      "title": "1945 Armor & Artillery Tech",
+      "unique_visitors": 4296,
+      "subscriptions": 474,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3669388196"
+    },
+    {
+      "id": "3642497243",
+      "title": "1945 Extended Tech",
+      "unique_visitors": 10894,
+      "subscriptions": 1466,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3642497243"
+    },
+    {
+      "id": "2971770354",
+      "title": "1944 Navy & Air Tech",
+      "unique_visitors": 12599,
+      "subscriptions": 1630,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2971770354"
+    },
+    {
+      "id": "2959477674",
+      "title": "1945 Infantry & Support Tech",
+      "unique_visitors": 23419,
+      "subscriptions": 2411,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2959477674"
+    },
+    {
+      "id": "2928351334",
+      "title": "1945 Industry & Electronics Tech",
+      "unique_visitors": 20033,
+      "subscriptions": 2414,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2928351334"
+    },
+    {
+      "id": "2880394027",
+      "title": "The Breaking Bad Mod",
+      "unique_visitors": 5914,
+      "subscriptions": 210,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2880394027"
+    },
+    {
+      "id": "2859278955",
+      "title": "General's Corner (Multiplayer)",
+      "unique_visitors": 1492,
+      "subscriptions": 30,
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2859278955"
+    }
+  ],
+  "totals": {
+    "unique_item_visitors": 78647,
+    "subscriptions": 8635
+  }
+}
