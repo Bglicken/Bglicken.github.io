@@ -43,8 +43,6 @@
       </div>
       <div class="market-summary">
         <article class="market-stat"><span class="stat-label">Products tracked</span><strong id="bazaar-count">—</strong></article>
-        <article class="market-stat"><span class="stat-label">Average spread</span><strong id="bazaar-average-spread">—</strong></article>
-        <article class="market-stat"><span class="stat-label">Best raw spread</span><strong id="bazaar-best-spread">—</strong></article>
       </div>
       <div class="market-table-wrap">
         <div class="market-table-heading">
@@ -126,12 +124,6 @@
         if (!Array.isArray(payload.products)) throw new Error(payload.error || "Unexpected data format");
         bazaarProducts = payload.products;
         document.getElementById("bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
-        const spreads = bazaarProducts.map(item => Number(item.spread)).filter(Number.isFinite);
-        const positiveSpreads = spreads.filter(value => value > 0);
-        document.getElementById("bazaar-average-spread").textContent = spreads.length
-          ? money(spreads.reduce((sum, value) => sum + value, 0) / spreads.length) : "—";
-        document.getElementById("bazaar-best-spread").textContent = positiveSpreads.length
-          ? money(Math.max(...positiveSpreads)) : "—";
         renderBazaarTable();
         const fetchedAt = new Date();
         status.textContent = "Connected";
@@ -198,7 +190,14 @@
       startRefreshCooldown();
       loadBazaarData();
     });
+    // Start the first page-view cooldown, while preserving any active cooldown
+    // from a previous visit or page reload.
+    const existingCooldown = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
+    if (existingCooldown <= Date.now()) {
+      localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
+    }
     updateRefreshCooldown();
+    cooldownInterval = setInterval(updateRefreshCooldown, 250);
     loadBazaarData();
   </script>
   <script src="script.js"></script>
