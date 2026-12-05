@@ -37,12 +37,9 @@
     </nav>
 
     <section class="dashboard-view" id="view-dashboard">
-      <div class="dashboard-section-heading">
-        <div><p class="eyebrow">MARKET OVERVIEW</p><h2>Bazaar market</h2></div>
-        <div class="market-actions">
-          <span class="data-status" id="bazaar-status" role="status">Connecting to Bazaar data…</span>
-          <button class="dashboard-action" id="refresh-bazaar" type="button">Refresh data</button>
-        </div>
+      <div class="dashboard-section-heading bazaar-heading-row">
+        <div class="bazaar-heading-copy"><p class="eyebrow">MARKET OVERVIEW</p><h2 id="bazaar-heading">Bazaar Market Data <span class="last-updated" id="bazaar-last-updated">— Last Updated: Waiting for data</span></h2><span class="data-status" id="bazaar-status" role="status">Connecting to Bazaar data…</span></div>
+        <button class="dashboard-action refresh-action" id="refresh-bazaar" type="button">↻ <span id="refresh-label">Refresh Data</span></button>
       </div>
       <div class="market-summary">
         <article class="market-stat"><span class="stat-label">Products tracked</span><strong id="bazaar-count">—</strong></article>
@@ -80,6 +77,9 @@
   <script>
     const BAZAAR_ENDPOINT = "https://script.google.com/macros/s/AKfycbw83u16LbULxD6u1MvzB7eVV9fI1Cj7RMaWZvBshXeeMUfLi5VqwERlPsIac5CEMrjk/exec";
     let bazaarProducts = [];
+    const REFRESH_COOLDOWN_MS = 60000;
+    const REFRESH_COOLDOWN_KEY = "bglickenBazaarRefreshAvailableAt";
+    let cooldownInterval = null;
 
     const money = value => Number.isFinite(Number(value))
       ? Number(value).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 })
@@ -133,8 +133,10 @@
         document.getElementById("bazaar-best-spread").textContent = positiveSpreads.length
           ? money(Math.max(...positiveSpreads)) : "—";
         renderBazaarTable();
-        status.textContent = "Connected · " + new Date().toLocaleTimeString();
-        document.getElementById("bazaar-updated").textContent = "Loaded " + bazaarProducts.length.toLocaleString() + " products. Data reflects the most recent spreadsheet refresh.";
+        const fetchedAt = new Date();
+        status.textContent = "Connected";
+        document.getElementById("bazaar-last-updated").textContent = "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+        document.getElementById("bazaar-updated").textContent = "Loaded " + bazaarProducts.length.toLocaleString() + " products. Timestamp reflects when this dashboard last retrieved the latest available spreadsheet data.";
       } catch (error) {
         status.textContent = "Could not load Bazaar data";
         status.classList.add("is-error");
@@ -142,8 +144,40 @@
           '<tr><td colspan="6" class="table-message">Unable to retrieve Bazaar data. Check the Apps Script deployment permissions and browser CORS access, then try again.</td></tr>';
         document.getElementById("bazaar-updated").textContent = error.message;
       } finally {
-        button.disabled = false;
+        if (!button.dataset.coolingDown) button.disabled = false;
       }
+    }
+
+    function updateRefreshCooldown() {
+      const button = document.getElementById("refresh-bazaar");
+      const label = document.getElementById("refresh-label");
+      const availableAt = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
+      const remainingMs = availableAt - Date.now();
+      if (remainingMs <= 0) {
+        if (cooldownInterval) clearInterval(cooldownInterval);
+        cooldownInterval = null;
+        localStorage.removeItem(REFRESH_COOLDOWN_KEY);
+        delete button.dataset.coolingDown;
+        button.disabled = false;
+        button.style.setProperty("--cooldown-progress", "0%");
+        label.textContent = "Refresh Data";
+        button.setAttribute("aria-label", "Refresh Bazaar data");
+        return;
+      }
+      const remainingSeconds = Math.ceil(remainingMs / 1000);
+      const elapsedPercent = 100 - (remainingMs / REFRESH_COOLDOWN_MS * 100);
+      button.dataset.coolingDown = "true";
+      button.disabled = true;
+      button.style.setProperty("--cooldown-progress", elapsedPercent + "%");
+      label.textContent = "Available in " + remainingSeconds + "s";
+      button.setAttribute("aria-label", "Refresh Bazaar data available in " + remainingSeconds + " seconds");
+    }
+
+    function startRefreshCooldown() {
+      localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
+      if (cooldownInterval) clearInterval(cooldownInterval);
+      updateRefreshCooldown();
+      cooldownInterval = setInterval(updateRefreshCooldown, 250);
     }
 
     document.querySelectorAll(".dashboard-tab").forEach(tab => {
@@ -159,7 +193,12 @@
       });
     });
     document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
-    document.getElementById("refresh-bazaar").addEventListener("click", loadBazaarData);
+    document.getElementById("refresh-bazaar").addEventListener("click", () => {
+      if (document.getElementById("refresh-bazaar").disabled) return;
+      startRefreshCooldown();
+      loadBazaarData();
+    });
+    updateRefreshCooldown();
     loadBazaarData();
   </script>
   <script src="script.js"></script>
