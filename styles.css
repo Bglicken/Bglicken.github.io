@@ -658,3 +658,33 @@ h1 span { color: var(--accent); }
     padding: 11px 12px;
   }
 }
+
+
+/* Click-to-sort controls in the Hypixel skin table */
+.skin-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.skin-sort-button:hover,
+.skin-sort-button.is-sorted {
+  color: var(--accent);
+}
+.skin-sort-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.skin-sort-button .sort-indicator {
+  min-width: 9px;
+  color: var(--accent);
+  font-size: 12px;
+}
