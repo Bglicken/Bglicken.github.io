@@ -54,9 +54,12 @@
     </section>
 
     <section class="dashboard-view" id="view-bazaar" hidden>
-    <section class="dashboard-view" id="view-dashboard">
       <div class="dashboard-section-heading bazaar-heading-row">
-        <div class="bazaar-heading-copy"><p class="eyebrow">MARKET OVERVIEW</p><h2 id="bazaar-heading">Bazaar Market Data <span class="last-updated" id="bazaar-last-updated">— Last Updated: Waiting for data</span></h2><span class="data-status" id="bazaar-status" role="status">Connecting to Bazaar data…</span></div>
+        <div class="bazaar-heading-copy">
+          <p class="eyebrow">MARKET OVERVIEW</p>
+          <h2 id="bazaar-heading">Bazaar Market Data <span class="last-updated" id="bazaar-last-updated">— Last Updated: Waiting for data</span></h2>
+          <span class="data-status" id="bazaar-status" role="status">Connecting to Bazaar data…</span>
+        </div>
         <button class="dashboard-action refresh-action" id="refresh-bazaar" type="button">↻ <span id="refresh-label">Refresh Data</span></button>
       </div>
       <div class="market-summary">
@@ -75,9 +78,6 @@
         </div>
         <p class="table-footnote" id="bazaar-updated">Prices are read-only. Trading and profit calculations will be added as the dashboard develops.</p>
       </div>
-    </section>
-
-
     </section>
 
     <section class="dashboard-view" id="view-auction" hidden>
@@ -312,7 +312,7 @@
           '<tr><td colspan="4" class="table-message">Unable to retrieve skin data. Check the Apps Script deployment permissions and try again.</td></tr>';
         document.getElementById("skins-updated").textContent = error.message;
       } finally {
-        button.disabled = false;
+        if (!button.dataset.coolingDown) button.disabled = false;
       }
     }
 
