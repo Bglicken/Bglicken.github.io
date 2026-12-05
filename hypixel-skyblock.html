@@ -32,10 +32,10 @@
 
     <nav class="dashboard-tabs" aria-label="Dashboard sections">
       <button class="dashboard-tab is-active" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
-      <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar</button>
       <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
-      <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
       <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
+      <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar Data</button>
+      <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
     </nav>
 
     <section class="dashboard-view" id="view-dashboard">
@@ -46,10 +46,6 @@
         <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
         <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="overview-skins-count">—</strong></article>
         <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
-      </div>
-      <div class="dashboard-placeholder">
-        <h3>Hypixel SkyBlock market dashboard</h3>
-        <p>Use the tabs above to explore Bazaar prices, tracked skins, and current Auction House listings. Market data is read from your Google Sheets.</p>
       </div>
     </section>
 
@@ -154,14 +150,20 @@
     const REFRESH_COOLDOWN_MS = 60000;
     const cooldownIntervals = { bazaar: null, skins: null, auction: null };
     const cooldownKeys = {
-      bazaar: "bglickenBazaarRefreshAvailableAt",
+      bazaar: "bglickenMarketRefreshAvailableAt",
       skins: "bglickenSkinsRefreshAvailableAt",
-      auction: "bglickenAuctionRefreshAvailableAt"
+      auction: "bglickenMarketRefreshAvailableAt"
     };
 
-    const money = value => Number.isFinite(Number(value))
-      ? Number(value).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 })
-      : "—";
+    const money = value => {
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return "—";
+      const absolute = Math.abs(amount);
+      if (absolute > 1_000_000_000) return "$" + (amount / 1_000_000_000).toFixed(3) + "b";
+      if (absolute > 1_000_000) return "$" + (amount / 1_000_000).toFixed(2) + "m";
+      if (absolute > 1_000) return "$" + (amount / 1_000).toFixed(1) + "k";
+      return amount.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+    };
     const quantity = value => Number.isFinite(Number(value))
       ? Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 })
       : "—";
@@ -385,10 +387,15 @@
     }
 
     function startRefreshCooldown(kind) {
+      const affectedKinds = kind === "bazaar" || kind === "auction"
+        ? ["bazaar", "auction"]
+        : [kind];
       localStorage.setItem(cooldownKeys[kind], String(Date.now() + REFRESH_COOLDOWN_MS));
-      if (cooldownIntervals[kind]) clearInterval(cooldownIntervals[kind]);
-      updateRefreshCooldown(kind);
-      cooldownIntervals[kind] = setInterval(() => updateRefreshCooldown(kind), 250);
+      affectedKinds.forEach(affectedKind => {
+        if (cooldownIntervals[affectedKind]) clearInterval(cooldownIntervals[affectedKind]);
+        updateRefreshCooldown(affectedKind);
+        cooldownIntervals[affectedKind] = setInterval(() => updateRefreshCooldown(affectedKind), 250);
+      });
     }
 
     function initializeRefreshCooldown(kind) {
