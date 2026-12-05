@@ -114,7 +114,7 @@
           <h2>Skins</h2>
           <span class="data-status" id="skins-status" role="status">Connecting to skin data…</span>
         </div>
-        <button class="dashboard-action" id="refresh-skins" type="button">↻ Refresh Skins</button>
+        <button class="dashboard-action refresh-action" id="refresh-skins" type="button">↻ <span id="skins-refresh-label">Refresh Skins</span></button>
       </div>
       <div class="skin-summary-row">
         <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="skins-count">—</strong></article>
@@ -355,7 +355,7 @@
     function updateRefreshCooldown(kind) {
       const config = {
         bazaar: { button: "refresh-bazaar", label: "refresh-label", text: "Refresh Data", aria: "Bazaar data" },
-        skins: { button: "refresh-skins", label: null, text: "Refresh Skins", aria: "skin data" },
+        skins: { button: "refresh-skins", label: "skins-refresh-label", text: "Refresh Skins", aria: "skin data" },
         auction: { button: "refresh-auction", label: "auction-refresh-label", text: "Refresh Data", aria: "Auction data" }
       }[kind];
       const button = document.getElementById(config.button);
@@ -371,7 +371,6 @@
         button.disabled = false;
         button.style.setProperty("--cooldown-progress", "0%");
         if (label) label.textContent = config.text;
-        else button.textContent = "↻ " + config.text;
         button.setAttribute("aria-label", "Refresh " + config.aria);
         return;
       }
@@ -382,7 +381,6 @@
       button.disabled = true;
       button.style.setProperty("--cooldown-progress", elapsedPercent + "%");
       if (label) label.textContent = "Available in " + remainingSeconds + "s";
-      else button.textContent = "↻ Available in " + remainingSeconds + "s";
       button.setAttribute("aria-label", "Refresh " + config.aria + " available in " + remainingSeconds + " seconds");
     }
 
