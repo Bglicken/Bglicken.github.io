@@ -46,6 +46,8 @@
         <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
         <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="overview-skins-count">—</strong></article>
         <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Skins with 1 AH listing</span><strong id="overview-skins-one-ah">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Skins with 0 AH listings</span><strong id="overview-skins-zero-ah">—</strong></article>
       </div>
     </section>
 
@@ -125,7 +127,12 @@
         </div>
         <div class="table-scroll">
           <table class="market-table skin-market-table">
-            <thead><tr><th>Skin</th><th>Maximum stock</th><th>Lowest BIN</th><th>Currently on AH</th></tr></thead>
+            <thead><tr>
+              <th>Skin</th>
+              <th>Maximum stock</th>
+              <th><button class="skin-sort-button" type="button" data-sort="lowestBin" aria-label="Sort by Lowest BIN">Lowest BIN <span class="sort-indicator" aria-hidden="true">↑</span></button></th>
+              <th><button class="skin-sort-button" type="button" data-sort="auctionCount" aria-label="Sort by Currently on AH">Currently on AH <span class="sort-indicator" aria-hidden="true"></span></button></th>
+            </tr></thead>
             <tbody id="skins-table-body"><tr><td colspan="4" class="table-message">Loading skin data…</td></tr></tbody>
           </table>
         </div>
@@ -159,8 +166,8 @@
       const amount = Number(value);
       if (!Number.isFinite(amount)) return "—";
       const absolute = Math.abs(amount);
-      if (absolute > 1_000_000_000) return "$" + (amount / 1_000_000_000).toFixed(3) + "b";
-      if (absolute > 1_000_000) return "$" + (amount / 1_000_000).toFixed(2) + "m";
+      if (absolute >= 1_000_000_000) return "$" + (amount / 1_000_000_000).toFixed(3) + "b";
+      if (absolute >= 1_000_000) return "$" + (amount / 1_000_000).toFixed(2) + "m";
       if (absolute > 1_000) return "$" + (amount / 1_000).toFixed(1) + "k";
       return amount.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
     };
@@ -187,6 +194,22 @@
         </tr>`).join("");
     }
 
+    let skinSort = { key: "lowestBin", direction: "asc" };
+
+    function updateSkinSortIndicators() {
+      document.querySelectorAll(".skin-sort-button").forEach(button => {
+        const active = button.dataset.sort === skinSort.key;
+        const indicator = button.querySelector(".sort-indicator");
+        indicator.textContent = active
+          ? (skinSort.direction === "asc" ? "↑" : "↓")
+          : "";
+        button.classList.toggle("is-sorted", active);
+        button.setAttribute("aria-sort", active
+          ? (skinSort.direction === "asc" ? "ascending" : "descending")
+          : "none");
+      });
+    }
+
     function renderSkinsTable() {
       const query = document.getElementById("skins-search").value.trim().toLowerCase();
       const stock500 = document.getElementById("skins-stock-500").checked;
@@ -201,11 +224,21 @@
             (stock1000 && Number(item.maxStock) > 500 && Number(item.maxStock) <= 1000);
         })
         .filter(item => !excludeZero || Number(item.lowestBin) > 0)
-        .sort((a, b) => Number(a.lowestBin) - Number(b.lowestBin) ||
-          String(a.name).localeCompare(String(b.name)));
+        .sort((a, b) => {
+          const aValue = Number(a[skinSort.key]);
+          const bValue = Number(b[skinSort.key]);
+          const aValid = Number.isFinite(aValue);
+          const bValid = Number.isFinite(bValue);
+          if (aValid !== bValid) return aValid ? -1 : 1;
+          if (aValid && aValue !== bValue) {
+            return (aValue - bValue) * (skinSort.direction === "asc" ? 1 : -1);
+          }
+          return String(a.name).localeCompare(String(b.name));
+        });
 
       const body = document.getElementById("skins-table-body");
       document.getElementById("skins-filtered-count").textContent = quantity(filtered.length);
+      updateSkinSortIndicators();
 
       if (!filtered.length) {
         body.innerHTML = '<tr><td colspan="4" class="table-message">No skins match these filters.</td></tr>';
@@ -301,6 +334,12 @@
         skinItems = payload.skins;
         document.getElementById("skins-count").textContent = quantity(skinItems.length);
         document.getElementById("overview-skins-count").textContent = quantity(skinItems.length);
+        document.getElementById("overview-skins-one-ah").textContent = quantity(
+          skinItems.filter(item => Number(item.auctionCount) === 1).length
+        );
+        document.getElementById("overview-skins-zero-ah").textContent = quantity(
+          skinItems.filter(item => Number(item.auctionCount) === 0).length
+        );
         renderSkinsTable();
         status.textContent = "Connected";
         document.getElementById("skins-updated").textContent =
@@ -425,6 +464,17 @@
     document.getElementById("skins-stock-500").addEventListener("change", renderSkinsTable);
     document.getElementById("skins-stock-1000").addEventListener("change", renderSkinsTable);
     document.getElementById("skins-exclude-zero").addEventListener("change", renderSkinsTable);
+    document.querySelectorAll(".skin-sort-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        if (skinSort.key === key) {
+          skinSort.direction = skinSort.direction === "asc" ? "desc" : "asc";
+        } else {
+          skinSort = { key, direction: "asc" };
+        }
+        renderSkinsTable();
+      });
+    });
 
     document.getElementById("refresh-bazaar").addEventListener("click", () => {
       if (document.getElementById("refresh-bazaar").disabled) return;
