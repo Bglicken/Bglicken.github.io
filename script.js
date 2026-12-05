@@ -10,3 +10,26 @@ document.querySelectorAll(".trailer-unmute").forEach((button) => {
     button.classList.add("is-hidden");
   });
 });
+
+
+// Load the most recently published Steam Workshop statistics.
+(async () => {
+  const visitors = document.getElementById("steam-unique-visitors");
+  const subscribers = document.getElementById("steam-subscriptions");
+  const updated = document.getElementById("steam-stats-updated");
+  if (!visitors || !subscribers || !updated) return;
+
+  try {
+    const response = await fetch("steam-workshop-stats.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("Statistics file unavailable");
+    const stats = await response.json();
+    visitors.textContent = Number(stats.totals.unique_item_visitors).toLocaleString();
+    subscribers.textContent = Number(stats.totals.subscriptions).toLocaleString();
+    const date = new Date(stats.updated_at);
+    updated.textContent = "Last updated " + date.toLocaleDateString(undefined, {
+      year: "numeric", month: "long", day: "numeric"
+    }) + " · Updates weekly";
+  } catch (error) {
+    updated.textContent = "Showing the latest published statistics; refresh unavailable.";
+  }
+})();
