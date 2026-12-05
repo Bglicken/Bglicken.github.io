@@ -415,3 +415,37 @@ h1 span { color: var(--accent); }
 .market-summary {
   grid-template-columns: minmax(180px, 260px);
 }
+
+
+/* Steam Workshop project statistics */
+.steam-workshop-card { display: block; padding: 0; overflow: hidden; }
+.steam-workshop-card .project-card-link { min-height: 142px; }
+.steam-workshop-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 0 28px 22px;
+}
+.steam-stat {
+  padding: 17px 18px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.steam-stat .stat-label { margin-bottom: 9px; }
+.steam-stat strong {
+  display: block;
+  font: 700 clamp(23px, 3vw, 32px) "Manrope", sans-serif;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+.steam-stats-updated {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+}
+@media (max-width: 520px) {
+  .steam-workshop-stats { padding: 0 18px 18px; gap: 9px; }
+  .steam-stat { padding: 14px 12px; }
+  .steam-stat .stat-label { font-size: 10px; }
+}
