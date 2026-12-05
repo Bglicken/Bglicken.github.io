@@ -524,3 +524,42 @@ h1 span { color: var(--accent); }
   .ucf-logo { width: 44px; height: 36px; }
   .education-school-row { gap: 12px; }
 }
+
+
+/* About Me resume CTA and official UCF signature */
+.resume-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 22px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 16px;
+  font-variant-caps: all-small-caps;
+  letter-spacing: .09em;
+  line-height: 1.2;
+  transition: background .2s, color .2s, transform .2s;
+}
+.resume-link:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.resume-link span { margin: 0; color: inherit; }
+.ucf-logo {
+  width: 150px;
+  height: auto;
+  max-height: 42px;
+  object-fit: contain;
+}
+:root[data-theme="dark"] .ucf-logo {
+  filter: invert(1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ucf-logo { filter: invert(1); }
+}
+@media (max-width: 430px) {
+  .ucf-logo { width: 118px; max-height: 34px; }
+}
