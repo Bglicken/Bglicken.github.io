@@ -60,8 +60,33 @@
     </section>
 
     <section class="dashboard-view" id="view-skins" hidden>
-      <div class="dashboard-section-heading"><div><p class="eyebrow">PERSONAL MARKET TRACKING</p><h2>Skins</h2></div></div>
-      <div class="dashboard-placeholder"><h3>Skins tracking will live here</h3><p>Your existing Skins data will be connected after the shared market feed is established. This section is reserved for your personal skin holdings, valuations, and performance.</p></div>
+      <div class="dashboard-section-heading">
+        <div>
+          <p class="eyebrow">SKIN MARKET TRACKING</p>
+          <h2>Skins</h2>
+          <span class="data-status" id="skins-status" role="status">Connecting to skin data…</span>
+        </div>
+        <button class="dashboard-action" id="refresh-skins" type="button">↻ Refresh Skins</button>
+      </div>
+      <div class="market-summary">
+        <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="skins-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Matching filters</span><strong id="skins-filtered-count">—</strong></article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="skin-controls">
+          <input class="market-search" id="skins-search" type="search" placeholder="Search skins…" aria-label="Search skins">
+          <label class="skin-filter"><input id="skins-stock-500" type="checkbox"><span>Stock ≤ 500</span></label>
+          <label class="skin-filter"><input id="skins-stock-1000" type="checkbox"><span>Stock 501–1,000</span></label>
+          <label class="skin-filter"><input id="skins-exclude-zero" type="checkbox"><span>Exclude 0-price skins</span></label>
+        </div>
+        <div class="table-scroll">
+          <table class="market-table skin-market-table">
+            <thead><tr><th>Skin</th><th>Maximum stock</th><th>Lowest BIN</th><th>Currently on AH</th></tr></thead>
+            <tbody id="skins-table-body"><tr><td colspan="4" class="table-message">Loading skin data…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-footnote" id="skins-updated">Skin prices and auction counts are read from your Google Sheet.</p>
+      </div>
     </section>
 
     <section class="dashboard-view" id="view-investments" hidden>
@@ -74,6 +99,8 @@
 
   <script>
     const BAZAAR_ENDPOINT = "https://script.google.com/macros/s/AKfycbw83u16LbULxD6u1MvzB7eVV9fI1Cj7RMaWZvBshXeeMUfLi5VqwERlPsIac5CEMrjk/exec";
+    const AUCTION_SKINS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyuvwMntVn1LIk1e9mdRp2_inntBsPP8w6tB542dcLpHaY3HN8rWMhvP8csqPIIwtyJ/exec";
+    let skinItems = [];
     let bazaarProducts = [];
     const REFRESH_COOLDOWN_MS = 60000;
     const REFRESH_COOLDOWN_KEY = "bglickenBazaarRefreshAvailableAt";
@@ -103,6 +130,78 @@
           <td>${quantity(item.sellMovingWeek)}</td>
           <td>${quantity(item.buyMovingWeek)}</td>
         </tr>`).join("");
+    }
+
+    function renderSkinsTable() {
+      const query = document.getElementById("skins-search").value.trim().toLowerCase();
+      const stock500 = document.getElementById("skins-stock-500").checked;
+      const stock1000 = document.getElementById("skins-stock-1000").checked;
+      const excludeZero = document.getElementById("skins-exclude-zero").checked;
+
+      const filtered = skinItems
+        .filter(item => String(item.name || "").toLowerCase().includes(query))
+        .filter(item => {
+          if (!stock500 && !stock1000) return true;
+          return (stock500 && Number(item.maxStock) <= 500) ||
+            (stock1000 && Number(item.maxStock) > 500 && Number(item.maxStock) <= 1000);
+        })
+        .filter(item => !excludeZero || Number(item.lowestBin) > 0)
+        .sort((a, b) => Number(a.lowestBin) - Number(b.lowestBin) ||
+          String(a.name).localeCompare(String(b.name)));
+
+      const body = document.getElementById("skins-table-body");
+      document.getElementById("skins-filtered-count").textContent = quantity(filtered.length);
+
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="4" class="table-message">No skins match these filters.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="market-item-name">${escapeHtml(item.name)}</td>
+          <td>${quantity(item.maxStock)}</td>
+          <td class="spread-value">${Number(item.lowestBin) > 0 ? money(item.lowestBin) : "—"}</td>
+          <td>${quantity(item.auctionCount)}</td>
+        </tr>`).join("");
+    }
+
+    async function loadSkinData() {
+      const status = document.getElementById("skins-status");
+      const button = document.getElementById("refresh-skins");
+      status.textContent = "Updating…";
+      status.classList.remove("is-error");
+      button.disabled = true;
+
+      try {
+        const response = await fetch(AUCTION_SKINS_ENDPOINT, {
+          method: "GET",
+          cache: "no-store",
+          redirect: "follow"
+        });
+        if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
+
+        const payload = await response.json();
+        if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+        if (!Array.isArray(payload.skins)) throw new Error("Skin data was missing from the endpoint response.");
+
+        skinItems = payload.skins;
+        document.getElementById("skins-count").textContent = quantity(skinItems.length);
+        renderSkinsTable();
+        status.textContent = "Connected";
+        document.getElementById("skins-updated").textContent =
+          "Loaded " + skinItems.length.toLocaleString() +
+          " skins. Data endpoint response: " +
+          (payload.servedAt ? new Date(payload.servedAt).toLocaleString() : "timestamp unavailable") + ".";
+      } catch (error) {
+        status.textContent = "Could not load skin data";
+        status.classList.add("is-error");
+        document.getElementById("skins-table-body").innerHTML =
+          '<tr><td colspan="4" class="table-message">Unable to retrieve skin data. Check the Apps Script deployment permissions and try again.</td></tr>';
+        document.getElementById("skins-updated").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
     }
 
     function escapeHtml(value) {
@@ -185,6 +284,11 @@
       });
     });
     document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
+    document.getElementById("skins-search").addEventListener("input", renderSkinsTable);
+    document.getElementById("skins-stock-500").addEventListener("change", renderSkinsTable);
+    document.getElementById("skins-stock-1000").addEventListener("change", renderSkinsTable);
+    document.getElementById("skins-exclude-zero").addEventListener("change", renderSkinsTable);
+    document.getElementById("refresh-skins").addEventListener("click", loadSkinData);
     document.getElementById("refresh-bazaar").addEventListener("click", () => {
       if (document.getElementById("refresh-bazaar").disabled) return;
       startRefreshCooldown();
@@ -199,6 +303,7 @@
     updateRefreshCooldown();
     cooldownInterval = setInterval(updateRefreshCooldown, 250);
     loadBazaarData();
+    loadSkinData();
   </script>
   <script src="script.js"></script>
 </body>
