@@ -32,10 +32,28 @@
 
     <nav class="dashboard-tabs" aria-label="Dashboard sections">
       <button class="dashboard-tab is-active" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
+      <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar</button>
       <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
+      <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
       <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
     </nav>
 
+    <section class="dashboard-view" id="view-dashboard">
+      <div class="dashboard-section-heading">
+        <div><p class="eyebrow">MARKET OVERVIEW</p><h2>Dashboard</h2></div>
+      </div>
+      <div class="market-summary dashboard-overview-stats">
+        <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="overview-skins-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
+      </div>
+      <div class="dashboard-placeholder">
+        <h3>Hypixel SkyBlock market dashboard</h3>
+        <p>Use the tabs above to explore Bazaar prices, tracked skins, and current Auction House listings. Market data is read from your Google Sheets.</p>
+      </div>
+    </section>
+
+    <section class="dashboard-view" id="view-bazaar" hidden>
     <section class="dashboard-view" id="view-dashboard">
       <div class="dashboard-section-heading bazaar-heading-row">
         <div class="bazaar-heading-copy"><p class="eyebrow">MARKET OVERVIEW</p><h2 id="bazaar-heading">Bazaar Market Data <span class="last-updated" id="bazaar-last-updated">— Last Updated: Waiting for data</span></h2><span class="data-status" id="bazaar-status" role="status">Connecting to Bazaar data…</span></div>
@@ -59,6 +77,36 @@
       </div>
     </section>
 
+
+    </section>
+
+    <section class="dashboard-view" id="view-auction" hidden>
+      <div class="dashboard-section-heading bazaar-heading-row">
+        <div class="bazaar-heading-copy">
+          <p class="eyebrow">AUCTION HOUSE MARKET</p>
+          <h2 id="auction-heading">Auction Data <span class="last-updated" id="auction-last-updated">— Last Updated: Waiting for data</span></h2>
+          <span class="data-status" id="auction-status" role="status">Connecting to Auction data…</span>
+        </div>
+        <button class="dashboard-action refresh-action" id="refresh-auction" type="button">↻ <span id="auction-refresh-label">Refresh Data</span></button>
+      </div>
+      <div class="market-summary">
+        <article class="market-stat"><span class="stat-label">Items tracked</span><strong id="auction-count">—</strong></article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="market-table-heading">
+          <div><h3>Lowest BIN prices</h3><p class="placeholder">Latest values collected by your Google Sheet</p></div>
+          <input class="market-search" id="auction-search" type="search" placeholder="Search items…" aria-label="Search Auction items">
+        </div>
+        <div class="table-scroll">
+          <table class="market-table">
+            <thead><tr><th>Item</th><th>Lowest BIN</th></tr></thead>
+            <tbody id="auction-table-body"><tr><td colspan="2" class="table-message">Loading Auction data…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-footnote" id="auction-updated">Prices are read-only and reflect the latest available AuctionPricesTest sheet data.</p>
+      </div>
+    </section>
+
     <section class="dashboard-view" id="view-skins" hidden>
       <div class="dashboard-section-heading">
         <div>
@@ -68,7 +116,7 @@
         </div>
         <button class="dashboard-action" id="refresh-skins" type="button">↻ Refresh Skins</button>
       </div>
-      <div class="market-summary">
+      <div class="skin-summary-row">
         <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="skins-count">—</strong></article>
         <article class="market-stat"><span class="stat-label">Matching filters</span><strong id="skins-filtered-count">—</strong></article>
       </div>
@@ -77,7 +125,7 @@
           <input class="market-search" id="skins-search" type="search" placeholder="Search skins…" aria-label="Search skins">
           <label class="skin-filter"><input id="skins-stock-500" type="checkbox"><span>Stock ≤ 500</span></label>
           <label class="skin-filter"><input id="skins-stock-1000" type="checkbox"><span>Stock 501–1,000</span></label>
-          <label class="skin-filter"><input id="skins-exclude-zero" type="checkbox"><span>Exclude 0-price skins</span></label>
+          <label class="skin-filter"><input id="skins-exclude-zero" type="checkbox" checked><span>Exclude 0-price skins</span></label>
         </div>
         <div class="table-scroll">
           <table class="market-table skin-market-table">
@@ -102,9 +150,14 @@
     const AUCTION_SKINS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyuvwMntVn1LIk1e9mdRp2_inntBsPP8w6tB542dcLpHaY3HN8rWMhvP8csqPIIwtyJ/exec";
     let skinItems = [];
     let bazaarProducts = [];
+    let auctionItems = [];
     const REFRESH_COOLDOWN_MS = 60000;
-    const REFRESH_COOLDOWN_KEY = "bglickenBazaarRefreshAvailableAt";
-    let cooldownInterval = null;
+    const cooldownIntervals = { bazaar: null, skins: null, auction: null };
+    const cooldownKeys = {
+      bazaar: "bglickenBazaarRefreshAvailableAt",
+      skins: "bglickenSkinsRefreshAvailableAt",
+      auction: "bglickenAuctionRefreshAvailableAt"
+    };
 
     const money = value => Number.isFinite(Number(value))
       ? Number(value).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 })
@@ -166,6 +219,64 @@
         </tr>`).join("");
     }
 
+    function renderAuctionTable() {
+      const query = document.getElementById("auction-search").value.trim().toLowerCase();
+      const filtered = auctionItems.filter(item => String(item.name || "").toLowerCase().includes(query));
+      const body = document.getElementById("auction-table-body");
+
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="2" class="table-message">No matching Auction items.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="market-item-name">${escapeHtml(item.name)}</td>
+          <td class="spread-value">${money(item.lowestBin)}</td>
+        </tr>`).join("");
+    }
+
+    async function loadAuctionData() {
+      const status = document.getElementById("auction-status");
+      const button = document.getElementById("refresh-auction");
+      status.textContent = "Updating…";
+      status.classList.remove("is-error");
+      button.disabled = true;
+
+      try {
+        const response = await fetch(AUCTION_SKINS_ENDPOINT, {
+          method: "GET",
+          cache: "no-store",
+          redirect: "follow"
+        });
+        if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
+
+        const payload = await response.json();
+        if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+        if (!Array.isArray(payload.auction)) throw new Error("Auction data was missing from the endpoint response.");
+
+        auctionItems = payload.auction;
+        document.getElementById("auction-count").textContent = quantity(auctionItems.length);
+        document.getElementById("overview-auction-count").textContent = quantity(auctionItems.length);
+        renderAuctionTable();
+        status.textContent = "Connected";
+        const fetchedAt = new Date();
+        document.getElementById("auction-last-updated").textContent =
+          "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+        document.getElementById("auction-updated").textContent =
+          "Loaded " + auctionItems.length.toLocaleString() +
+          " items. Timestamp reflects when this dashboard last retrieved the latest available spreadsheet data.";
+      } catch (error) {
+        status.textContent = "Could not load Auction data";
+        status.classList.add("is-error");
+        document.getElementById("auction-table-body").innerHTML =
+          '<tr><td colspan="2" class="table-message">Unable to retrieve Auction data. Check the Apps Script deployment permissions and try again.</td></tr>';
+        document.getElementById("auction-updated").textContent = error.message;
+      } finally {
+        if (!button.dataset.coolingDown) button.disabled = false;
+      }
+    }
+
     async function loadSkinData() {
       const status = document.getElementById("skins-status");
       const button = document.getElementById("refresh-skins");
@@ -187,6 +298,7 @@
 
         skinItems = payload.skins;
         document.getElementById("skins-count").textContent = quantity(skinItems.length);
+        document.getElementById("overview-skins-count").textContent = quantity(skinItems.length);
         renderSkinsTable();
         status.textContent = "Connected";
         document.getElementById("skins-updated").textContent =
@@ -223,6 +335,7 @@
         if (!Array.isArray(payload.products)) throw new Error(payload.error || "Unexpected data format");
         bazaarProducts = payload.products;
         document.getElementById("bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
+        document.getElementById("overview-bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         renderBazaarTable();
         const fetchedAt = new Date();
         status.textContent = "Connected";
@@ -239,36 +352,54 @@
       }
     }
 
-    function updateRefreshCooldown() {
-      const button = document.getElementById("refresh-bazaar");
-      const label = document.getElementById("refresh-label");
-      const availableAt = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
+    function updateRefreshCooldown(kind) {
+      const config = {
+        bazaar: { button: "refresh-bazaar", label: "refresh-label", text: "Refresh Data", aria: "Bazaar data" },
+        skins: { button: "refresh-skins", label: null, text: "Refresh Skins", aria: "skin data" },
+        auction: { button: "refresh-auction", label: "auction-refresh-label", text: "Refresh Data", aria: "Auction data" }
+      }[kind];
+      const button = document.getElementById(config.button);
+      const label = config.label ? document.getElementById(config.label) : null;
+      const availableAt = Number(localStorage.getItem(cooldownKeys[kind]) || 0);
       const remainingMs = availableAt - Date.now();
+
       if (remainingMs <= 0) {
-        if (cooldownInterval) clearInterval(cooldownInterval);
-        cooldownInterval = null;
-        localStorage.removeItem(REFRESH_COOLDOWN_KEY);
+        if (cooldownIntervals[kind]) clearInterval(cooldownIntervals[kind]);
+        cooldownIntervals[kind] = null;
+        localStorage.removeItem(cooldownKeys[kind]);
         delete button.dataset.coolingDown;
         button.disabled = false;
         button.style.setProperty("--cooldown-progress", "0%");
-        label.textContent = "Refresh Data";
-        button.setAttribute("aria-label", "Refresh Bazaar data");
+        if (label) label.textContent = config.text;
+        else button.textContent = "↻ " + config.text;
+        button.setAttribute("aria-label", "Refresh " + config.aria);
         return;
       }
+
       const remainingSeconds = Math.ceil(remainingMs / 1000);
       const elapsedPercent = 100 - (remainingMs / REFRESH_COOLDOWN_MS * 100);
       button.dataset.coolingDown = "true";
       button.disabled = true;
       button.style.setProperty("--cooldown-progress", elapsedPercent + "%");
-      label.textContent = "Available in " + remainingSeconds + "s";
-      button.setAttribute("aria-label", "Refresh Bazaar data available in " + remainingSeconds + " seconds");
+      if (label) label.textContent = "Available in " + remainingSeconds + "s";
+      else button.textContent = "↻ Available in " + remainingSeconds + "s";
+      button.setAttribute("aria-label", "Refresh " + config.aria + " available in " + remainingSeconds + " seconds");
     }
 
-    function startRefreshCooldown() {
-      localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
-      if (cooldownInterval) clearInterval(cooldownInterval);
-      updateRefreshCooldown();
-      cooldownInterval = setInterval(updateRefreshCooldown, 250);
+    function startRefreshCooldown(kind) {
+      localStorage.setItem(cooldownKeys[kind], String(Date.now() + REFRESH_COOLDOWN_MS));
+      if (cooldownIntervals[kind]) clearInterval(cooldownIntervals[kind]);
+      updateRefreshCooldown(kind);
+      cooldownIntervals[kind] = setInterval(() => updateRefreshCooldown(kind), 250);
+    }
+
+    function initializeRefreshCooldown(kind) {
+      const existingCooldown = Number(localStorage.getItem(cooldownKeys[kind]) || 0);
+      if (existingCooldown <= Date.now()) {
+        localStorage.setItem(cooldownKeys[kind], String(Date.now() + REFRESH_COOLDOWN_MS));
+      }
+      updateRefreshCooldown(kind);
+      cooldownIntervals[kind] = setInterval(() => updateRefreshCooldown(kind), 250);
     }
 
     document.querySelectorAll(".dashboard-tab").forEach(tab => {
@@ -284,26 +415,35 @@
       });
     });
     document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
+    document.getElementById("auction-search").addEventListener("input", renderAuctionTable);
     document.getElementById("skins-search").addEventListener("input", renderSkinsTable);
     document.getElementById("skins-stock-500").addEventListener("change", renderSkinsTable);
     document.getElementById("skins-stock-1000").addEventListener("change", renderSkinsTable);
     document.getElementById("skins-exclude-zero").addEventListener("change", renderSkinsTable);
-    document.getElementById("refresh-skins").addEventListener("click", loadSkinData);
+
     document.getElementById("refresh-bazaar").addEventListener("click", () => {
       if (document.getElementById("refresh-bazaar").disabled) return;
-      startRefreshCooldown();
+      startRefreshCooldown("bazaar");
       loadBazaarData();
     });
-    // Start the first page-view cooldown, while preserving any active cooldown
-    // from a previous visit or page reload.
-    const existingCooldown = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
-    if (existingCooldown <= Date.now()) {
-      localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
-    }
-    updateRefreshCooldown();
-    cooldownInterval = setInterval(updateRefreshCooldown, 250);
+    document.getElementById("refresh-skins").addEventListener("click", () => {
+      if (document.getElementById("refresh-skins").disabled) return;
+      startRefreshCooldown("skins");
+      loadSkinData();
+    });
+    document.getElementById("refresh-auction").addEventListener("click", () => {
+      if (document.getElementById("refresh-auction").disabled) return;
+      startRefreshCooldown("auction");
+      loadAuctionData();
+    });
+
+    // Preserve each market's cooldown across page reloads.
+    initializeRefreshCooldown("bazaar");
+    initializeRefreshCooldown("skins");
+    initializeRefreshCooldown("auction");
     loadBazaarData();
     loadSkinData();
+    loadAuctionData();
   </script>
   <script src="script.js"></script>
 </body>
