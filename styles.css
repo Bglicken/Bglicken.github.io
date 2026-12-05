@@ -409,3 +409,9 @@ h1 span { color: var(--accent); }
   .bazaar-heading-row { column-gap: 7px; }
   .refresh-action { min-width: 104px; padding-inline: 8px; }
 }
+
+
+/* Keep the remaining product-count summary compact */
+.market-summary {
+  grid-template-columns: minmax(180px, 260px);
+}
