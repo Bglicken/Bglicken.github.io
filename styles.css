@@ -616,3 +616,45 @@ h1 span { color: var(--accent); }
     max-width: none;
   }
 }
+
+
+/* SkyBlock market tab refinements */
+.dashboard-overview-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.skin-summary-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin: 0 0 22px;
+}
+.skin-summary-row .market-stat {
+  min-width: 150px;
+  padding: 12px 16px;
+}
+.skin-summary-row .stat-label {
+  margin-bottom: 6px;
+  font-size: 10px;
+}
+.skin-summary-row .market-stat strong {
+  font-size: 21px;
+}
+@media (max-width: 520px) {
+  .dashboard-tabs {
+    gap: 2px;
+    overflow-x: auto;
+  }
+  .dashboard-tab {
+    flex: 0 0 auto;
+    padding-inline: 10px;
+    font-size: 11px;
+  }
+  .dashboard-overview-stats {
+    grid-template-columns: 1fr;
+  }
+  .skin-summary-row .market-stat {
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 11px 12px;
+  }
+}
