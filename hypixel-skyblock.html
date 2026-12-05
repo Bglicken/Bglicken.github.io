@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Hypixel Skyblock | Ben Glicken</title>
+  <meta name="description" content="Bglicken's Hypixel SkyBlock market and portfolio dashboard.">
+  <title>Bglicken's Hypixel Skyblock Dashboard | Ben Glicken</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,39 +22,145 @@
     </nav>
     <button class="theme-toggle" type="button" aria-label="Switch color theme">◐ <span>Dark mode</span></button>
   </header>
-  <main class="subpage-main">
-    <p class="eyebrow"><span class="eyebrow-line"></span> PROJECT / 01</p>
-    <h1>Hypixel Skyblock<span class="heading-dot">.</span></h1>
-    <section class="password-panel" id="password-panel">
-      <p class="placeholder">This project page is password protected.</p>
-      <form id="password-form">
-        <label for="project-password">Password</label>
-        <div class="password-row">
-          <input id="project-password" name="password" type="password" autocomplete="current-password" required>
-          <button class="unlock-button" type="submit">Enter Password</button>
+
+  <main class="subpage-main skyblock-main">
+    <p class="eyebrow"><span class="eyebrow-line"></span> PERSONAL PROJECT / HYPIXEL SKYBLOCK</p>
+    <div class="skyblock-title-row">
+      <img class="hypixel-logo" src="https://hypixel.net/styles/hypixel-v2/images/game-icons/SkyBlock-64.png" alt="Hypixel SkyBlock logo" width="64" height="64">
+      <h1>Bglicken's Hypixel Skyblock Dashboard<span class="heading-dot">.</span></h1>
+    </div>
+
+    <nav class="dashboard-tabs" aria-label="Dashboard sections">
+      <button class="dashboard-tab is-active" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
+      <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
+      <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
+    </nav>
+
+    <section class="dashboard-view" id="view-dashboard">
+      <div class="dashboard-section-heading">
+        <div><p class="eyebrow">MARKET OVERVIEW</p><h2>Bazaar market</h2></div>
+        <div class="market-actions">
+          <span class="data-status" id="bazaar-status" role="status">Connecting to Bazaar data…</span>
+          <button class="dashboard-action" id="refresh-bazaar" type="button">Refresh data</button>
         </div>
-        <p class="password-error" id="password-error" role="alert" aria-live="polite"></p>
-      </form>
+      </div>
+      <div class="market-summary">
+        <article class="market-stat"><span class="stat-label">Products tracked</span><strong id="bazaar-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Average spread</span><strong id="bazaar-average-spread">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Best raw spread</span><strong id="bazaar-best-spread">—</strong></article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="market-table-heading">
+          <div><h3>Bazaar prices</h3><p class="placeholder">Latest values collected by your Google Sheet</p></div>
+          <input class="market-search" id="bazaar-search" type="search" placeholder="Search items…" aria-label="Search Bazaar items">
+        </div>
+        <div class="table-scroll">
+          <table class="market-table">
+            <thead><tr><th>Item</th><th>Buy price</th><th>Sell price</th><th>Spread</th><th>Weekly sell volume</th><th>Weekly buy volume</th></tr></thead>
+            <tbody id="bazaar-table-body"><tr><td colspan="6" class="table-message">Loading Bazaar data…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-footnote" id="bazaar-updated">Prices are read-only. Trading and profit calculations will be added as the dashboard develops.</p>
+      </div>
     </section>
-    <section class="protected-content" id="protected-content" hidden>
-      <h2>Hypixel Skyblock</h2>
-      <p class="placeholder">[ Add your project overview, details, screenshots, and links here. ]</p>
+
+    <section class="dashboard-view" id="view-skins" hidden>
+      <div class="dashboard-section-heading"><div><p class="eyebrow">PERSONAL MARKET TRACKING</p><h2>Skins</h2></div></div>
+      <div class="dashboard-placeholder"><h3>Skins tracking will live here</h3><p>Your existing Skins data will be connected after the shared market feed is established. This section is reserved for your personal skin holdings, valuations, and performance.</p></div>
     </section>
+
+    <section class="dashboard-view" id="view-investments" hidden>
+      <div class="dashboard-section-heading"><div><p class="eyebrow">PERSONAL PORTFOLIO</p><h2>Investments</h2></div></div>
+      <div class="dashboard-placeholder"><h3>Personal investments will live here</h3><p>This section will eventually use private storage rather than the public market-data feed. Your Google Sheets investment records will not be exposed through this Bazaar endpoint.</p></div>
+    </section>
+
     <a class="scroll-link back-link" href="projects.html">← Back to projects</a>
   </main>
+
   <script>
-    document.getElementById("password-form").addEventListener("submit", function (event) {
-      event.preventDefault();
-      const entered = document.getElementById("project-password").value;
-      const error = document.getElementById("password-error");
-      if (entered === "Password") {
-        document.getElementById("password-panel").hidden = true;
-        document.getElementById("protected-content").hidden = false;
-        error.textContent = "";
-      } else {
-        error.textContent = "Incorrect password. Please try again.";
+    const BAZAAR_ENDPOINT = "https://script.google.com/macros/s/AKfycbw83u16LbULxD6u1MvzB7eVV9fI1Cj7RMaWZvBshXeeMUfLi5VqwERlPsIac5CEMrjk/exec";
+    let bazaarProducts = [];
+
+    const money = value => Number.isFinite(Number(value))
+      ? Number(value).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 })
+      : "—";
+    const quantity = value => Number.isFinite(Number(value))
+      ? Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 })
+      : "—";
+
+    function renderBazaarTable() {
+      const query = document.getElementById("bazaar-search").value.trim().toLowerCase();
+      const filtered = bazaarProducts.filter(item => String(item.name || "").toLowerCase().includes(query));
+      const body = document.getElementById("bazaar-table-body");
+      if (!filtered.length) {
+        body.innerHTML = '<tr><td colspan="6" class="table-message">No matching Bazaar items.</td></tr>';
+        return;
       }
+      body.innerHTML = filtered.map(item => `
+        <tr>
+          <td class="market-item-name">${escapeHtml(item.name)}</td>
+          <td>${money(item.buyPrice)}</td>
+          <td>${money(item.sellPrice)}</td>
+          <td class="spread-value">${money(item.spread)}</td>
+          <td>${quantity(item.sellMovingWeek)}</td>
+          <td>${quantity(item.buyMovingWeek)}</td>
+        </tr>`).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    async function loadBazaarData() {
+      const status = document.getElementById("bazaar-status");
+      const button = document.getElementById("refresh-bazaar");
+      status.textContent = "Updating…";
+      status.classList.remove("is-error");
+      button.disabled = true;
+      try {
+        const response = await fetch(BAZAAR_ENDPOINT, { method: "GET", cache: "no-store", redirect: "follow" });
+        if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
+        const payload = await response.json();
+        if (!Array.isArray(payload.products)) throw new Error(payload.error || "Unexpected data format");
+        bazaarProducts = payload.products;
+        document.getElementById("bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
+        const spreads = bazaarProducts.map(item => Number(item.spread)).filter(Number.isFinite);
+        const positiveSpreads = spreads.filter(value => value > 0);
+        document.getElementById("bazaar-average-spread").textContent = spreads.length
+          ? money(spreads.reduce((sum, value) => sum + value, 0) / spreads.length) : "—";
+        document.getElementById("bazaar-best-spread").textContent = positiveSpreads.length
+          ? money(Math.max(...positiveSpreads)) : "—";
+        renderBazaarTable();
+        status.textContent = "Connected · " + new Date().toLocaleTimeString();
+        document.getElementById("bazaar-updated").textContent = "Loaded " + bazaarProducts.length.toLocaleString() + " products. Data reflects the most recent spreadsheet refresh.";
+      } catch (error) {
+        status.textContent = "Could not load Bazaar data";
+        status.classList.add("is-error");
+        document.getElementById("bazaar-table-body").innerHTML =
+          '<tr><td colspan="6" class="table-message">Unable to retrieve Bazaar data. Check the Apps Script deployment permissions and browser CORS access, then try again.</td></tr>';
+        document.getElementById("bazaar-updated").textContent = error.message;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.querySelectorAll(".dashboard-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".dashboard-tab").forEach(item => {
+          const active = item === tab;
+          item.classList.toggle("is-active", active);
+          item.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".dashboard-view").forEach(view => {
+          view.hidden = view.id !== "view-" + tab.dataset.tab;
+        });
+      });
     });
+    document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
+    document.getElementById("refresh-bazaar").addEventListener("click", loadBazaarData);
+    loadBazaarData();
   </script>
   <script src="script.js"></script>
 </body>
