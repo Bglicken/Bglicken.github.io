@@ -142,7 +142,6 @@
             <span class="bits-rate-symbol">×</span>
             <label class="bits-multiplier-field" for="bits-multiplier">
               <input class="bits-number-input" id="bits-multiplier" type="number" min="1" max="9.99" step="0.01" value="1" inputmode="decimal" aria-label="Bits multiplier">
-              <span aria-hidden="true">x</span>
             </label>
             <span class="bits-rate-symbol">=</span>
             <strong id="bits-effective-per-cookie">4,800</strong>
@@ -223,6 +222,10 @@
     let skinItems = [];
     let bazaarProducts = [];
     let auctionItems = [];
+    let bazaarDataLoaded = false;
+    let auctionDataLoaded = false;
+    let bazaarDataError = null;
+    let auctionDataError = null;
     let bitsSort = { key: "perBit", direction: "desc" };
     const bitsPerCookie = 4800;
     let bitsMultiplier = 1;
@@ -238,7 +241,7 @@
       { name: "Portalizer", bits: 4800, market: "auction", aliases: ["Portalizer"] },
       { name: "Autopet Rules 2-Pack", bits: 21000, market: "auction", aliases: ["Autopet Rules 2-Pack"] },
       { name: "Inferno Fuel Block ×64", bits: 3600, market: "bazaar", quantity: 64, aliases: ["Inferno Fuel Block"] },
-      { name: "Bitbug Shard", bits: 5000, market: "auction", aliases: ["Bitbug Shard"] },
+      { name: "Bitbug Shard", bits: 5000, market: "bazaar", aliases: ["SHARD_BITBUG", "Shard Bitbug", "Bitbug Shard"] },
       { name: "Kat Flower", bits: 500, market: "auction", aliases: ["Kat Flower"] },
       { name: "Kat Bouquet", bits: 2500, market: "auction", aliases: ["Kat Bouquet"] },
       { name: "Heat Core", bits: 3000, market: "auction", aliases: ["Heat Core"] },
@@ -333,10 +336,14 @@
       const findMatch = products => {
         // Prefer the most specific alias. Generic "Enchanted Book" is a fallback
         // for the shared Bazaar book product when the feed has no enchantment label.
-        const candidates = products.map(item => ({ item, name: normalizeMarketName(item.name) }));
+        const candidates = products.map(item => ({
+          item,
+          names: [item.name, item.productId, item.product_id, item.id]
+            .filter(Boolean).map(normalizeMarketName)
+        }));
         for (const alias of aliases.sort((a, b) => b.length - a.length)) {
-          const match = candidates.find(candidate => candidate.name === alias ||
-            (alias.length > 12 && candidate.name.includes(alias)));
+          const match = candidates.find(candidate => candidate.names.some(name =>
+            name === alias || (alias.length > 12 && name.includes(alias))));
           if (match) return match.item;
         }
         return null;
@@ -344,8 +351,13 @@
       if (entry.market === "bazaar") {
         const match = findMatch(bazaarProducts);
         if (!match) return 0;
-        // sellPrice is the instant-sell value (highest Bazaar buy order).
-        const price = Number(match.sellPrice || 0);
+        // Prefer instant-sell (highest buy order). If no buy order exists,
+        // fall back to instant-buy (lowest sell offer) rather than showing zero.
+        const instantSell = Number(match.sellPrice ?? match.quickStatus?.sellPrice ?? match.quick_status?.sellPrice ?? 0);
+        const instantBuy = Number(match.buyPrice ?? match.quickStatus?.buyPrice ?? match.quick_status?.buyPrice ?? 0);
+        const price = Number.isFinite(instantSell) && instantSell > 0
+          ? instantSell
+          : instantBuy;
         return Number.isFinite(price) && price > 0 ? price * (entry.quantity || 1) : 0;
       }
       if (entry.market === "auction") {
@@ -386,6 +398,34 @@
           ? "Profit per Bit: " + money(best.profit)
           : "Profit per Bit: —";
       });
+    }
+
+    function updateBitsStatus() {
+      const status = document.getElementById("bits-status");
+      status.classList.remove("is-error");
+      if (!bazaarDataLoaded && !auctionDataLoaded) {
+        if (bazaarDataError && auctionDataError) {
+          status.textContent = "Market data unavailable. Check the Bazaar and Auction data connections.";
+          status.classList.add("is-error");
+        } else if (bazaarDataError) {
+          status.textContent = "Waiting for Auction data… Bazaar data failed to load.";
+          status.classList.add("is-error");
+        } else if (auctionDataError) {
+          status.textContent = "Waiting for Bazaar data… Auction data failed to load.";
+          status.classList.add("is-error");
+        } else {
+          status.textContent = "Waiting for market data…";
+        }
+        return;
+      }
+      if (bazaarDataLoaded && auctionDataLoaded) {
+        status.textContent = "Market data connected · Bazaar and Auction values loaded";
+        return;
+      }
+      status.textContent = bazaarDataLoaded
+        ? "Partial market data · Bazaar connected; waiting for Auction data"
+        : "Partial market data · Auction connected; waiting for Bazaar data";
+      if (bazaarDataError || auctionDataError) status.classList.add("is-error");
     }
 
     function updateBitsCookieInfo() {
@@ -538,6 +578,9 @@
         if (!Array.isArray(payload.auction)) throw new Error("Auction data was missing from the endpoint response.");
 
         auctionItems = payload.auction;
+        auctionDataLoaded = true;
+        auctionDataError = null;
+        updateBitsStatus();
         document.getElementById("auction-count").textContent = quantity(auctionItems.length);
         document.getElementById("overview-auction-count").textContent = quantity(auctionItems.length);
         renderAuctionTable();
@@ -551,6 +594,8 @@
           "Loaded " + auctionItems.length.toLocaleString() +
           " items. Timestamp reflects when this dashboard last retrieved the latest available spreadsheet data.";
       } catch (error) {
+        auctionDataError = error;
+        updateBitsStatus();
         status.textContent = "Could not load Auction data";
         status.classList.add("is-error");
         document.getElementById("auction-table-body").innerHTML =
@@ -624,6 +669,9 @@
         const payload = await response.json();
         if (!Array.isArray(payload.products)) throw new Error(payload.error || "Unexpected data format");
         bazaarProducts = payload.products;
+        bazaarDataLoaded = true;
+        bazaarDataError = null;
+        updateBitsStatus();
         document.getElementById("bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         document.getElementById("overview-bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         renderBazaarTable();
@@ -635,6 +683,8 @@
         document.getElementById("bazaar-last-updated").textContent = "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
         document.getElementById("bazaar-updated").textContent = "Loaded " + bazaarProducts.length.toLocaleString() + " products. Timestamp reflects when this dashboard last retrieved the latest available spreadsheet data.";
       } catch (error) {
+        bazaarDataError = error;
+        updateBitsStatus();
         status.textContent = "Could not load Bazaar data";
         status.classList.add("is-error");
         document.getElementById("bazaar-table-body").innerHTML =
