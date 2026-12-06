@@ -537,7 +537,7 @@ h1 span { color: var(--accent); }
   background: var(--accent-soft);
   color: var(--ink);
   font-size: 16px;
-  font-variant-caps: all-small-caps;
+  font-variant-caps: small-caps;
   letter-spacing: .09em;
   line-height: 1.2;
   transition: background .2s, color .2s, transform .2s;
@@ -717,7 +717,7 @@ h1, h2, h3, h4, h5, h6,
 .dashboard-section-heading h2,
 .market-table-heading h3,
 .dashboard-placeholder h3 {
-  font-variant-caps: all-small-caps;
+  font-variant-caps: small-caps;
 }
 .dashboard-overview-group {
   margin: 0 0 30px;
@@ -727,7 +727,7 @@ h1, h2, h3, h4, h5, h6,
   color: var(--muted);
   font: 700 17px "Manrope", sans-serif;
   letter-spacing: .045em;
-  font-variant-caps: all-small-caps;
+  font-variant-caps: small-caps;
 }
 .dashboard-overview-group .market-summary {
   margin-bottom: 0;
@@ -762,4 +762,38 @@ h1, h2, h3, h4, h5, h6,
   .bits-multiplier-control {
     max-width: 100%;
   }
+}
+
+
+/* Keep the base Bits value, multiplier, and effective total together. */
+.bits-cookie-rate-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.bits-cookie-rate-control > strong {
+  display: inline-block;
+  font: 700 clamp(19px, 2.2vw, 27px) "Manrope", sans-serif;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+.bits-rate-symbol {
+  color: var(--muted);
+  font: 600 17px "Manrope", sans-serif;
+}
+.bits-multiplier-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.bits-multiplier-field .bits-number-input {
+  width: 76px;
+  padding: 6px 8px;
+  font-size: 19px;
+  text-align: center;
+}
+.bits-multiplier-field > span {
+  color: var(--muted);
+  font: 700 18px "Manrope", sans-serif;
 }
