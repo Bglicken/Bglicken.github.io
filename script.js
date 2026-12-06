@@ -23,7 +23,7 @@ document.querySelectorAll(".trailer-unmute").forEach((button) => {
     const response = await fetch("steam-workshop-stats.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Statistics file unavailable");
     const stats = await response.json();
-    visitors.textContent = Number(stats.totals.unique_item_visitors).toLocaleString();
+    if (stats.totals.views !== undefined) visitors.textContent = Number(stats.totals.views).toLocaleString();
     subscribers.textContent = Number(stats.totals.subscriptions).toLocaleString();
     const date = new Date(stats.updated_at);
     updated.textContent = "Last updated " + date.toLocaleDateString(undefined, {
