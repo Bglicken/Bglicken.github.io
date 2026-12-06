@@ -43,14 +43,27 @@
       <div class="dashboard-section-heading">
         <div><p class="eyebrow">MARKET OVERVIEW</p><h2>Dashboard</h2></div>
       </div>
-      <div class="market-summary dashboard-overview-stats">
-        <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
-        <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="overview-skins-count">—</strong></article>
-        <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
-        <article class="market-stat"><span class="stat-label">Skins with 1 AH listing</span><strong id="overview-skins-one-ah">—</strong></article>
-        <article class="market-stat"><span class="stat-label">Skins with 0 AH listings</span><strong id="overview-skins-zero-ah">—</strong></article>
-        <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on Bazaar</span><strong id="overview-top-bazaar-bits">—</strong><span class="bits-stat-detail" id="overview-top-bazaar-profit">Profit per Bit: —</span></article>
-        <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on AH</span><strong id="overview-top-ah-bits">—</strong><span class="bits-stat-detail" id="overview-top-ah-profit">Profit per Bit: —</span></article>
+      <div class="dashboard-overview-group">
+        <h3>Economy</h3>
+        <div class="market-summary dashboard-overview-stats">
+          <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
+          <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
+        </div>
+      </div>
+      <div class="dashboard-overview-group">
+        <h3>Skins</h3>
+        <div class="market-summary dashboard-overview-stats">
+          <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="overview-skins-count">—</strong></article>
+          <article class="market-stat"><span class="stat-label">Skins with 1 AH listing</span><strong id="overview-skins-one-ah">—</strong></article>
+          <article class="market-stat"><span class="stat-label">Skins with 0 AH listings</span><strong id="overview-skins-zero-ah">—</strong></article>
+        </div>
+      </div>
+      <div class="dashboard-overview-group">
+        <h3>Bits</h3>
+        <div class="market-summary dashboard-overview-stats">
+          <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on Bazaar</span><strong id="overview-top-bazaar-bits">—</strong><span class="bits-stat-detail" id="overview-top-bazaar-profit">Profit per Bit: —</span></article>
+          <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on AH</span><strong id="overview-top-ah-bits">—</strong><span class="bits-stat-detail" id="overview-top-ah-profit">Profit per Bit: —</span></article>
+        </div>
       </div>
     </section>
 
@@ -122,10 +135,18 @@
           <strong id="bits-cookie-cost">—</strong>
           <span class="bits-stat-detail" id="bits-cookie-per-bit">Cost per bit: —</span>
         </article>
-        <article class="market-stat">
-          <label class="stat-label" for="bits-per-cookie">Bits per cookie</label>
-          <input class="bits-number-input" id="bits-per-cookie" type="number" min="1" step="1" value="4800" inputmode="numeric">
-          <span class="bits-stat-detail">Editable to match your Fame Rank and Museum multiplier</span>
+        <article class="market-stat bits-rate-stat">
+          <span class="stat-label">Bits per cookie</span>
+          <strong id="bits-per-cookie">4,800</strong>
+          <span class="bits-stat-detail">Base Bits per Booster Cookie</span>
+        </article>
+        <article class="market-stat bits-rate-stat">
+          <label class="stat-label" for="bits-multiplier">Bits multiplier</label>
+          <div class="bits-multiplier-control">
+            <input class="bits-number-input" id="bits-multiplier" type="number" min="1" max="9.99" step="0.01" value="1" inputmode="decimal" aria-describedby="bits-multiplier-help">
+            <span aria-hidden="true">x</span>
+          </div>
+          <span class="bits-stat-detail" id="bits-multiplier-help">Enter a multiplier from 1 to 9.99</span>
         </article>
       </div>
       <div class="market-table-wrap">
@@ -202,7 +223,7 @@
     let bazaarProducts = [];
     let auctionItems = [];
     let bitsSort = { key: "perBit", direction: "desc" };
-    let bitsPerCookie = 4800;
+    const bitsPerCookie = 4800;\n    let bitsMultiplier = 1;
     const bitsItems = [
       { name: "God Potion", bits: 1500, market: "auction", aliases: ["God Potion"] },
       { name: "Kismet Feather", bits: 1350, market: "auction", aliases: ["Kismet Feather"] },
@@ -241,13 +262,13 @@
       { name: "Lighter Blue™ Abicase", bits: 17000, market: "auction", aliases: ["Lighter Blue Abicase"] },
       { name: "Pure White Dye", bits: 250000, market: "auction", aliases: ["Pure White Dye"] },
       { name: "Pure Black Dye", bits: 250000, market: "auction", aliases: ["Pure Black Dye"] },
-      { name: "Expertise I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Expertise I)", "Expertise I", "Enchanted Book"] },
-      { name: "Compact I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Compact I)", "Compact I", "Enchanted Book"] },
-      { name: "Cultivating I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Cultivating I)", "Cultivating I", "Enchanted Book"] },
-      { name: "Absorb I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Absorb I)", "Absorb I", "Enchanted Book"] },
-      { name: "Champion I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Champion I)", "Champion I", "Enchanted Book"] },
-      { name: "Hecatomb I", bits: 6000, market: "bazaar", aliases: ["Enchanted Book (Hecatomb I)", "Hecatomb I", "Enchanted Book"] },
-      { name: "Toxophilite I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Toxophilite I)", "Toxophilite I", "Enchanted Book"] },
+      { name: "Expertise I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT EXPERTISE 1", "Enchanted Book (Expertise I)", "Expertise I", "Enchanted Book"] },
+      { name: "Compact I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT COMPACT 1", "Enchanted Book (Compact I)", "Compact I", "Enchanted Book"] },
+      { name: "Cultivating I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT CULTIVATING 1", "Enchanted Book (Cultivating I)", "Cultivating I", "Enchanted Book"] },
+      { name: "Absorb I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT ABSORB 1", "Enchanted Book (Absorb I)", "Absorb I", "Enchanted Book"] },
+      { name: "Champion I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT CHAMPION 1", "Enchanted Book (Champion I)", "Champion I", "Enchanted Book"] },
+      { name: "Hecatomb I", bits: 6000, market: "bazaar", aliases: ["ENCHANTMENT HECATOMB 1", "Enchanted Book (Hecatomb I)", "Hecatomb I", "Enchanted Book"] },
+      { name: "Toxophilite I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT TOXOPHILITE 1", "Enchanted Book (Toxophilite I)", "Toxophilite I", "Enchanted Book"] },
       { name: "Speed Enrichment", bits: 5000, market: "auction", aliases: ["Speed Enrichment"] },
       { name: "Intelligence Enrichment", bits: 5000, market: "auction", aliases: ["Intelligence Enrichment"] },
       { name: "Critical Damage Enrichment", bits: 5000, market: "auction", aliases: ["Critical Damage Enrichment"] },
@@ -340,7 +361,7 @@
 
     function getBitsProfit(item) {
       const cookiePrice = bitsCookieCost();
-      const bitCost = bitsPerCookie > 0 ? cookiePrice / bitsPerCookie : 0;
+      const effectiveBitsPerCookie = bitsPerCookie * bitsMultiplier;\n      const bitCost = effectiveBitsPerCookie > 0 ? cookiePrice / effectiveBitsPerCookie : 0;
       const marketValue = findBitsMarketValue(item);
       return item.bits > 0 && marketValue > 0 && cookiePrice > 0
         ? (marketValue - item.bits * bitCost) / item.bits
@@ -683,9 +704,19 @@
         });
       });
     });
-    document.getElementById("bits-per-cookie").addEventListener("input", event => {
+    const bitsMultiplierInput = document.getElementById("bits-multiplier");
+    bitsMultiplierInput.addEventListener("input", event => {
       const value = Number(event.target.value);
-      bitsPerCookie = Number.isFinite(value) && value > 0 ? value : 0;
+      if (event.target.value.trim() !== "" && Number.isFinite(value) && value >= 1 && value <= 9.99) {
+        bitsMultiplier = value;
+        updateBitsCookieInfo();
+        renderBitsTable();
+      }
+    });
+    bitsMultiplierInput.addEventListener("change", event => {
+      const value = Number(event.target.value);
+      bitsMultiplier = Number.isFinite(value) ? Math.min(9.99, Math.max(1, value)) : 1;
+      event.target.value = bitsMultiplier.toFixed(2).replace(/\\.?0+$/, "");
       updateBitsCookieInfo();
       renderBitsTable();
     });
