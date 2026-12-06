@@ -813,3 +813,47 @@ h1, h2, h3, h4, h5, h6,
   font-family: "DM Sans", sans-serif;
   text-transform: capitalize;
 }
+
+
+/* Dashboard player lookup input */
+.dashboard-ign-heading {
+  align-items: flex-end;
+}
+.dashboard-ign-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dashboard-ign-control input {
+  width: min(230px, 34vw);
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 12px "DM Sans", sans-serif;
+}
+.dashboard-ign-control input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .dashboard-ign-heading {
+    align-items: flex-end;
+    flex-direction: row;
+    gap: 10px;
+  }
+  .dashboard-ign-control {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dashboard-ign-control input {
+    width: min(175px, 42vw);
+  }
+}
