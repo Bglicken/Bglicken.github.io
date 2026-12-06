@@ -706,3 +706,7 @@ h1 span { color: var(--accent); }
   .bits-filters { justify-content: flex-start; }
   .bits-table-heading { align-items: flex-start; }
 }
+
+
+/* Dashboard top Bits opportunities */
+.bits-top-stat strong { overflow-wrap: anywhere; font-size: clamp(15px, 1.8vw, 21px); }
