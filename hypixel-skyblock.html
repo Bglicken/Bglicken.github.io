@@ -135,18 +135,19 @@
           <strong id="bits-cookie-cost">—</strong>
           <span class="bits-stat-detail" id="bits-cookie-per-bit">Cost per bit: —</span>
         </article>
-        <article class="market-stat bits-rate-stat">
+        <article class="market-stat bits-rate-stat bits-cookie-rate-stat">
           <span class="stat-label">Bits per cookie</span>
-          <strong id="bits-per-cookie">4,800</strong>
-          <span class="bits-stat-detail">Base Bits per Booster Cookie</span>
-        </article>
-        <article class="market-stat bits-rate-stat">
-          <label class="stat-label" for="bits-multiplier">Bits multiplier</label>
-          <div class="bits-multiplier-control">
-            <input class="bits-number-input" id="bits-multiplier" type="number" min="1" max="9.99" step="0.01" value="1" inputmode="decimal" aria-describedby="bits-multiplier-help">
-            <span aria-hidden="true">x</span>
+          <div class="bits-cookie-rate-control">
+            <strong>4,800</strong>
+            <span class="bits-rate-symbol">×</span>
+            <label class="bits-multiplier-field" for="bits-multiplier">
+              <input class="bits-number-input" id="bits-multiplier" type="number" min="1" max="9.99" step="0.01" value="1" inputmode="decimal" aria-label="Bits multiplier">
+              <span aria-hidden="true">x</span>
+            </label>
+            <span class="bits-rate-symbol">=</span>
+            <strong id="bits-effective-per-cookie">4,800</strong>
           </div>
-          <span class="bits-stat-detail" id="bits-multiplier-help">Enter a multiplier from 1 to 9.99</span>
+          <span class="bits-stat-detail" id="bits-multiplier-help">Base Bits × multiplier = effective Bits per cookie</span>
         </article>
       </div>
       <div class="market-table-wrap">
@@ -227,7 +228,7 @@
     let bitsMultiplier = 1;
     const bitsItems = [
       { name: "God Potion", bits: 1500, market: "auction", aliases: ["God Potion"] },
-      { name: "Kismet Feather", bits: 1350, market: "auction", aliases: ["Kismet Feather"] },
+      { name: "Kismet Feather", bits: 1350, market: "bazaar", aliases: ["KISMET_FEATHER", "Kismet Feather"] },
       { name: "Matriarch's Perfume", bits: 1200, market: "auction", aliases: ["Matriarch's Perfume"] },
       { name: "Hologram", bits: 2000, market: "auction", aliases: ["Hologram"] },
       { name: "Ditto Blob", bits: 600, market: "auction", aliases: ["Ditto Blob"] },
@@ -270,17 +271,17 @@
       { name: "Champion I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT CHAMPION 1", "Enchanted Book (Champion I)", "Champion I", "Enchanted Book"] },
       { name: "Hecatomb I", bits: 6000, market: "bazaar", aliases: ["ENCHANTMENT HECATOMB 1", "Enchanted Book (Hecatomb I)", "Hecatomb I", "Enchanted Book"] },
       { name: "Toxophilite I", bits: 4000, market: "bazaar", aliases: ["ENCHANTMENT TOXOPHILITE 1", "Enchanted Book (Toxophilite I)", "Toxophilite I", "Enchanted Book"] },
-      { name: "Speed Enrichment", bits: 5000, market: "auction", aliases: ["Speed Enrichment"] },
-      { name: "Intelligence Enrichment", bits: 5000, market: "auction", aliases: ["Intelligence Enrichment"] },
-      { name: "Critical Damage Enrichment", bits: 5000, market: "auction", aliases: ["Critical Damage Enrichment"] },
-      { name: "Critical Chance Enrichment", bits: 5000, market: "auction", aliases: ["Critical Chance Enrichment"] },
-      { name: "Strength Enrichment", bits: 5000, market: "auction", aliases: ["Strength Enrichment"] },
-      { name: "Defense Enrichment", bits: 5000, market: "auction", aliases: ["Defense Enrichment"] },
-      { name: "Health Enrichment", bits: 5000, market: "auction", aliases: ["Health Enrichment"] },
-      { name: "Magic Find Enrichment", bits: 5000, market: "auction", aliases: ["Magic Find Enrichment"] },
-      { name: "Ferocity Enrichment", bits: 5000, market: "auction", aliases: ["Ferocity Enrichment"] },
-      { name: "Sea Creature Chance Enrichment", bits: 5000, market: "auction", aliases: ["Sea Creature Chance Enrichment"] },
-      { name: "Attack Speed Enrichment", bits: 5000, market: "auction", aliases: ["Attack Speed Enrichment"] },
+
+
+
+
+
+
+
+
+
+
+
       { name: "Accessory Enrichment", bits: 5000, market: "auction", aliases: ["Accessory Enrichment"] }
     ];    const REFRESH_COOLDOWN_MS = 60000;
     const cooldownIntervals = { bazaar: null, skins: null, auction: null };
@@ -390,9 +391,12 @@
     function updateBitsCookieInfo() {
       const cookiePrice = bitsCookieCost();
       document.getElementById("bits-cookie-cost").textContent = cookiePrice > 0 ? money(cookiePrice) : "—";
+      const effectiveBitsPerCookie = bitsPerCookie * bitsMultiplier;
+      document.getElementById("bits-effective-per-cookie").textContent =
+        quantity(effectiveBitsPerCookie);
       document.getElementById("bits-cookie-per-bit").textContent =
-        cookiePrice > 0 && bitsPerCookie > 0
-          ? "Cookie cost per bit: " + money(cookiePrice / bitsPerCookie)
+        cookiePrice > 0 && effectiveBitsPerCookie > 0
+          ? "Cookie cost per bit: " + money(cookiePrice / effectiveBitsPerCookie)
           : "Cost per bit: —";
     }
 
