@@ -40,8 +40,12 @@
     </nav>
 
     <section class="dashboard-view" id="view-dashboard">
-      <div class="dashboard-section-heading">
+      <div class="dashboard-section-heading dashboard-ign-heading">
         <div><p class="eyebrow">MARKET OVERVIEW</p><h2>Dashboard</h2></div>
+        <label class="dashboard-ign-control" for="dashboard-ign">
+          <span>Player IGN</span>
+          <input id="dashboard-ign" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter Minecraft username" aria-label="Minecraft username">
+        </label>
       </div>
       <div class="dashboard-overview-group">
         <h3>Economy</h3>
@@ -251,9 +255,9 @@
       { name: "Heat Core", bits: 3000, market: "auction", aliases: ["Heat Core"] },
       { name: "Hyper Catalyst Upgrade", bits: 300, market: "auction", aliases: ["Hyper Catalyst Upgrade"] },
       { name: "Ultimate Carrot Candy Upgrade", bits: 8000, market: "auction", aliases: ["Ultimate Carrot Candy Upgrade"] },
-      { name: "Colossal Experience Bottle Upgrade", bits: 1200, market: "auction", aliases: ["Colossal Experience Bottle Upgrade"] },
+      { name: "Colossal Experience Bottle Upgrade", bits: 1200, market: "auction", aliases: ["COLOSSAL_EXP_BOTTLE_UPGRADE", "Colossal Experience Bottle Upgrade", "Colossal Exp Bottle Upgrade"] },
       { name: "Jumbo Backpack Upgrade", bits: 4000, market: "auction", aliases: ["Jumbo Backpack Upgrade"] },
-      { name: "Minion Storage X-pender", bits: 1500, market: "auction", aliases: ["Minion Storage X-pender"] },
+      { name: "Minion Storage X-pender", bits: 1500, market: "auction", aliases: ["MINION_STORAGE_EXPANDER", "MINION_STORAGE_XPENDER", "Minion Storage X-pender", "Minion Storage Expander"] },
       { name: "Pocket Sack-in-a-Sack", bits: 8000, market: "auction", aliases: ["POCKET_SACK_IN_A_SACK", "Pocket Sack-in-a-Sack", "Sack of Sacks"] },
       { name: "Dungeon Sack", bits: 14000, market: "none", aliases: [] },
       { name: "Rune Sack", bits: 14000, market: "none", aliases: [] },
@@ -751,12 +755,37 @@
 
     function initializeRefreshCooldown(kind) {
       const existingCooldown = Number(localStorage.getItem(cooldownKeys[kind]) || 0);
-      if (existingCooldown <= Date.now()) {
-        localStorage.setItem(cooldownKeys[kind], String(Date.now() + REFRESH_COOLDOWN_MS));
+      if (existingCooldown > Date.now()) {
+        updateRefreshCooldown(kind);
+        cooldownIntervals[kind] = setInterval(() => updateRefreshCooldown(kind), 250);
+        return true;
       }
+
+      // An expired or missing timer means the user may refresh; page reloads
+      // must never create a fresh cooldown or silently fetch new data.
+      localStorage.removeItem(cooldownKeys[kind]);
       updateRefreshCooldown(kind);
-      cooldownIntervals[kind] = setInterval(() => updateRefreshCooldown(kind), 250);
+      return false;
     }
+
+    // Save every dashboard checkbox so filters remain consistent after a reload.
+    const DASHBOARD_TOGGLE_STORAGE_PREFIX = "bglicken-hypixel-toggle-";
+    document.querySelectorAll(".skyblock-main input[type=checkbox]").forEach(toggle => {
+      const storageKey = DASHBOARD_TOGGLE_STORAGE_PREFIX + toggle.id;
+      const savedValue = localStorage.getItem(storageKey);
+      if (savedValue !== null) toggle.checked = savedValue === "true";
+      toggle.addEventListener("change", () => {
+        localStorage.setItem(storageKey, String(toggle.checked));
+      });
+    });
+
+    // Keep the entered player IGN on this browser.
+    const DASHBOARD_IGN_STORAGE_KEY = "bglicken-hypixel-dashboard-ign";
+    const dashboardIgnInput = document.getElementById("dashboard-ign");
+    dashboardIgnInput.value = localStorage.getItem(DASHBOARD_IGN_STORAGE_KEY) || "";
+    dashboardIgnInput.addEventListener("input", () => {
+      localStorage.setItem(DASHBOARD_IGN_STORAGE_KEY, dashboardIgnInput.value.trim());
+    });
 
     document.querySelectorAll(".dashboard-tab").forEach(tab => {
       tab.addEventListener("click", () => {
@@ -835,13 +864,14 @@
       loadAuctionData();
     });
 
-    // Preserve each market's cooldown across page reloads.
-    initializeRefreshCooldown("bazaar");
-    initializeRefreshCooldown("skins");
-    initializeRefreshCooldown("auction");
-    loadBazaarData();
-    loadSkinData();
-    loadAuctionData();
+    // Restore cooldowns before any automatic fetch. A reload cannot bypass a
+    // running timer by triggering the initial page-load requests.
+    const bazaarCoolingDown = initializeRefreshCooldown("bazaar");
+    const skinsCoolingDown = initializeRefreshCooldown("skins");
+    const auctionCoolingDown = initializeRefreshCooldown("auction");
+    if (!bazaarCoolingDown) loadBazaarData();
+    if (!skinsCoolingDown) loadSkinData();
+    if (!auctionCoolingDown) loadAuctionData();
     updateBitsCookieInfo();
     renderBitsTable();
   </script>
