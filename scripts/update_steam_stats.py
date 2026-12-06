@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Refresh public Steam Workshop statistics for all items on Bglicken's profile."""
+"""Refresh public Steam Workshop statistics using Steam's public Web API."""
 from datetime import datetime, timezone
-from html.parser import HTMLParser
 from pathlib import Path
 import json
-import re
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "steam-workshop-stats.json"
 
-# All seven items currently listed on the supplied public Workshop profile.
 ITEMS = [
     {"id": "3669388196", "title": "1945 Armor & Artillery Tech"},
     {"id": "3642497243", "title": "1945 Extended Tech"},
@@ -22,49 +21,80 @@ ITEMS = [
     {"id": "2859278955", "title": "General's Corner (Multiplayer)"},
 ]
 
-class TextExtractor(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.parts = []
-    def handle_data(self, data):
-        self.parts.append(data)
+API_URL = "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/"
+MAX_ATTEMPTS = 5
 
-def extract_stat(text, label):
-    match = re.search(r"([0-9][0-9,]*)\s*\|\s*" + re.escape(label), text, re.I)
-    if not match:
-        raise RuntimeError(f"Steam page did not contain '{label}'. Refusing to publish partial totals.")
-    return int(match.group(1).replace(",", ""))
 
-results = []
-for index, item in enumerate(ITEMS):
-    url = f"https://steamcommunity.com/sharedfiles/filedetails/?id={item['id']}"
+def fetch_details():
+    form = {"itemcount": str(len(ITEMS))}
+    for index, item in enumerate(ITEMS):
+        form[f"publishedfileids[{index}]"] = item["id"]
+
+    body = urllib.parse.urlencode(form).encode("utf-8")
     request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0 (compatible; BenGlickenPortfolioStats/1.0)"}
+        API_URL,
+        data=body,
+        headers={
+            "Content-Type": "application/x-www-form-urlencoded",
+            "User-Agent": "BenGlickenPortfolioStats/2.0",
+        },
+        method="POST",
     )
-    with urllib.request.urlopen(request, timeout=30) as response:
-        html = response.read().decode("utf-8", errors="replace")
-    parser = TextExtractor()
-    parser.feed(html)
-    text = re.sub(r"\s+", " ", " ".join(parser.parts))
+
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            details = payload.get("response", {}).get("publishedfiledetails", [])
+            if len(details) != len(ITEMS):
+                raise RuntimeError(
+                    f"Steam returned {len(details)} items; expected {len(ITEMS)}."
+                )
+            return details
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == MAX_ATTEMPTS - 1:
+                raise
+            delay = min(60, 5 * (2 ** attempt))
+            print(f"Steam API returned HTTP {error.code}; retrying in {delay}s.")
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == MAX_ATTEMPTS - 1:
+                raise
+            delay = min(60, 5 * (2 ** attempt))
+            print(f"Steam API request failed; retrying in {delay}s.")
+            time.sleep(delay)
+
+
+details = fetch_details()
+results = []
+
+for item, detail in zip(ITEMS, details):
+    if int(detail.get("result", 0)) != 1:
+        raise RuntimeError(
+            f"Steam could not return valid data for Workshop item {item['id']}."
+        )
+    if "subscriptions" not in detail or "views" not in detail:
+        raise RuntimeError(
+            f"Steam response for item {item['id']} is missing views or subscriptions."
+        )
+
     results.append({
         **item,
-        "unique_visitors": extract_stat(text, "Unique Visitors"),
-        "subscriptions": extract_stat(text, "Current Subscribers"),
-        "url": url,
+        "views": int(detail["views"]),
+        "subscriptions": int(detail["subscriptions"]),
+        "url": f"https://steamcommunity.com/sharedfiles/filedetails/?id={item['id']}",
     })
-    if index < len(ITEMS) - 1:
-        time.sleep(2)
 
 payload = {
     "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-    "source": "Public Steam Community Workshop item pages",
-    "aggregation_note": "Visitors and subscribers are summed across items. The visitor total is per-item unique visitors, not deduplicated people across the entire profile.",
+    "source": "Steam's public ISteamRemoteStorage GetPublishedFileDetails API",
+    "aggregation_note": "Views and subscribers are summed across the listed Workshop items. Views are total item views, not unique visitors.",
     "items": results,
     "totals": {
-        "unique_item_visitors": sum(item["unique_visitors"] for item in results),
+        "views": sum(item["views"] for item in results),
         "subscriptions": sum(item["subscriptions"] for item in results),
     },
 }
+
 OUTPUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-print(f"Updated stats for {len(results)} Steam Workshop items.")
+print(f"Updated views and subscriber counts for {len(results)} Steam Workshop items.")
