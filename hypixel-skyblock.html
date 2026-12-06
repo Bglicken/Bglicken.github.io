@@ -223,7 +223,8 @@
     let bazaarProducts = [];
     let auctionItems = [];
     let bitsSort = { key: "perBit", direction: "desc" };
-    const bitsPerCookie = 4800;\n    let bitsMultiplier = 1;
+    const bitsPerCookie = 4800;
+    let bitsMultiplier = 1;
     const bitsItems = [
       { name: "God Potion", bits: 1500, market: "auction", aliases: ["God Potion"] },
       { name: "Kismet Feather", bits: 1350, market: "auction", aliases: ["Kismet Feather"] },
@@ -361,7 +362,8 @@
 
     function getBitsProfit(item) {
       const cookiePrice = bitsCookieCost();
-      const effectiveBitsPerCookie = bitsPerCookie * bitsMultiplier;\n      const bitCost = effectiveBitsPerCookie > 0 ? cookiePrice / effectiveBitsPerCookie : 0;
+      const effectiveBitsPerCookie = bitsPerCookie * bitsMultiplier;
+      const bitCost = effectiveBitsPerCookie > 0 ? cookiePrice / effectiveBitsPerCookie : 0;
       const marketValue = findBitsMarketValue(item);
       return item.bits > 0 && marketValue > 0 && cookiePrice > 0
         ? (marketValue - item.bits * bitCost) / item.bits
