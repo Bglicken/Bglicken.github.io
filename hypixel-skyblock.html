@@ -718,7 +718,7 @@
     bitsMultiplierInput.addEventListener("change", event => {
       const value = Number(event.target.value);
       bitsMultiplier = Number.isFinite(value) ? Math.min(9.99, Math.max(1, value)) : 1;
-      event.target.value = bitsMultiplier.toFixed(2).replace(/\\.?0+$/, "");
+      event.target.value = bitsMultiplier.toFixed(2).replace(/\.?0+$/, "");
       updateBitsCookieInfo();
       renderBitsTable();
     });
