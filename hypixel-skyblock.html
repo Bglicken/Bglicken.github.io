@@ -33,6 +33,7 @@
     <nav class="dashboard-tabs" aria-label="Dashboard sections">
       <button class="dashboard-tab is-active" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
       <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
+      <button class="dashboard-tab" type="button" data-tab="bits" aria-selected="false">Bits</button>
       <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
       <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar Data</button>
       <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
@@ -49,6 +50,8 @@
         <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
         <article class="market-stat"><span class="stat-label">Skins with 1 AH listing</span><strong id="overview-skins-one-ah">—</strong></article>
         <article class="market-stat"><span class="stat-label">Skins with 0 AH listings</span><strong id="overview-skins-zero-ah">—</strong></article>
+        <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on Bazaar</span><strong id="overview-top-bazaar-bits">—</strong><span class="bits-stat-detail" id="overview-top-bazaar-profit">Profit per Bit: —</span></article>
+        <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on AH</span><strong id="overview-top-ah-bits">—</strong><span class="bits-stat-detail" id="overview-top-ah-profit">Profit per Bit: —</span></article>
       </div>
     </section>
 
@@ -141,12 +144,12 @@
               <th>Item name</th>
               <th><button class="bits-sort-button" type="button" data-sort="bits" aria-label="Sort by Bits cost">Bits cost <span class="sort-indicator"></span></button></th>
               <th><button class="bits-sort-button" type="button" data-sort="value" aria-label="Sort by Auction or Bazaar value">Auction/Bazaar Value <span class="sort-indicator"></span></button></th>
-              <th><button class="bits-sort-button" type="button" data-sort="perBit" aria-label="Sort by coins per bit">Coins per Bit <span class="sort-indicator">↓</span></button></th>
+              <th><button class="bits-sort-button" type="button" data-sort="perBit" aria-label="Sort by profit per bit">Profit per Bit <span class="sort-indicator">↓</span></button></th>
             </tr></thead>
             <tbody id="bits-table-body"><tr><td colspan="4" class="table-message">Waiting for market data…</td></tr></tbody>
           </table>
         </div>
-        <p class="table-footnote" id="bits-updated">Coins per Bit = market value ÷ Bits cost. Bazaar items use their current quick-sell value; Auction House items use the lowest BIN. Items that cannot be traded have no market value.</p>
+        <p class="table-footnote" id="bits-updated">Profit per Bit = (market value − Bits acquisition cost) ÷ Bits cost. Bazaar items use the current instant-sell value; Auction House items use the lowest BIN. Profit subtracts the implied coin cost of acquiring Bits through a Booster Cookie. Items that cannot be traded have no market value.</p>
       </div>
     </section>
 
@@ -212,9 +215,8 @@
       { name: "Bits Talisman", bits: 15000, market: "auction", aliases: ["Bits Talisman"] },
       { name: "Portalizer", bits: 4800, market: "auction", aliases: ["Portalizer"] },
       { name: "Autopet Rules 2-Pack", bits: 21000, market: "auction", aliases: ["Autopet Rules 2-Pack"] },
-      { name: "Inferno Fuel Block ×64", bits: 75, market: "bazaar", quantity: 64, aliases: ["Inferno Fuel Block"] },
+      { name: "Inferno Fuel Block ×64", bits: 3600, market: "bazaar", quantity: 64, aliases: ["Inferno Fuel Block"] },
       { name: "Bitbug Shard", bits: 5000, market: "auction", aliases: ["Bitbug Shard"] },
-      { name: "Accessory Enrichment Swapper", bits: 200, market: "auction", aliases: ["Accessory Enrichment Swapper"] },
       { name: "Kat Flower", bits: 500, market: "auction", aliases: ["Kat Flower"] },
       { name: "Kat Bouquet", bits: 2500, market: "auction", aliases: ["Kat Bouquet"] },
       { name: "Heat Core", bits: 3000, market: "auction", aliases: ["Heat Core"] },
@@ -240,15 +242,26 @@
       { name: "Lighter Blue™ Abicase", bits: 17000, market: "auction", aliases: ["Lighter Blue Abicase"] },
       { name: "Pure White Dye", bits: 250000, market: "auction", aliases: ["Pure White Dye"] },
       { name: "Pure Black Dye", bits: 250000, market: "auction", aliases: ["Pure Black Dye"] },
-      { name: "Expertise I", bits: 4000, market: "bazaar", aliases: ["Expertise I", "Enchanted Book (Expertise I)"] },
-      { name: "Compact I", bits: 4000, market: "bazaar", aliases: ["Compact I", "Enchanted Book (Compact I)"] },
-      { name: "Cultivating I", bits: 4000, market: "bazaar", aliases: ["Cultivating I", "Enchanted Book (Cultivating I)"] },
-      { name: "Absorb I", bits: 4000, market: "bazaar", aliases: ["Absorb I", "Enchanted Book (Absorb I)"] },
-      { name: "Champion I", bits: 4000, market: "bazaar", aliases: ["Champion I", "Enchanted Book (Champion I)"] },
-      { name: "Hecatomb I", bits: 6000, market: "bazaar", aliases: ["Hecatomb I", "Enchanted Book (Hecatomb I)"] },
-      { name: "Toxophilite I", bits: 4000, market: "bazaar", aliases: ["Toxophilite I", "Enchanted Book (Toxophilite I)"] }
-    ];
-    const REFRESH_COOLDOWN_MS = 60000;
+      { name: "Expertise I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Expertise I)", "Expertise I", "Enchanted Book"] },
+      { name: "Compact I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Compact I)", "Compact I", "Enchanted Book"] },
+      { name: "Cultivating I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Cultivating I)", "Cultivating I", "Enchanted Book"] },
+      { name: "Absorb I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Absorb I)", "Absorb I", "Enchanted Book"] },
+      { name: "Champion I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Champion I)", "Champion I", "Enchanted Book"] },
+      { name: "Hecatomb I", bits: 6000, market: "bazaar", aliases: ["Enchanted Book (Hecatomb I)", "Hecatomb I", "Enchanted Book"] },
+      { name: "Toxophilite I", bits: 4000, market: "bazaar", aliases: ["Enchanted Book (Toxophilite I)", "Toxophilite I", "Enchanted Book"] },
+      { name: "Speed Enrichment", bits: 5000, market: "auction", aliases: ["Speed Enrichment"] },
+      { name: "Intelligence Enrichment", bits: 5000, market: "auction", aliases: ["Intelligence Enrichment"] },
+      { name: "Critical Damage Enrichment", bits: 5000, market: "auction", aliases: ["Critical Damage Enrichment"] },
+      { name: "Critical Chance Enrichment", bits: 5000, market: "auction", aliases: ["Critical Chance Enrichment"] },
+      { name: "Strength Enrichment", bits: 5000, market: "auction", aliases: ["Strength Enrichment"] },
+      { name: "Defense Enrichment", bits: 5000, market: "auction", aliases: ["Defense Enrichment"] },
+      { name: "Health Enrichment", bits: 5000, market: "auction", aliases: ["Health Enrichment"] },
+      { name: "Magic Find Enrichment", bits: 5000, market: "auction", aliases: ["Magic Find Enrichment"] },
+      { name: "Ferocity Enrichment", bits: 5000, market: "auction", aliases: ["Ferocity Enrichment"] },
+      { name: "Sea Creature Chance Enrichment", bits: 5000, market: "auction", aliases: ["Sea Creature Chance Enrichment"] },
+      { name: "Attack Speed Enrichment", bits: 5000, market: "auction", aliases: ["Attack Speed Enrichment"] },
+      { name: "Accessory Enrichment", bits: 5000, market: "auction", aliases: ["Accessory Enrichment"] }
+    ];    const REFRESH_COOLDOWN_MS = 60000;
     const cooldownIntervals = { bazaar: null, skins: null, auction: null };
     const cooldownKeys = {
       bazaar: "bglickenMarketRefreshAvailableAt",
@@ -295,29 +308,65 @@
 
     function findBitsMarketValue(entry) {
       const aliases = [entry.name, ...(entry.aliases || [])].map(normalizeMarketName);
+      const findMatch = products => {
+        // Prefer the most specific alias. Generic "Enchanted Book" is a fallback
+        // for the shared Bazaar book product when the feed has no enchantment label.
+        const candidates = products.map(item => ({ item, name: normalizeMarketName(item.name) }));
+        for (const alias of aliases.sort((a, b) => b.length - a.length)) {
+          const match = candidates.find(candidate => candidate.name === alias ||
+            (alias.length > 12 && candidate.name.includes(alias)));
+          if (match) return match.item;
+        }
+        return null;
+      };
       if (entry.market === "bazaar") {
-        const match = bazaarProducts.find(item => {
-          const candidate = normalizeMarketName(item.name);
-          return aliases.some(alias => candidate === alias || candidate.includes(alias) || alias.includes(candidate));
-        });
+        const match = findMatch(bazaarProducts);
         if (!match) return 0;
-        const price = Number(match.sellPrice ?? match.buyPrice ?? 0);
+        // sellPrice is the instant-sell value (highest Bazaar buy order).
+        const price = Number(match.sellPrice || 0);
         return Number.isFinite(price) && price > 0 ? price * (entry.quantity || 1) : 0;
       }
       if (entry.market === "auction") {
-        const match = auctionItems.find(item => {
-          const candidate = normalizeMarketName(item.name);
-          return aliases.some(alias => candidate === alias || candidate.includes(alias) || alias.includes(candidate));
-        });
+        const match = findMatch(auctionItems);
         const price = Number(match?.lowestBin || 0);
         return Number.isFinite(price) && price > 0 ? price : 0;
       }
       return 0;
     }
 
-    function updateBitsCookieInfo() {
+    function bitsCookieCost() {
       const cookie = bazaarProducts.find(item => normalizeMarketName(item.name).includes("boostercookie"));
-      const cookiePrice = Number(cookie?.buyPrice || cookie?.sellPrice || 0);
+      return Number(cookie?.buyPrice || 0);
+    }
+
+    function getBitsProfit(item) {
+      const cookiePrice = bitsCookieCost();
+      const bitCost = bitsPerCookie > 0 ? cookiePrice / bitsPerCookie : 0;
+      const marketValue = findBitsMarketValue(item);
+      return item.bits > 0 && marketValue > 0 && cookiePrice > 0
+        ? (marketValue - item.bits * bitCost) / item.bits
+        : 0;
+    }
+
+    function updateTopBitsStats() {
+      const categories = [
+        { market: "bazaar", name: "overview-top-bazaar-bits", profit: "overview-top-bazaar-profit" },
+        { market: "auction", name: "overview-top-ah-bits", profit: "overview-top-ah-profit" }
+      ];
+      categories.forEach(category => {
+        const ranked = bitsItems.filter(item => item.market === category.market && findBitsMarketValue(item) > 0)
+          .map(item => ({ item, profit: getBitsProfit(item) }))
+          .sort((a, b) => b.profit - a.profit);
+        const best = ranked[0];
+        document.getElementById(category.name).textContent = best ? best.item.name : "—";
+        document.getElementById(category.profit).textContent = best
+          ? "Profit per Bit: " + money(best.profit)
+          : "Profit per Bit: —";
+      });
+    }
+
+    function updateBitsCookieInfo() {
+      const cookiePrice = bitsCookieCost();
       document.getElementById("bits-cookie-cost").textContent = cookiePrice > 0 ? money(cookiePrice) : "—";
       document.getElementById("bits-cookie-per-bit").textContent =
         cookiePrice > 0 && bitsPerCookie > 0
@@ -340,14 +389,14 @@
       const auctionOnly = document.getElementById("bits-auction-only").checked;
       const ignoreZero = document.getElementById("bits-ignore-zero").checked;
       const restrictType = bazaarOnly !== auctionOnly;
-      const rows = bitsItems.map(item => ({
-        ...item,
-        value: findBitsMarketValue(item),
-        perBit: item.bits > 0 ? findBitsMarketValue(item) / item.bits : 0
-      })).filter(item => !ignoreZero || item.value > 0)
+      const rows = bitsItems.map(item => {
+        const value = findBitsMarketValue(item);
+        return { ...item, value, profitPerBit: getBitsProfit(item) };
+      }).filter(item => !ignoreZero || item.value > 0)
         .filter(item => !restrictType || item.market === (bazaarOnly ? "bazaar" : "auction"))
         .sort((a, b) => {
-          const diff = (Number(a[bitsSort.key]) - Number(b[bitsSort.key])) * (bitsSort.direction === "asc" ? 1 : -1);
+          const key = bitsSort.key === "perBit" ? "profitPerBit" : bitsSort.key;
+          const diff = (Number(a[key]) - Number(b[key])) * (bitsSort.direction === "asc" ? 1 : -1);
           return diff || a.name.localeCompare(b.name);
         });
       const body = document.getElementById("bits-table-body");
@@ -361,8 +410,9 @@
           <td class="market-item-name">${escapeHtml(item.name)}</td>
           <td>${quantity(item.bits)}</td>
           <td class="spread-value">${item.value > 0 ? money(item.value) : "—"}</td>
-          <td class="bits-per-bit">${item.perBit > 0 ? money(item.perBit) : "—"}</td>
+          <td class="bits-per-bit">${item.value > 0 ? money(item.profitPerBit) : "—"}</td>
         </tr>`).join("");
+      updateTopBitsStats();
     }
 
     let skinSort = { key: "lowestBin", direction: "asc" };
@@ -466,6 +516,7 @@
         document.getElementById("overview-auction-count").textContent = quantity(auctionItems.length);
         renderAuctionTable();
         renderBitsTable();
+        updateTopBitsStats();
         status.textContent = "Connected";
         const fetchedAt = new Date();
         document.getElementById("auction-last-updated").textContent =
@@ -552,6 +603,7 @@
         renderBazaarTable();
         updateBitsCookieInfo();
         renderBitsTable();
+        updateTopBitsStats();
         const fetchedAt = new Date();
         status.textContent = "Connected";
         document.getElementById("bazaar-last-updated").textContent = "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
@@ -636,6 +688,7 @@
       const value = Number(event.target.value);
       bitsPerCookie = Number.isFinite(value) && value > 0 ? value : 0;
       updateBitsCookieInfo();
+      renderBitsTable();
     });
     ["bits-bazaar-only", "bits-auction-only", "bits-ignore-zero"].forEach(id =>
       document.getElementById(id).addEventListener("change", renderBitsTable)
