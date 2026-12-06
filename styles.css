@@ -688,3 +688,21 @@ h1 span { color: var(--accent); }
   color: var(--accent);
   font-size: 12px;
 }
+
+
+/* Bits shop value tracker */
+.bits-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bits-stat-detail { display: block; margin-top: 9px; color: var(--muted); font-size: 10px; }
+.bits-number-input { width: 100%; max-width: 230px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--paper); color: var(--ink); font: 700 24px "Manrope", sans-serif; }
+.bits-filters { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px 18px; }
+.bits-filters .skin-filter { white-space: nowrap; }
+.bits-sort-button { border: 0; padding: 0; color: inherit; background: transparent; cursor: pointer; font: inherit; letter-spacing: inherit; text-transform: inherit; }
+.bits-sort-button:hover, .bits-sort-button.is-sorted { color: var(--accent); }
+.bits-sort-button .sort-indicator { display: inline-block; min-width: 10px; margin-left: 4px; color: var(--accent); }
+.bits-market-table th:nth-child(n+2), .bits-market-table td:nth-child(n+2) { text-align: right; }
+.bits-per-bit { color: var(--accent); font-weight: 700; }
+@media (max-width: 760px) {
+  .bits-summary { grid-template-columns: 1fr; }
+  .bits-filters { justify-content: flex-start; }
+  .bits-table-heading { align-items: flex-start; }
+}
