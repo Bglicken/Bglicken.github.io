@@ -228,7 +228,11 @@
     let auctionDataError = null;
     let bitsSort = { key: "perBit", direction: "desc" };
     const bitsPerCookie = 4800;
-    let bitsMultiplier = 1;
+    const BITS_MULTIPLIER_STORAGE_KEY = "bglicken-hypixel-bits-multiplier";
+    const savedBitsMultiplier = Number(localStorage.getItem(BITS_MULTIPLIER_STORAGE_KEY));
+    let bitsMultiplier = Number.isFinite(savedBitsMultiplier) && savedBitsMultiplier >= 1 && savedBitsMultiplier <= 9.99
+      ? savedBitsMultiplier
+      : 1;
     const bitsItems = [
       { name: "God Potion", bits: 1500, market: "auction", aliases: ["God Potion"] },
       { name: "Kismet Feather", bits: 1350, market: "bazaar", aliases: ["KISMET_FEATHER", "Kismet Feather"] },
@@ -241,7 +245,7 @@
       { name: "Portalizer", bits: 4800, market: "auction", aliases: ["Portalizer"] },
       { name: "Autopet Rules 2-Pack", bits: 21000, market: "auction", aliases: ["Autopet Rules 2-Pack"] },
       { name: "Inferno Fuel Block ×64", bits: 3600, market: "bazaar", quantity: 64, aliases: ["Inferno Fuel Block"] },
-      { name: "Bitbug Shard", bits: 5000, market: "bazaar", aliases: ["SHARD_BITBUG", "Shard Bitbug", "Bitbug Shard"] },
+      { name: "Bitbug Shard", bits: 5000, market: "bazaar", aliases: ["BITBUG_SHARD", "SHARD_BITBUG", "Bitbug Shard", "Shard Bitbug"] },
       { name: "Kat Flower", bits: 500, market: "auction", aliases: ["Kat Flower"] },
       { name: "Kat Bouquet", bits: 2500, market: "auction", aliases: ["Kat Bouquet"] },
       { name: "Heat Core", bits: 3000, market: "auction", aliases: ["Heat Core"] },
@@ -250,7 +254,7 @@
       { name: "Colossal Experience Bottle Upgrade", bits: 1200, market: "auction", aliases: ["Colossal Experience Bottle Upgrade"] },
       { name: "Jumbo Backpack Upgrade", bits: 4000, market: "auction", aliases: ["Jumbo Backpack Upgrade"] },
       { name: "Minion Storage X-pender", bits: 1500, market: "auction", aliases: ["Minion Storage X-pender"] },
-      { name: "Pocket Sack-in-a-Sack", bits: 8000, market: "none", aliases: [] },
+      { name: "Pocket Sack-in-a-Sack", bits: 8000, market: "auction", aliases: ["POCKET_SACK_IN_A_SACK", "Pocket Sack-in-a-Sack", "Sack of Sacks"] },
       { name: "Dungeon Sack", bits: 14000, market: "none", aliases: [] },
       { name: "Rune Sack", bits: 14000, market: "none", aliases: [] },
       { name: "Flower Sack", bits: 14000, market: "none", aliases: [] },
@@ -338,13 +342,19 @@
         // for the shared Bazaar book product when the feed has no enchantment label.
         const candidates = products.map(item => ({
           item,
-          names: [item.name, item.productId, item.product_id, item.id]
+          names: [item.name, item.productId, item.product_id, item.productID, item.id]
             .filter(Boolean).map(normalizeMarketName)
         }));
         for (const alias of aliases.sort((a, b) => b.length - a.length)) {
-          const match = candidates.find(candidate => candidate.names.some(name =>
-            name === alias || (alias.length > 12 && name.includes(alias))));
-          if (match) return match.item;
+          const exact = candidates.find(candidate => candidate.names.includes(alias));
+          if (exact) return exact.item;
+          // Some feeds label products with a longer display name or a shorter
+          // canonical name. Require a substantial shared string to avoid
+          // matching unrelated items with similar names.
+          const partial = candidates.find(candidate => candidate.names.some(name =>
+            Math.min(name.length, alias.length) >= 9 &&
+            (name.includes(alias) || alias.includes(name))));
+          if (partial) return partial.item;
         }
         return null;
       };
@@ -761,10 +771,12 @@
       });
     });
     const bitsMultiplierInput = document.getElementById("bits-multiplier");
+    bitsMultiplierInput.value = String(bitsMultiplier).replace(/\.?0+$/, "");
     bitsMultiplierInput.addEventListener("input", event => {
       const value = Number(event.target.value);
       if (event.target.value.trim() !== "" && Number.isFinite(value) && value >= 1 && value <= 9.99) {
         bitsMultiplier = value;
+        localStorage.setItem(BITS_MULTIPLIER_STORAGE_KEY, String(bitsMultiplier));
         updateBitsCookieInfo();
         renderBitsTable();
       }
@@ -772,6 +784,7 @@
     bitsMultiplierInput.addEventListener("change", event => {
       const value = Number(event.target.value);
       bitsMultiplier = Number.isFinite(value) ? Math.min(9.99, Math.max(1, value)) : 1;
+      localStorage.setItem(BITS_MULTIPLIER_STORAGE_KEY, String(bitsMultiplier));
       event.target.value = bitsMultiplier.toFixed(2).replace(/\.?0+$/, "");
       updateBitsCookieInfo();
       renderBitsTable();
