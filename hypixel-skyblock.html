@@ -36,6 +36,7 @@
       <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
       <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar Data</button>
       <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
+      <button class="dashboard-tab" type="button" data-tab="bits" aria-selected="false">Bits</button>
     </nav>
 
     <section class="dashboard-view" id="view-dashboard">
@@ -105,6 +106,50 @@
       </div>
     </section>
 
+    <section class="dashboard-view" id="view-bits" hidden>
+      <div class="dashboard-section-heading">
+        <div>
+          <p class="eyebrow">BITS SHOP VALUE TRACKER</p>
+          <h2>Bits</h2>
+          <span class="data-status" id="bits-status" role="status">Waiting for market data…</span>
+        </div>
+      </div>
+      <div class="market-summary bits-summary">
+        <article class="market-stat">
+          <span class="stat-label">Current Booster Cookie cost</span>
+          <strong id="bits-cookie-cost">—</strong>
+          <span class="bits-stat-detail" id="bits-cookie-per-bit">Cost per bit: —</span>
+        </article>
+        <article class="market-stat">
+          <label class="stat-label" for="bits-per-cookie">Bits per cookie</label>
+          <input class="bits-number-input" id="bits-per-cookie" type="number" min="1" step="1" value="4800" inputmode="numeric">
+          <span class="bits-stat-detail">Editable to match your Fame Rank and Museum multiplier</span>
+        </article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="market-table-heading bits-table-heading">
+          <div><h3>Bits Shop items</h3><p class="placeholder">Live Bazaar and lowest-BIN values where available</p></div>
+          <div class="bits-filters" aria-label="Bits item filters">
+            <label class="skin-filter"><input id="bits-bazaar-only" type="checkbox"><span>Bazaar Items Only</span></label>
+            <label class="skin-filter"><input id="bits-auction-only" type="checkbox"><span>Auction Items Only</span></label>
+            <label class="skin-filter"><input id="bits-ignore-zero" type="checkbox" checked><span>Ignore 0-cost items</span></label>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="market-table bits-market-table">
+            <thead><tr>
+              <th>Item name</th>
+              <th><button class="bits-sort-button" type="button" data-sort="bits" aria-label="Sort by Bits cost">Bits cost <span class="sort-indicator"></span></button></th>
+              <th><button class="bits-sort-button" type="button" data-sort="value" aria-label="Sort by Auction or Bazaar value">Auction/Bazaar Value <span class="sort-indicator"></span></button></th>
+              <th><button class="bits-sort-button" type="button" data-sort="perBit" aria-label="Sort by coins per bit">Coins per Bit <span class="sort-indicator">↓</span></button></th>
+            </tr></thead>
+            <tbody id="bits-table-body"><tr><td colspan="4" class="table-message">Waiting for market data…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-footnote" id="bits-updated">Coins per Bit = market value ÷ Bits cost. Bazaar items use their current quick-sell value; Auction House items use the lowest BIN. Items that cannot be traded have no market value.</p>
+      </div>
+    </section>
+
     <section class="dashboard-view" id="view-skins" hidden>
       <div class="dashboard-section-heading">
         <div>
@@ -154,6 +199,55 @@
     let skinItems = [];
     let bazaarProducts = [];
     let auctionItems = [];
+    let bitsSort = { key: "perBit", direction: "desc" };
+    let bitsPerCookie = 4800;
+    const bitsItems = [
+      { name: "God Potion", bits: 1500, market: "auction", aliases: ["God Potion"] },
+      { name: "Kismet Feather", bits: 1350, market: "auction", aliases: ["Kismet Feather"] },
+      { name: "Matriarch's Perfume", bits: 1200, market: "auction", aliases: ["Matriarch's Perfume"] },
+      { name: "Hologram", bits: 2000, market: "auction", aliases: ["Hologram"] },
+      { name: "Ditto Blob", bits: 600, market: "auction", aliases: ["Ditto Blob"] },
+      { name: "Builder's Wand", bits: 12000, market: "auction", aliases: ["Builder's Wand"] },
+      { name: "Block Zapper", bits: 5000, market: "auction", aliases: ["Block Zapper"] },
+      { name: "Bits Talisman", bits: 15000, market: "auction", aliases: ["Bits Talisman"] },
+      { name: "Portalizer", bits: 4800, market: "auction", aliases: ["Portalizer"] },
+      { name: "Autopet Rules 2-Pack", bits: 21000, market: "auction", aliases: ["Autopet Rules 2-Pack"] },
+      { name: "Inferno Fuel Block ×64", bits: 75, market: "bazaar", quantity: 64, aliases: ["Inferno Fuel Block"] },
+      { name: "Bitbug Shard", bits: 5000, market: "auction", aliases: ["Bitbug Shard"] },
+      { name: "Accessory Enrichment Swapper", bits: 200, market: "auction", aliases: ["Accessory Enrichment Swapper"] },
+      { name: "Kat Flower", bits: 500, market: "auction", aliases: ["Kat Flower"] },
+      { name: "Kat Bouquet", bits: 2500, market: "auction", aliases: ["Kat Bouquet"] },
+      { name: "Heat Core", bits: 3000, market: "auction", aliases: ["Heat Core"] },
+      { name: "Hyper Catalyst Upgrade", bits: 300, market: "auction", aliases: ["Hyper Catalyst Upgrade"] },
+      { name: "Ultimate Carrot Candy Upgrade", bits: 8000, market: "auction", aliases: ["Ultimate Carrot Candy Upgrade"] },
+      { name: "Colossal Experience Bottle Upgrade", bits: 1200, market: "auction", aliases: ["Colossal Experience Bottle Upgrade"] },
+      { name: "Jumbo Backpack Upgrade", bits: 4000, market: "auction", aliases: ["Jumbo Backpack Upgrade"] },
+      { name: "Minion Storage X-pender", bits: 1500, market: "auction", aliases: ["Minion Storage X-pender"] },
+      { name: "Pocket Sack-in-a-Sack", bits: 8000, market: "none", aliases: [] },
+      { name: "Dungeon Sack", bits: 14000, market: "none", aliases: [] },
+      { name: "Rune Sack", bits: 14000, market: "none", aliases: [] },
+      { name: "Flower Sack", bits: 14000, market: "none", aliases: [] },
+      { name: "Dwarven Sack", bits: 14000, market: "none", aliases: [] },
+      { name: "Crystal Hollows Sack", bits: 14000, market: "none", aliases: [] },
+      { name: "Abiphone Contacts Trio", bits: 6450, market: "auction", aliases: ["Abiphone Contacts Trio"] },
+      { name: "Sumsung© G3 Abicase", bits: 15000, market: "auction", aliases: ["Sumsung G3 Abicase", "Sumsung© G3 Abicase"] },
+      { name: "Sumsung© GG Abicase", bits: 25000, market: "auction", aliases: ["Sumsung GG Abicase", "Sumsung© GG Abicase"] },
+      { name: "Rezar® Abicase", bits: 26000, market: "auction", aliases: ["Rezar Abicase", "Rezar® Abicase"] },
+      { name: "Blue™ but Red Abicase", bits: 17000, market: "auction", aliases: ["Blue but Red Abicase"] },
+      { name: "Actually Blue™ Abicase", bits: 17000, market: "auction", aliases: ["Actually Blue Abicase"] },
+      { name: "Blue™ but Green Abicase", bits: 17000, market: "auction", aliases: ["Blue but Green Abicase"] },
+      { name: "Blue™ but Yellow Abicase", bits: 17000, market: "auction", aliases: ["Blue but Yellow Abicase"] },
+      { name: "Lighter Blue™ Abicase", bits: 17000, market: "auction", aliases: ["Lighter Blue Abicase"] },
+      { name: "Pure White Dye", bits: 250000, market: "auction", aliases: ["Pure White Dye"] },
+      { name: "Pure Black Dye", bits: 250000, market: "auction", aliases: ["Pure Black Dye"] },
+      { name: "Expertise I", bits: 4000, market: "bazaar", aliases: ["Expertise I", "Enchanted Book (Expertise I)"] },
+      { name: "Compact I", bits: 4000, market: "bazaar", aliases: ["Compact I", "Enchanted Book (Compact I)"] },
+      { name: "Cultivating I", bits: 4000, market: "bazaar", aliases: ["Cultivating I", "Enchanted Book (Cultivating I)"] },
+      { name: "Absorb I", bits: 4000, market: "bazaar", aliases: ["Absorb I", "Enchanted Book (Absorb I)"] },
+      { name: "Champion I", bits: 4000, market: "bazaar", aliases: ["Champion I", "Enchanted Book (Champion I)"] },
+      { name: "Hecatomb I", bits: 6000, market: "bazaar", aliases: ["Hecatomb I", "Enchanted Book (Hecatomb I)"] },
+      { name: "Toxophilite I", bits: 4000, market: "bazaar", aliases: ["Toxophilite I", "Enchanted Book (Toxophilite I)"] }
+    ];
     const REFRESH_COOLDOWN_MS = 60000;
     const cooldownIntervals = { bazaar: null, skins: null, auction: null };
     const cooldownKeys = {
@@ -191,6 +285,83 @@
           <td class="spread-value">${money(item.spread)}</td>
           <td>${quantity(item.sellMovingWeek)}</td>
           <td>${quantity(item.buyMovingWeek)}</td>
+        </tr>`).join("");
+    }
+
+
+    function normalizeMarketName(value) {
+      return String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function findBitsMarketValue(entry) {
+      const aliases = [entry.name, ...(entry.aliases || [])].map(normalizeMarketName);
+      if (entry.market === "bazaar") {
+        const match = bazaarProducts.find(item => {
+          const candidate = normalizeMarketName(item.name);
+          return aliases.some(alias => candidate === alias || candidate.includes(alias) || alias.includes(candidate));
+        });
+        if (!match) return 0;
+        const price = Number(match.sellPrice ?? match.buyPrice ?? 0);
+        return Number.isFinite(price) && price > 0 ? price * (entry.quantity || 1) : 0;
+      }
+      if (entry.market === "auction") {
+        const match = auctionItems.find(item => {
+          const candidate = normalizeMarketName(item.name);
+          return aliases.some(alias => candidate === alias || candidate.includes(alias) || alias.includes(candidate));
+        });
+        const price = Number(match?.lowestBin || 0);
+        return Number.isFinite(price) && price > 0 ? price : 0;
+      }
+      return 0;
+    }
+
+    function updateBitsCookieInfo() {
+      const cookie = bazaarProducts.find(item => normalizeMarketName(item.name).includes("boostercookie"));
+      const cookiePrice = Number(cookie?.buyPrice || cookie?.sellPrice || 0);
+      document.getElementById("bits-cookie-cost").textContent = cookiePrice > 0 ? money(cookiePrice) : "—";
+      document.getElementById("bits-cookie-per-bit").textContent =
+        cookiePrice > 0 && bitsPerCookie > 0
+          ? "Cookie cost per bit: " + money(cookiePrice / bitsPerCookie)
+          : "Cost per bit: —";
+    }
+
+    function updateBitsSortIndicators() {
+      document.querySelectorAll(".bits-sort-button").forEach(button => {
+        const active = button.dataset.sort === bitsSort.key;
+        const indicator = button.querySelector(".sort-indicator");
+        indicator.textContent = active ? (bitsSort.direction === "asc" ? "↑" : "↓") : "";
+        button.classList.toggle("is-sorted", active);
+        button.setAttribute("aria-sort", active ? (bitsSort.direction === "asc" ? "ascending" : "descending") : "none");
+      });
+    }
+
+    function renderBitsTable() {
+      const bazaarOnly = document.getElementById("bits-bazaar-only").checked;
+      const auctionOnly = document.getElementById("bits-auction-only").checked;
+      const ignoreZero = document.getElementById("bits-ignore-zero").checked;
+      const restrictType = bazaarOnly !== auctionOnly;
+      const rows = bitsItems.map(item => ({
+        ...item,
+        value: findBitsMarketValue(item),
+        perBit: item.bits > 0 ? findBitsMarketValue(item) / item.bits : 0
+      })).filter(item => !ignoreZero || item.value > 0)
+        .filter(item => !restrictType || item.market === (bazaarOnly ? "bazaar" : "auction"))
+        .sort((a, b) => {
+          const diff = (Number(a[bitsSort.key]) - Number(b[bitsSort.key])) * (bitsSort.direction === "asc" ? 1 : -1);
+          return diff || a.name.localeCompare(b.name);
+        });
+      const body = document.getElementById("bits-table-body");
+      updateBitsSortIndicators();
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="4" class="table-message">No Bits Shop items match these filters.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(item => `
+        <tr>
+          <td class="market-item-name">${escapeHtml(item.name)}</td>
+          <td>${quantity(item.bits)}</td>
+          <td class="spread-value">${item.value > 0 ? money(item.value) : "—"}</td>
+          <td class="bits-per-bit">${item.perBit > 0 ? money(item.perBit) : "—"}</td>
         </tr>`).join("");
     }
 
@@ -294,6 +465,7 @@
         document.getElementById("auction-count").textContent = quantity(auctionItems.length);
         document.getElementById("overview-auction-count").textContent = quantity(auctionItems.length);
         renderAuctionTable();
+        renderBitsTable();
         status.textContent = "Connected";
         const fetchedAt = new Date();
         document.getElementById("auction-last-updated").textContent =
@@ -378,6 +550,8 @@
         document.getElementById("bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         document.getElementById("overview-bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         renderBazaarTable();
+        updateBitsCookieInfo();
+        renderBitsTable();
         const fetchedAt = new Date();
         status.textContent = "Connected";
         document.getElementById("bazaar-last-updated").textContent = "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
@@ -458,6 +632,23 @@
         });
       });
     });
+    document.getElementById("bits-per-cookie").addEventListener("input", event => {
+      const value = Number(event.target.value);
+      bitsPerCookie = Number.isFinite(value) && value > 0 ? value : 0;
+      updateBitsCookieInfo();
+    });
+    ["bits-bazaar-only", "bits-auction-only", "bits-ignore-zero"].forEach(id =>
+      document.getElementById(id).addEventListener("change", renderBitsTable)
+    );
+    document.querySelectorAll(".bits-sort-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        if (bitsSort.key === key) bitsSort.direction = bitsSort.direction === "asc" ? "desc" : "asc";
+        else bitsSort = { key, direction: key === "perBit" ? "desc" : "asc" };
+        renderBitsTable();
+      });
+    });
+
     document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
     document.getElementById("auction-search").addEventListener("input", renderAuctionTable);
     document.getElementById("skins-search").addEventListener("input", renderSkinsTable);
@@ -499,6 +690,8 @@
     loadBazaarData();
     loadSkinData();
     loadAuctionData();
+    updateBitsCookieInfo();
+    renderBitsTable();
   </script>
   <script src="script.js"></script>
 </body>
