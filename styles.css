@@ -710,3 +710,56 @@ h1 span { color: var(--accent); }
 
 /* Dashboard top Bits opportunities */
 .bits-top-stat strong { overflow-wrap: anywhere; font-size: clamp(15px, 1.8vw, 21px); }
+
+
+/* Dashboard overview grouping and compact Bits multiplier */
+h1, h2, h3, h4, h5, h6,
+.dashboard-section-heading h2,
+.market-table-heading h3,
+.dashboard-placeholder h3 {
+  font-variant-caps: all-small-caps;
+}
+.dashboard-overview-group {
+  margin: 0 0 30px;
+}
+.dashboard-overview-group > h3 {
+  margin: 0 0 13px;
+  color: var(--muted);
+  font: 700 17px "Manrope", sans-serif;
+  letter-spacing: .045em;
+  font-variant-caps: all-small-caps;
+}
+.dashboard-overview-group .market-summary {
+  margin-bottom: 0;
+}
+.dashboard-overview-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.bits-rate-stat strong {
+  display: block;
+  font: 700 clamp(22px, 3vw, 30px) "Manrope", sans-serif;
+  letter-spacing: -.04em;
+}
+.bits-multiplier-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 230px;
+}
+.bits-multiplier-control .bits-number-input {
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 auto;
+}
+.bits-multiplier-control > span {
+  color: var(--muted);
+  font: 700 22px "Manrope", sans-serif;
+}
+@media (max-width: 760px) {
+  .dashboard-overview-stats {
+    grid-template-columns: 1fr;
+  }
+  .bits-multiplier-control {
+    max-width: 100%;
+  }
+}
