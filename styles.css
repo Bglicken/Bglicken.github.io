@@ -797,3 +797,19 @@ h1, h2, h3, h4, h5, h6,
   color: var(--muted);
   font: 700 18px "Manrope", sans-serif;
 }
+
+
+/* Refine bold small-caps headings and capitalize subheadings. */
+h1, h2, h3, h4, h5, h6,
+.dashboard-section-heading h2,
+.bazaar-heading-copy h2,
+.market-table-heading h3,
+.dashboard-placeholder h3,
+.dashboard-overview-group > h3,
+.education-section h2,
+.education-entry h3,
+.protected-content h2,
+.contact-links h2 {
+  font-family: "DM Sans", sans-serif;
+  text-transform: capitalize;
+}
