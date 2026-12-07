@@ -731,8 +731,14 @@
     function initializeRefreshCooldown() {
       const existingCooldown = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
       if (existingCooldown > Date.now()) {
+        // A page reload during cooldown restarts the 90-second lockout,
+        // then automatically refreshes all market data after a short delay.
+        localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
         updateRefreshCooldown();
         refreshCooldownInterval = setInterval(updateRefreshCooldown, 250);
+        setTimeout(() => {
+          Promise.allSettled([loadBazaarData(), loadSkinData(), loadAuctionData()]);
+        }, 5000);
         return true;
       }
       localStorage.removeItem(REFRESH_COOLDOWN_KEY);
@@ -830,7 +836,8 @@
     document.getElementById("refresh-all-data").addEventListener("click", refreshAllMarketData);
 
     // Restore the shared 90-second cooldown before any automatic fetch.
-    // Refreshing the page cannot reset the timer or trigger new requests.
+    // If the page is reloaded during cooldown, restart the 90-second timer
+    // and automatically refresh all market data after 5 seconds.
     const marketDataCoolingDown = initializeRefreshCooldown();
     if (!marketDataCoolingDown) {
       Promise.allSettled([loadBazaarData(), loadSkinData(), loadAuctionData()]);
