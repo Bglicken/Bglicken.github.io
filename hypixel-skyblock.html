@@ -223,12 +223,17 @@
   <script>
     const MARKET_DATA_ENDPOINT = "https://script.google.com/macros/s/AKfycby3gMnWh75aYdX7TfStLrl-4G2pr2D_r-3h5VW7PCHeCb0Rn4EqhbipFAQPoigFPe2F/exec";
     let marketDataRequest = null;
+    let forceHypixelRefresh = false;
 
-    // All dashboard sections share one combined Apps Script response per refresh.
+    // All dashboard sections share one response. Manual refresh requests that
+    // the Apps Script backend import fresh data from Hypixel before responding.
     async function fetchMarketData() {
       if (!marketDataRequest) {
         marketDataRequest = (async () => {
-          const response = await fetch(MARKET_DATA_ENDPOINT, {
+          const endpoint = forceHypixelRefresh
+            ? MARKET_DATA_ENDPOINT + "?action=refresh"
+            : MARKET_DATA_ENDPOINT;
+          const response = await fetch(endpoint, {
             method: "GET",
             cache: "no-store",
             redirect: "follow"
@@ -772,9 +777,38 @@
 
     async function refreshAllMarketData() {
       const button = document.getElementById("refresh-all-data");
+      const label = document.getElementById("refresh-all-label");
       if (button.disabled) return;
+
+      // The first shared request now tells Apps Script to run all three
+      // Hypixel imports, then returns the refreshed spreadsheet snapshot.
+      forceHypixelRefresh = true;
+      marketDataRequest = null;
+      label.textContent = "Refreshing Hypixel data…";
+      button.disabled = true;
+      button.setAttribute("aria-label", "Refreshing all market data directly from Hypixel");
+
+      const results = await Promise.allSettled([
+        loadBazaarData(),
+        loadSkinData(),
+        loadAuctionData()
+      ]);
+
+      forceHypixelRefresh = false;
+      const failed = results.some(result => result.status === "rejected") ||
+        Boolean(bazaarDataError || auctionDataError) ||
+        document.getElementById("skins-status").classList.contains("is-error");
+
+      if (failed) {
+        button.disabled = false;
+        label.textContent = "Refresh Failed — Try Again";
+        button.removeAttribute("data-cooling-down");
+        button.style.setProperty("--cooldown-progress", "0%");
+        button.setAttribute("aria-label", "Refresh failed. Try again.");
+        return;
+      }
+
       startRefreshCooldown();
-      await Promise.allSettled([loadBazaarData(), loadSkinData(), loadAuctionData()]);
     }
 
     // Save every dashboard checkbox so filters remain consistent after a reload.
