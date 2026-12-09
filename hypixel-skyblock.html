@@ -221,8 +221,44 @@
   </main>
 
   <script>
-    const BAZAAR_ENDPOINT = "https://script.google.com/macros/s/AKfycbw83u16LbULxD6u1MvzB7eVV9fI1Cj7RMaWZvBshXeeMUfLi5VqwERlPsIac5CEMrjk/exec";
-    const AUCTION_SKINS_ENDPOINT = "https://script.google.com/macros/s/AKfycbyuvwMntVn1LIk1e9mdRp2_inntBsPP8w6tB542dcLpHaY3HN8rWMhvP8csqPIIwtyJ/exec";
+    const MARKET_DATA_ENDPOINT = "https://script.google.com/macros/s/AKfycby3gMnWh75aYdX7TfStLrl-4G2pr2D_r-3h5VW7PCHeCb0Rn4EqhbipFAQPoigFPe2F/exec";
+    let marketDataRequest = null;
+
+    // All dashboard sections share one combined Apps Script response per refresh.
+    async function fetchMarketData() {
+      if (!marketDataRequest) {
+        marketDataRequest = (async () => {
+          const response = await fetch(MARKET_DATA_ENDPOINT, {
+            method: "GET",
+            cache: "no-store",
+            redirect: "follow"
+          });
+          if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
+          const payload = await response.json();
+          if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+          return payload;
+        })();
+      }
+
+      try {
+        return await marketDataRequest;
+      } finally {
+        marketDataRequest = null;
+      }
+    }
+
+    function formatSourceTimestamp(value) {
+      if (!value) return null;
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? null : date.toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
     let skinItems = [];
     let bazaarProducts = [];
     let auctionItems = [];
@@ -575,15 +611,7 @@
       status.classList.remove("is-error");
 
       try {
-        const response = await fetch(AUCTION_SKINS_ENDPOINT, {
-          method: "GET",
-          cache: "no-store",
-          redirect: "follow"
-        });
-        if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
-
-        const payload = await response.json();
-        if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+        const payload = await fetchMarketData();
         if (!Array.isArray(payload.auction)) throw new Error("Auction data was missing from the endpoint response.");
 
         auctionItems = payload.auction;
@@ -596,12 +624,13 @@
         renderBitsTable();
         updateTopBitsStats();
         status.textContent = "Connected";
-        const fetchedAt = new Date();
+        const lastAuctionUpdate = formatSourceTimestamp(payload.lastAuctionUpdate);
         document.getElementById("auction-last-updated").textContent =
-          "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
+          "— Last Updated: " + (lastAuctionUpdate || "Timestamp unavailable");
         document.getElementById("auction-updated").textContent =
           "Loaded " + auctionItems.length.toLocaleString() +
-          " items. Timestamp reflects when this dashboard last retrieved the latest available spreadsheet data.";
+          " items. Last successful Auction House import: " +
+          (lastAuctionUpdate || "timestamp unavailable") + ".";
       } catch (error) {
         auctionDataError = error;
         updateBitsStatus();
@@ -619,15 +648,7 @@
       status.classList.remove("is-error");
 
       try {
-        const response = await fetch(AUCTION_SKINS_ENDPOINT, {
-          method: "GET",
-          cache: "no-store",
-          redirect: "follow"
-        });
-        if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
-
-        const payload = await response.json();
-        if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+        const payload = await fetchMarketData();
         if (!Array.isArray(payload.skins)) throw new Error("Skin data was missing from the endpoint response.");
 
         skinItems = payload.skins;
@@ -641,10 +662,11 @@
         );
         renderSkinsTable();
         status.textContent = "Connected";
+        const lastSkinUpdate = formatSourceTimestamp(payload.lastSkinUpdate);
         document.getElementById("skins-updated").textContent =
           "Loaded " + skinItems.length.toLocaleString() +
-          " skins. Data endpoint response: " +
-          (payload.servedAt ? new Date(payload.servedAt).toLocaleString() : "timestamp unavailable") + ".";
+          " skins. Last successful skin import: " +
+          (lastSkinUpdate || "timestamp unavailable") + ".";
       } catch (error) {
         status.textContent = "Could not load skin data";
         status.classList.add("is-error");
@@ -665,9 +687,7 @@
       status.textContent = "Updating…";
       status.classList.remove("is-error");
       try {
-        const response = await fetch(BAZAAR_ENDPOINT, { method: "GET", cache: "no-store", redirect: "follow" });
-        if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
-        const payload = await response.json();
+        const payload = await fetchMarketData();
         if (!Array.isArray(payload.products)) throw new Error(payload.error || "Unexpected data format");
         bazaarProducts = payload.products;
         bazaarDataLoaded = true;
@@ -679,10 +699,14 @@
         updateBitsCookieInfo();
         renderBitsTable();
         updateTopBitsStats();
-        const fetchedAt = new Date();
+        const responseServedAt = formatSourceTimestamp(payload.servedAt);
         status.textContent = "Connected";
-        document.getElementById("bazaar-last-updated").textContent = "— Last Updated: " + fetchedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
-        document.getElementById("bazaar-updated").textContent = "Loaded " + bazaarProducts.length.toLocaleString() + " products. Timestamp reflects when this dashboard last retrieved the latest available spreadsheet data.";
+        document.getElementById("bazaar-last-updated").textContent =
+          "— API Response: " + (responseServedAt || "Timestamp unavailable");
+        document.getElementById("bazaar-updated").textContent =
+          "Loaded " + bazaarProducts.length.toLocaleString() +
+          " products. API response generated: " +
+          (responseServedAt || "timestamp unavailable") + ".";
       } catch (error) {
         bazaarDataError = error;
         updateBitsStatus();
