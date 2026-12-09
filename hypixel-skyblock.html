@@ -241,6 +241,9 @@
           if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
           const payload = await response.json();
           if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+          if (forceHypixelRefresh && payload.refreshCompleted !== true) {
+            throw new Error("The Apps Script backend has not been updated to run a full Hypixel refresh yet. The existing cached sheet data was not treated as a successful refresh.");
+          }
           return payload;
         })();
       }
