@@ -444,16 +444,16 @@
 
       body.innerHTML = rows.map(item => {
         const unavailable = item.profit === null;
-        return \`
+        return `
           <tr>
-            <td class="market-item-name">\${escapeHtml(item.start)}</td>
-            <td class="market-item-name">\${escapeHtml(item.end)}</td>
-            <td>\${item.hours.toLocaleString()}h</td>
-            <td>\${item.startPrice > 0 ? money(item.startPrice) : "—"}</td>
-            <td>\${item.endPrice > 0 ? money(item.endPrice) : "—"}</td>
-            <td class="spread-value">\${unavailable ? "—" : money(item.profit)}</td>
-            <td class="spread-value">\${unavailable ? "—" : money(item.perHour) + "/h"}</td>
-          </tr>\`;
+            <td class="market-item-name">${escapeHtml(item.start)}</td>
+            <td class="market-item-name">${escapeHtml(item.end)}</td>
+            <td>${item.hours.toLocaleString()}h</td>
+            <td>${item.startPrice > 0 ? money(item.startPrice) : "—"}</td>
+            <td>${item.endPrice > 0 ? money(item.endPrice) : "—"}</td>
+            <td class="spread-value">${unavailable ? "—" : money(item.profit)}</td>
+            <td class="spread-value">${unavailable ? "—" : money(item.perHour) + "/h"}</td>
+          </tr>`;
       }).join("");
       document.getElementById("time-sack-updated").textContent =
         "Starting items use Auction House lowest BIN; evolved items use Bazaar instant-sell (buy-order) prices. " +
