@@ -35,6 +35,7 @@
       <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
       <button class="dashboard-tab" type="button" data-tab="bits" aria-selected="false">Bits</button>
       <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
+      <button class="dashboard-tab" type="button" data-tab="time-sack" aria-selected="false">Time Sack</button>
       <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar Data</button>
       <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
     </nav>
@@ -71,6 +72,32 @@
           <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on Bazaar</span><strong id="overview-top-bazaar-bits">—</strong><span class="bits-stat-detail" id="overview-top-bazaar-profit">Profit per Bit: —</span></article>
           <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on AH</span><strong id="overview-top-ah-bits">—</strong><span class="bits-stat-detail" id="overview-top-ah-profit">Profit per Bit: —</span></article>
         </div>
+      </div>
+    </section>
+
+    <section class="dashboard-view" id="view-time-sack" hidden>
+      <div class="dashboard-section-heading bazaar-heading-row">
+        <div class="bazaar-heading-copy">
+          <p class="eyebrow">AGING ITEM MARKET</p>
+          <h2>Time Sack</h2>
+          <span class="data-status" id="time-sack-status" role="status">Waiting for market data…</span>
+        </div>
+      </div>
+      <div class="market-summary">
+        <article class="market-stat"><span class="stat-label">Aging items tracked</span><strong id="time-sack-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Time to evolve in Time Pocket</span><strong>150 hours</strong></article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="market-table-heading">
+          <div><h3>Aging item profit</h3><p class="placeholder">Ranked by estimated coins earned per hour in the Time Pocket</p></div>
+        </div>
+        <div class="table-scroll">
+          <table class="market-table">
+            <thead><tr><th>Starting item</th><th>Evolved item</th><th>Time</th><th>Starting price</th><th>Evolved price</th><th>Total profit</th><th>Profit / hour</th></tr></thead>
+            <tbody id="time-sack-table-body"><tr><td colspan="7" class="table-message">Waiting for market data…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-footnote" id="time-sack-updated">Uses the dashboard's existing Auction House lowest BIN and Bazaar prices. Profit per hour = (evolved item's estimated sell value − starting item's estimated buy cost) ÷ 150 hours. Prices are estimates before taxes, fees, and market movement. Not Very Moldy Bread is Alpha-only and may not have live prices.</p>
       </div>
     </section>
 
@@ -339,6 +366,74 @@
 
       { name: "Accessory Enrichment", bits: 5000, market: "auction", aliases: ["Accessory Enrichment"] }
     ];
+    // Aging items that can evolve inside the Time Pocket. Each takes 300
+    // online hours normally, or 150 hours in the Time Pocket.
+    const TIME_SACK_ITEMS = [
+      { start: "Bottle of Jyrre", end: "Refined Bottle of Jyrre", aliases: ["NEW_BOTTLE_OF_JYRRE", "REFINED_BOTTLE_OF_JYRRE"], hours: 150 },
+      { start: "Dark Cacao Truffle", end: "Refined Dark Cacao Truffle", aliases: ["DARK_CACAO_TRUFFLE", "REFINED_DARK_CACAO_TRUFFLE"], hours: 150 },
+      { start: "Discrite", end: "Spotlite", aliases: ["DISCRITE", "SPOTLITE"], hours: 150 },
+      { start: "Moby-Duck", end: "Moby-Duck: Collector's Edition", aliases: ["MOBY_DUCK", "MOBY_DUCK_COLLECTOR_EDITION"], hours: 150 },
+      { start: "Rosewater Flask", end: "Filled Rosewater Flask", aliases: ["ROSEWATER_FLASK", "FILLED_ROSEWATER_FLASK"], hours: 150 },
+      { start: "Not Very Moldy Bread", end: "Very Moldy Bread", aliases: ["NOT_VERY_MOLDY_BREAD", "VERY_MOLDY_BREAD"], hours: 150, alphaOnly: true }
+    ];
+
+    function findTimeSackPrice(name, aliases, side) {
+      const wanted = [name, ...(aliases || [])].map(normalizeMarketName);
+      const matchesName = item => [item.name, item.productId, item.product_id, item.productID, item.id]
+        .filter(Boolean).map(normalizeMarketName).some(candidate =>
+          wanted.some(alias => alias && (candidate === alias ||
+            (Math.min(candidate.length, alias.length) >= 9 && (candidate.includes(alias) || alias.includes(candidate)))))
+        );
+      const auction = auctionItems.find(item => matchesName(item));
+      const auctionPrice = Number(auction?.lowestBin || 0);
+      if (auctionPrice > 0) return auctionPrice;
+
+      const bazaar = bazaarProducts.find(item => matchesName(item));
+      const bazaarPrice = Number(side === "buy" ? bazaar?.buyPrice : bazaar?.sellPrice);
+      return Number.isFinite(bazaarPrice) && bazaarPrice > 0 ? bazaarPrice : 0;
+    }
+
+    function renderTimeSackTable() {
+      const body = document.getElementById("time-sack-table-body");
+      const status = document.getElementById("time-sack-status");
+      if (!body || !status) return;
+
+      const rows = TIME_SACK_ITEMS.map(item => {
+        const startPrice = findTimeSackPrice(item.start, item.aliases.slice(0, 1), "buy");
+        const endPrice = findTimeSackPrice(item.end, item.aliases.slice(1), "sell");
+        const profit = startPrice > 0 && endPrice > 0 ? endPrice - startPrice : null;
+        return { ...item, startPrice, endPrice, profit, perHour: profit === null ? null : profit / item.hours };
+      }).sort((a, b) => {
+        if (a.perHour === null && b.perHour !== null) return 1;
+        if (a.perHour !== null && b.perHour === null) return -1;
+        return (b.perHour || 0) - (a.perHour || 0);
+      });
+
+      document.getElementById("time-sack-count").textContent = String(rows.length);
+      const pricedCount = rows.filter(item => item.profit !== null).length;
+      status.textContent = pricedCount + " of " + rows.length + " items have both market prices";
+      if (!pricedCount) status.classList.add("is-error");
+      else status.classList.remove("is-error");
+
+      body.innerHTML = rows.map(item => {
+        const unavailable = item.profit === null;
+        const note = item.alphaOnly ? ' <span class="placeholder">(Alpha-only)</span>' : "";
+        return `
+          <tr>
+            <td class="market-item-name">${escapeHtml(item.start)}${note}</td>
+            <td class="market-item-name">${escapeHtml(item.end)}</td>
+            <td>${item.hours.toLocaleString()}h</td>
+            <td>${item.startPrice > 0 ? money(item.startPrice) : "—"}</td>
+            <td>${item.endPrice > 0 ? money(item.endPrice) : "—"}</td>
+            <td class="spread-value">${unavailable ? "—" : money(item.profit)}</td>
+            <td class="spread-value">${unavailable ? "—" : money(item.perHour) + "/h"}</td>
+          </tr>`;
+      }).join("");
+      document.getElementById("time-sack-updated").textContent =
+        "Prices use the current dashboard feed. Profit per hour assumes 150 hours in the Time Pocket and excludes taxes, fees, and price movement. " +
+        pricedCount + " item pairs currently have complete prices.";
+    }
+
     const REFRESH_COOLDOWN_MS = 90000;
     const REFRESH_COOLDOWN_KEY = "bglickenAllMarketRefreshAvailableAt";
     let refreshCooldownInterval = null;
@@ -629,6 +724,7 @@
         document.getElementById("auction-count").textContent = quantity(auctionItems.length);
         document.getElementById("overview-auction-count").textContent = quantity(auctionItems.length);
         renderAuctionTable();
+        renderTimeSackTable();
         renderBitsTable();
         updateTopBitsStats();
         status.textContent = "Connected";
@@ -704,6 +800,7 @@
         document.getElementById("bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         document.getElementById("overview-bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         renderBazaarTable();
+        renderTimeSackTable();
         updateBitsCookieInfo();
         renderBitsTable();
         updateTopBitsStats();
