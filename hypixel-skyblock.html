@@ -56,6 +56,7 @@
         <div class="market-summary dashboard-overview-stats">
           <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
           <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
+          <article class="market-stat bits-top-stat"><span class="stat-label">Most Profitable Time Sack Item</span><strong id="overview-time-sack-best">—</strong><span class="bits-stat-detail" id="overview-time-sack-profit">Profit per Hour: —</span></article>
         </div>
       </div>
       <div class="dashboard-overview-group">
@@ -97,7 +98,7 @@
             <tbody id="time-sack-table-body"><tr><td colspan="7" class="table-message">Waiting for market data…</td></tr></tbody>
           </table>
         </div>
-        <p class="table-footnote" id="time-sack-updated">Uses the dashboard's existing Auction House lowest BIN and Bazaar prices. Profit per hour = (evolved item's estimated sell value − starting item's estimated buy cost) ÷ 150 hours. Prices are estimates before taxes, fees, and market movement. Not Very Moldy Bread is Alpha-only and may not have live prices.</p>
+        <p class="table-footnote" id="time-sack-updated">Uses Auction House lowest BIN for starting items and Bazaar instant-sell prices for evolved items. Profit per hour = (evolved item's estimated sell value − starting item's estimated buy cost) ÷ 150 hours. Prices are estimates before taxes, fees, and market movement.</p>
       </div>
     </section>
 
@@ -366,31 +367,49 @@
 
       { name: "Accessory Enrichment", bits: 5000, market: "auction", aliases: ["Accessory Enrichment"] }
     ];
-    // Aging items that can evolve inside the Time Pocket. Each takes 300
-    // online hours normally, or 150 hours in the Time Pocket.
+    // Market sources are explicit: these aging items start on the Auction House
+    // and evolve into items sold on the Bazaar.
     const TIME_SACK_ITEMS = [
-      { start: "Bottle of Jyrre", end: "Refined Bottle of Jyrre", aliases: ["NEW_BOTTLE_OF_JYRRE", "REFINED_BOTTLE_OF_JYRRE"], hours: 150 },
-      { start: "Dark Cacao Truffle", end: "Refined Dark Cacao Truffle", aliases: ["DARK_CACAO_TRUFFLE", "REFINED_DARK_CACAO_TRUFFLE"], hours: 150 },
-      { start: "Discrite", end: "Spotlite", aliases: ["DISCRITE", "SPOTLITE"], hours: 150 },
-      { start: "Moby-Duck", end: "Moby-Duck: Collector's Edition", aliases: ["MOBY_DUCK", "MOBY_DUCK_COLLECTOR_EDITION"], hours: 150 },
-      { start: "Rosewater Flask", end: "Filled Rosewater Flask", aliases: ["ROSEWATER_FLASK", "FILLED_ROSEWATER_FLASK"], hours: 150 },
-      { start: "Not Very Moldy Bread", end: "Very Moldy Bread", aliases: ["NOT_VERY_MOLDY_BREAD", "VERY_MOLDY_BREAD"], hours: 150, alphaOnly: true }
+      { start: "Bottle of Jyrre", end: "Refined Bottle of Jyrre", startIds: ["NEW_BOTTLE_OF_JYRRE", "BOTTLE_OF_JYRRE"], endIds: ["REFINED_BOTTLE_OF_JYRRE"], startMarket: "auction", endMarket: "bazaar", hours: 150 },
+      { start: "Dark Cacao Truffle", end: "Refined Dark Cacao Truffle", startIds: ["DARK_CACAO_TRUFFLE"], endIds: ["REFINED_DARK_CACAO_TRUFFLE"], startMarket: "auction", endMarket: "bazaar", hours: 150 },
+      { start: "Discrite", end: "Spotlite", startIds: ["DISCRITE"], endIds: ["SPOTLITE"], startMarket: "auction", endMarket: "bazaar", hours: 150 },
+      { start: "Moby-Duck", end: "Moby-Duck: Collector's Edition", startIds: ["MOBY_DUCK"], endIds: ["MOBY_DUCK_COLLECTORS_EDITION", "MOBY_DUCK_COLLECTOR_EDITION"], startMarket: "auction", endMarket: "bazaar", hours: 150 },
+      { start: "Rosewater Flask", end: "Filled Rosewater Flask", startIds: ["ROSEWATER_FLASK"], endIds: ["FILLED_ROSEWATER_FLASK"], startMarket: "auction", endMarket: "bazaar", hours: 150 },
+      { start: "Not Very Moldy Bread", end: "Very Moldy Bread", startIds: ["NOT_VERY_MOLDY_BREAD"], endIds: ["VERY_MOLDY_BREAD"], startMarket: "auction", endMarket: "bazaar", hours: 150 }
     ];
 
-    function findTimeSackPrice(name, aliases, side) {
-      const wanted = [name, ...(aliases || [])].map(normalizeMarketName);
-      const matchesName = item => [item.name, item.productId, item.product_id, item.productID, item.id]
-        .filter(Boolean).map(normalizeMarketName).some(candidate =>
-          wanted.some(alias => alias && (candidate === alias ||
-            (Math.min(candidate.length, alias.length) >= 9 && (candidate.includes(alias) || alias.includes(candidate)))))
-        );
-      const auction = auctionItems.find(item => matchesName(item));
-      const auctionPrice = Number(auction?.lowestBin || 0);
-      if (auctionPrice > 0) return auctionPrice;
+    function marketItemMatches(item, name, ids) {
+      const wanted = [name, ...(ids || [])].map(normalizeMarketName).filter(Boolean);
+      const candidates = [
+        item.name, item.itemName, item.item_name, item.displayName, item.display_name,
+        item.productId, item.product_id, item.productID, item.itemId, item.item_id,
+        item.tag, item.id
+      ].filter(Boolean).map(normalizeMarketName);
 
-      const bazaar = bazaarProducts.find(item => matchesName(item));
-      const bazaarPrice = Number(side === "buy" ? bazaar?.buyPrice : bazaar?.sellPrice);
-      return Number.isFinite(bazaarPrice) && bazaarPrice > 0 ? bazaarPrice : 0;
+      return candidates.some(candidate => wanted.some(alias =>
+        candidate === alias ||
+        (alias.length >= 6 && candidate.length >= alias.length && candidate.includes(alias))
+      ));
+    }
+
+    function findTimeSackPrice(name, ids, market, side) {
+      if (market === "auction") {
+        const match = auctionItems.find(item => marketItemMatches(item, name, ids));
+        const price = Number(match?.lowestBin || match?.lowestBIN || match?.price || 0);
+        return Number.isFinite(price) && price > 0 ? price : 0;
+      }
+
+      if (market === "bazaar") {
+        const match = bazaarProducts.find(item => marketItemMatches(item, name, ids));
+        // sellPrice is the instant-sell value (the buy-order price received
+        // when selling); buyPrice is the instant-buy cost paid to acquire.
+        const price = Number(side === "sell"
+          ? (match?.sellPrice ?? match?.quickStatus?.sellPrice ?? match?.quick_status?.sellPrice)
+          : (match?.buyPrice ?? match?.quickStatus?.buyPrice ?? match?.quick_status?.buyPrice));
+        return Number.isFinite(price) && price > 0 ? price : 0;
+      }
+
+      return 0;
     }
 
     function renderTimeSackTable() {
@@ -399,8 +418,8 @@
       if (!body || !status) return;
 
       const rows = TIME_SACK_ITEMS.map(item => {
-        const startPrice = findTimeSackPrice(item.start, item.aliases.slice(0, 1), "buy");
-        const endPrice = findTimeSackPrice(item.end, item.aliases.slice(1), "sell");
+        const startPrice = findTimeSackPrice(item.start, item.startIds, item.startMarket, "buy");
+        const endPrice = findTimeSackPrice(item.end, item.endIds, item.endMarket, "sell");
         const profit = startPrice > 0 && endPrice > 0 ? endPrice - startPrice : null;
         return { ...item, startPrice, endPrice, profit, perHour: profit === null ? null : profit / item.hours };
       }).sort((a, b) => {
@@ -412,25 +431,33 @@
       document.getElementById("time-sack-count").textContent = String(rows.length);
       const pricedCount = rows.filter(item => item.profit !== null).length;
       status.textContent = pricedCount + " of " + rows.length + " items have both market prices";
-      if (!pricedCount) status.classList.add("is-error");
-      else status.classList.remove("is-error");
+      status.classList.toggle("is-error", pricedCount === 0);
+
+      const best = rows.find(item => item.perHour !== null);
+      const bestName = document.getElementById("overview-time-sack-best");
+      const bestProfit = document.getElementById("overview-time-sack-profit");
+      if (bestName && bestProfit) {
+        bestName.textContent = best ? best.start : "—";
+        bestProfit.textContent = best ? "Profit per Hour: " + money(best.perHour) : "Profit per Hour: —";
+        bestName.title = best ? best.end + " after " + best.hours + " hours" : "";
+      }
 
       body.innerHTML = rows.map(item => {
         const unavailable = item.profit === null;
-        const note = item.alphaOnly ? ' <span class="placeholder">(Alpha-only)</span>' : "";
-        return `
+        return \`
           <tr>
-            <td class="market-item-name">${escapeHtml(item.start)}${note}</td>
-            <td class="market-item-name">${escapeHtml(item.end)}</td>
-            <td>${item.hours.toLocaleString()}h</td>
-            <td>${item.startPrice > 0 ? money(item.startPrice) : "—"}</td>
-            <td>${item.endPrice > 0 ? money(item.endPrice) : "—"}</td>
-            <td class="spread-value">${unavailable ? "—" : money(item.profit)}</td>
-            <td class="spread-value">${unavailable ? "—" : money(item.perHour) + "/h"}</td>
-          </tr>`;
+            <td class="market-item-name">\${escapeHtml(item.start)}</td>
+            <td class="market-item-name">\${escapeHtml(item.end)}</td>
+            <td>\${item.hours.toLocaleString()}h</td>
+            <td>\${item.startPrice > 0 ? money(item.startPrice) : "—"}</td>
+            <td>\${item.endPrice > 0 ? money(item.endPrice) : "—"}</td>
+            <td class="spread-value">\${unavailable ? "—" : money(item.profit)}</td>
+            <td class="spread-value">\${unavailable ? "—" : money(item.perHour) + "/h"}</td>
+          </tr>\`;
       }).join("");
       document.getElementById("time-sack-updated").textContent =
-        "Prices use the current dashboard feed. Profit per hour assumes 150 hours in the Time Pocket and excludes taxes, fees, and price movement. " +
+        "Starting items use Auction House lowest BIN; evolved items use Bazaar instant-sell (buy-order) prices. " +
+        "Profit per hour assumes 150 hours in the Time Pocket and excludes taxes, fees, and price movement. " +
         pricedCount + " item pairs currently have complete prices.";
     }
 
