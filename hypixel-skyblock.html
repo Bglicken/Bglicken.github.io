@@ -1190,7 +1190,7 @@
       ["Cobblestone","block/cobblestone.png"],["Oak","block/oak_log.png"],["Spruce","block/spruce_log.png"],["Birch","block/birch_log.png"],["Dark Oak","block/dark_oak_log.png"],["Acacia","block/acacia_log.png"],["Jungle","block/jungle_log.png"],
       ["Wheat","item/wheat.png"],["Carrot","item/carrot.png"],["Potato","item/potato.png"],["Pumpkin","block/pumpkin.png"],["Melon","block/melon.png"],["Mushroom","block/red_mushroom.png"],["Cactus","block/cactus_side.png"],
       ["Sugar Cane","block/sugar_cane.png"],["Nether Wart","item/nether_wart.png"],["Cocoa Beans","item/cocoa_beans.png"],["Chicken","item/chicken.png"],["Cow","item/beef.png"],["Pig","item/porkchop.png"],["Sheep","item/mutton.png"],
-      ["Rabbit","item/rabbit.png"],["Mutton","item/mutton.png"],["Fishing","item/fishing_rod.png"],["Clay","block/clay.png"],["Snow","block/snow.png"],["Ice","block/ice.png"],["Coal","item/coal.png"],["Iron","item/iron_ingot.png"],["Flower","https://hypixelskyblock.minecraft.wiki/images/thumb/Flower_Minion.png/32px-Flower_Minion.png"],["Sunflower","https://hypixelskyblock.minecraft.wiki/images/thumb/Sunflower_Minion.png/32px-Sunflower_Minion.png"],
+      ["Rabbit","item/rabbit.png"],["Mutton","item/mutton.png"],["Sven","item/bone.png"],["Fishing","item/fishing_rod.png"],["Clay","block/clay.png"],["Snow","block/snow.png"],["Ice","block/ice.png"],["Coal","item/coal.png"],["Iron","item/iron_ingot.png"],["Flower","https://hypixelskyblock.minecraft.wiki/images/thumb/Flower_Minion.png/32px-Flower_Minion.png"],["Sunflower","https://hypixelskyblock.minecraft.wiki/images/thumb/Sunflower_Minion.png/32px-Sunflower_Minion.png"],
       ["Gold","item/gold_ingot.png"],["Diamond","item/diamond.png"],["Emerald","item/emerald.png"],["Redstone","item/redstone.png"],["Lapis","item/lapis_lazuli.png"],["Quartz","item/quartz.png"],["Obsidian","block/obsidian.png"],
       ["Gravel","block/gravel.png"],["Sand","block/sand.png"],["Enderman","item/ender_pearl.png"],["Spider","item/spider_eye.png"],["Cave Spider","item/spider_eye.png"],["Slime","item/slime_ball.png"],["Blaze","item/blaze_rod.png"],
       ["Magma Cube","item/magma_cream.png"],["Ghast","item/ghast_tear.png"],["Zombie","item/rotten_flesh.png"],["Skeleton","item/bone.png"],["Revenant","item/rotten_flesh.png"],["Tarantula","item/spider_eye.png"],
@@ -1226,7 +1226,7 @@
       {name:"Enchanted Egg",market:"bazaar",ids:["ENCHANTED_EGG"],allowedMinions:["Chicken"],effect:"Chicken Minions produce an Egg when chickens spawn and when harvested."},
       {name:"Corrupt Soil",market:"bazaar",ids:["CORRUPT_SOIL"],allowedMinions:["Zombie","Revenant","Voidling","Inferno","Vampire","Skeleton","Creeper","Spider","Tarantula","Cave Spider","Blaze","Magma Cube","Enderman","Ghast","Slime","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Spawns Corrupted Mobs, adding Sulphur and Corrupted Fragments."},
       {name:"Enchanted Shears",market:"auction",ids:["ENCHANTED_SHEARS"],allowedMinions:["Sheep"],effect:"Shears sheep after spawning for an average of 2 Wool."},
-      {name:"Slayer Promotion",market:"bazaar",ids:["SLAYER_PROMOTION"],allowedMinions:["Revenant","Tarantula","Wolf","Sven","Voidling","Inferno"],effect:"Adds a 1% chance per harvest for the corresponding Slayer token (2% for Voidling)."},
+      {name:"Slayer Promotion",market:"bazaar",ids:["SLAYER_PROMOTION"],allowedMinions:["Revenant","Tarantula","Sven","Voidling","Inferno"],effect:"Adds a 1% chance per harvest for the corresponding Slayer token (2% for Voidling)."},
       {name:"Lazulian Brain",market:"bazaar",ids:["LAZULIAN_BRAIN"],effect:"Removes 50% of base drops and replaces them with 2× the corresponding Skill XP in Experience Bottles."},
     ];
     const MINION_UPGRADE_NAMES = MINION_UPGRADES.map(item => item.name);
@@ -1348,7 +1348,7 @@
       "Gold":"Mining","Diamond":"Mining","Emerald":"Mining","Redstone":"Mining","Lapis":"Mining","Quartz":"Mining","Obsidian":"Mining",
       "Gravel":"Mining","Sand":"Mining","Enderman":"Combat","Spider":"Combat","Cave Spider":"Combat","Slime":"Combat","Blaze":"Combat",
       "Magma Cube":"Combat","Ghast":"Combat","Zombie":"Combat","Skeleton":"Combat","Revenant":"Combat","Tarantula":"Combat",
-      "Voidling":"Combat","Inferno":"Combat","Mithril":"Mining","Gemstone":"Mining","Flower":"Foraging","Sunflower":"Farming"
+      "Voidling":"Combat","Inferno":"Combat","Sven":"Combat","Mithril":"Mining","Gemstone":"Mining","Flower":"Foraging","Sunflower":"Farming"
     };
     const MINION_CRYSTAL_BONUSES = {
       "farm-crystal": { type:"Farming", bonus:0.10 },
