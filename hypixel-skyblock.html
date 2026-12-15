@@ -23,9 +23,16 @@
     .minion-cell.selectable:hover,.minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.13); z-index:1; }
     .minion-cell.arrow { background:#555; color:#eee; font-size:0; }
     .minion-cell.arrow::before { content:""; width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; filter:drop-shadow(1px 1px #222); }
-    .minion-cell.arrow.arrow-left::before { border-right:12px solid #e8e8e8; }
-    .minion-cell.arrow.arrow-right::before { border-left:12px solid #e8e8e8; }
-    .minion-cell.minion-icon-cell span { display:flex; align-items:center; justify-content:center; width:25px; height:25px; background:#b9b9b9; border:2px solid; border-color:#eee #555 #555 #eee; font-size:22px; line-height:1; text-shadow:none; }
+    .minion-cell.arrow::before { display:none; }
+    .minion-cell.arrow img { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; transform:rotate(90deg); }
+    .minion-cell.arrow.arrow-left img { transform:rotate(-90deg); }
+    .minion-cell.minion-icon-cell { cursor:pointer; }
+    .minion-item-texture { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(1px 1px 0 #222); }
+    .minion-picker-option { display:flex; align-items:center; gap:7px; }
+    .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
+    .minion-cell.calculate { background:#555; }
+    .minion-cell.calculate::before { display:none; }
+    .minion-cell.calculate img { width:25px; height:25px; image-rendering:pixelated; }
     .minion-cell.calculate { background:#303030; color:#ddd; font-size:0; }
     .minion-cell.calculate::before { content:""; width:23px; height:23px; border:2px solid #777; background:repeating-linear-gradient(135deg,#555 0 4px,#292929 4px 8px); box-shadow:inset 0 0 0 2px #222; }
     .minion-picker { position:relative; margin:8px 0 0; padding:9px; background:#bcbcbc; border:2px solid #555; color:#222; box-shadow:inset 0 0 0 1px #eee; }
@@ -300,9 +307,9 @@
           <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:1"></div>
           <div class="minion-cell empty" aria-hidden="true" style="grid-column:2;grid-row:1"></div>
           <div class="minion-cell empty" aria-hidden="true" style="grid-column:3;grid-row:1"></div>
-          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"></button>
-          <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><span id="minion-icon">🪨</span></button>
-          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"></button>
+          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
+          <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><img id="minion-icon" class="minion-item-texture" src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/cobblestone.png" alt="Cobblestone block"></button>
+          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
           <div class="minion-cell empty" aria-hidden="true" style="grid-column:7;grid-row:1"></div>
           <div class="minion-cell empty" aria-hidden="true" style="grid-column:8;grid-row:1"></div>
           <div class="minion-cell empty" aria-hidden="true" style="grid-column:9;grid-row:1"></div>
@@ -350,7 +357,7 @@
           <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:6;grid-row:6"></div>
           <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:7;grid-row:6"></div>
           <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:8;grid-row:6"></div>
-          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6"></button>
+          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/bedrock.png" alt=""></button>
         </div>
         <div class="minion-picker" id="minion-picker" hidden>
           <div class="minion-picker-heading"><span id="minion-picker-title">Select an option</span><button class="minion-picker-close" id="minion-picker-close" type="button" aria-label="Close picker">×</button></div>
@@ -1090,15 +1097,25 @@
 
     // Minion GUI selection controls (front-end only; no production calculations yet).
     const minionCatalog = [
-      ["Cobblestone","🪨"],["Oak","🪵"],["Spruce","🌲"],["Birch","🌳"],["Dark Oak","🌳"],["Acacia","🌳"],["Jungle","🌴"],
-      ["Wheat","🌾"],["Carrot","🥕"],["Potato","🥔"],["Pumpkin","🎃"],["Melon","🍉"],["Mushroom","🍄"],["Cactus","🌵"],
-      ["Sugar Cane","🎋"],["Nether Wart","🟥"],["Cocoa Beans","🫘"],["Chicken","🐔"],["Cow","🐄"],["Pig","🐖"],["Sheep","🐑"],
-      ["Rabbit","🐇"],["Mutton","🍖"],["Fishing","🎣"],["Clay","🟫"],["Snow","❄️"],["Ice","🧊"],["Coal","⚫"],["Iron","⛓️"],
-      ["Gold","🟡"],["Diamond","💎"],["Emerald","💚"],["Redstone","🔴"],["Lapis","🔵"],["Quartz","⬜"],["Obsidian","⬛"],
-      ["Gravel","🪨"],["Sand","🏖️"],["Enderman","🟣"],["Spider","🕷️"],["Cave Spider","🕸️"],["Slime","🟢"],["Blaze","🔥"],
-      ["Magma Cube","🟥"],["Ghast","👻"],["Zombie","🧟"],["Skeleton","💀"],["Revenant","☠️"],["Tarantula","🕷️"],
-      ["Voidling","🟪"],["Inferno","🔥"],["Mithril","🔷"],["Gemstone","💠"]
+      ["Cobblestone","block/cobblestone.png"],["Oak","block/oak_log.png"],["Spruce","block/spruce_log.png"],["Birch","block/birch_log.png"],["Dark Oak","block/dark_oak_log.png"],["Acacia","block/acacia_log.png"],["Jungle","block/jungle_log.png"],
+      ["Wheat","item/wheat.png"],["Carrot","item/carrot.png"],["Potato","item/potato.png"],["Pumpkin","block/pumpkin.png"],["Melon","block/melon.png"],["Mushroom","block/red_mushroom.png"],["Cactus","block/cactus_side.png"],
+      ["Sugar Cane","block/sugar_cane.png"],["Nether Wart","item/nether_wart.png"],["Cocoa Beans","item/cocoa_beans.png"],["Chicken","item/chicken.png"],["Cow","item/beef.png"],["Pig","item/porkchop.png"],["Sheep","item/mutton.png"],
+      ["Rabbit","item/rabbit.png"],["Mutton","item/mutton.png"],["Fishing","item/fishing_rod.png"],["Clay","block/clay.png"],["Snow","block/snow.png"],["Ice","block/ice.png"],["Coal","item/coal.png"],["Iron","item/iron_ingot.png"],
+      ["Gold","item/gold_ingot.png"],["Diamond","item/diamond.png"],["Emerald","item/emerald.png"],["Redstone","item/redstone.png"],["Lapis","item/lapis_lazuli.png"],["Quartz","item/quartz.png"],["Obsidian","block/obsidian.png"],
+      ["Gravel","block/gravel.png"],["Sand","block/sand.png"],["Enderman","item/ender_pearl.png"],["Spider","item/spider_eye.png"],["Cave Spider","item/spider_eye.png"],["Slime","item/slime_ball.png"],["Blaze","item/blaze_rod.png"],
+      ["Magma Cube","item/magma_cream.png"],["Ghast","item/ghast_tear.png"],["Zombie","item/rotten_flesh.png"],["Skeleton","item/bone.png"],["Revenant","item/rotten_flesh.png"],["Tarantula","item/spider_eye.png"],
+      ["Voidling","item/ender_pearl.png"],["Inferno","item/blaze_powder.png"],["Mithril","block/light_blue_concrete.png"],["Gemstone","item/prismarine_crystals.png"]
     ];
+    const MC_TEXTURE_BASE = "https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/";
+    function minionTexture(path) { return MC_TEXTURE_BASE + path; }
+    function makeTextureImage(path, alt, className) {
+      const image = document.createElement("img");
+      image.className = className || "minion-item-texture";
+      image.src = minionTexture(path);
+      image.alt = alt || "";
+      image.draggable = false;
+      return image;
+    }
     const minionItemCatalog = {
       "Fuel":["Coal","Enchanted Coal","Enchanted Charcoal","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Hamster Wheel","Foul Flesh","Catalyst","Hyper Catalyst","Tasty Cheese"],
       "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher"," mithril-infused Minion","Corrupt Soil","Berberis Fuel Injector"],
@@ -1106,6 +1123,21 @@
       "Automated Shipping":["Budget Hopper","Enchanted Hopper","Perfect Hopper"],
       "Storage":["Small Storage","Medium Storage","Large Storage","XXL Storage"]
     };
+    function minionItemTexture(name) {
+      const key = name.toLowerCase();
+      const known = {
+        "coal":"item/coal.png","enchanted coal":"item/coal.png","enchanted charcoal":"item/charcoal.png",
+        "enchanted lava bucket":"item/lava_bucket.png","magma bucket":"item/lava_bucket.png","plasma bucket":"item/lava_bucket.png",
+        "hamster wheel":"item/wheat.png","foul flesh":"item/rotten_flesh.png","catalyst":"item/fermented_spider_eye.png",
+        "hyper catalyst":"item/fermented_spider_eye.png","tasty cheese":"item/cheese.png",
+        "compactor":"item/iron_ingot.png","super compactor 3000":"item/diamond.png","diamond spreading":"item/diamond.png",
+        "minion expander":"item/iron_bars.png","flycatcher":"item/spider_eye.png"," mithril-infused minion":"item/prismarine_crystals.png",
+        "mithril-infused minion":"item/prismarine_crystals.png","corrupt soil":"block/soul_soil.png","berberis fuel injector":"item/flowering_azalea.png",
+        "budget hopper":"item/hopper.png","enchanted hopper":"item/hopper.png","perfect hopper":"item/hopper.png",
+        "small storage":"item/chest.png","medium storage":"item/chest.png","large storage":"item/chest.png","xxl storage":"item/chest.png"
+      };
+      return known[key] || "item/chest.png";
+    }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
     let activeMinionPicker = "minion";
@@ -1116,7 +1148,9 @@
     function renderMinionHeader() {
       const chosen = minionCatalog.find(item => item[0] === selectedMinion);
       document.getElementById("minion-gui-title").textContent = selectedMinion + " Minion " + ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][selectedMinionTier-1];
-      document.getElementById("minion-icon").textContent = chosen ? chosen[1] : "⛏️";
+      const icon = document.getElementById("minion-icon");
+      icon.src = minionTexture(chosen ? chosen[1] : "item/iron_pickaxe.png");
+      icon.alt = selectedMinion + " minion icon";
       document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+". Click to change.");
     }
     function openMinionPicker(type) {
@@ -1131,10 +1165,10 @@
     function renderMinionPickerResults() {
       const query = minionPickerSearch.value.trim().toLowerCase();
       const options = activeMinionPicker === "minion"
-        ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],icon:item[1]}))
-        : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => ({name,icon:"📦"}));
+        ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1]}))
+        : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => ({name,texture:minionItemTexture(name)}));
       minionPickerResults.innerHTML = options.length ? options.map(item =>
-        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'">'+item.icon+' &nbsp;'+escapeHtml(item.name)+'</button>'
+        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"><img src="'+minionTexture(item.texture)+'" alt="">'+escapeHtml(item.name)+'</button>'
       ).join("") : '<div class="minion-picker-empty">No matching options.</div>';
     }
     document.getElementById("minion-select").addEventListener("click", () => openMinionPicker("minion"));
@@ -1153,7 +1187,7 @@
       } else {
         minionSlotSelections[activeMinionPicker] = name;
         const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
-        slot.textContent = "📦";
+        slot.replaceChildren(makeTextureImage(minionItemTexture(name), name, "minion-item-texture"));
         slot.classList.add("filled");
         slot.title = activeMinionPicker + ": " + name;
         slot.setAttribute("aria-label",slot.title+". Click to change.");
