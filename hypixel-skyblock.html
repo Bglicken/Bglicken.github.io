@@ -13,6 +13,15 @@
   <script src="theme.js"></script>
 
   <style>
+    .minion-cost { max-width:355px; margin:0 auto 12px; color:var(--text-primary,inherit); }
+    .minion-cost-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); color:inherit; text-align:left; cursor:pointer; }
+    .minion-cost-toggle strong { font:700 18px Manrope,sans-serif; }
+    .minion-cost-toggle span { font-size:12px; color:var(--text-secondary,inherit); }
+    .minion-cost-breakdown { margin-top:6px; padding:10px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.05)); font-size:13px; }
+    .minion-cost-breakdown[hidden] { display:none; }
+    .minion-cost-line { display:flex; justify-content:space-between; gap:12px; padding:5px 0; }
+    .minion-cost-line + .minion-cost-line { border-top:1px solid var(--border-color,rgba(128,128,128,.2)); }
+    .minion-cost-note { margin:7px 0 0; font-size:11px; color:var(--text-secondary,inherit); }
     .minion-gui { width:355px; max-width:100%; box-sizing:border-box; margin:0 auto 26px; padding:3px; border:2px solid #555; outline:1px solid #333; background:#bcbcbc; color:#222; font-family:Arial,sans-serif; box-shadow:inset 0 0 0 2px #eee; }
     .minion-gui-title { height:27px; box-sizing:border-box; padding:3px 5px 4px; color:#242424; font:16px/19px Arial,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px #eee; }
     .minion-inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:repeat(6,34px); gap:2px; width:330px; max-width:100%; box-sizing:border-box; margin:0 auto; padding:2px; border:2px solid #555; background:#777; }
@@ -310,6 +319,15 @@
           <span class="data-status" id="minions-status" role="status">Minion data will be connected later.</span>
         </div>
       </div>
+      <section class="minion-cost" aria-label="Minion cost">
+        <button class="minion-cost-toggle" id="minion-cost-toggle" type="button" aria-expanded="false" aria-controls="minion-cost-breakdown">
+          <span>MINION COST</span><strong id="minion-cost-total">—</strong>
+        </button>
+        <div class="minion-cost-breakdown" id="minion-cost-breakdown" hidden>
+          <div id="minion-cost-items"><div class="minion-cost-line"><span>No priced items selected</span><strong>—</strong></div></div>
+          <p class="minion-cost-note" id="minion-cost-note">Costs use Bazaar instant-buy prices. Market data must be loaded to show current prices.</p>
+        </div>
+      </section>
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
         <div class="minion-inventory-grid" aria-label="Minion configuration inventory">
@@ -920,6 +938,7 @@
         renderTimeSackTable();
         renderBitsTable();
         updateTopBitsStats();
+        updateMinionCost();
         status.textContent = "Connected";
         const lastAuctionUpdate = formatSourceTimestamp(payload.lastAuctionUpdate);
         document.getElementById("auction-last-updated").textContent =
@@ -1153,6 +1172,42 @@
     const minionPickerSearch = document.getElementById("minion-picker-search");
     const minionPickerResults = document.getElementById("minion-picker-results");
     const minionSlotSelections = {};
+    function getMinionShippingCost() {
+      const name = minionSlotSelections["Automated Shipping"];
+      if (!name) return null;
+      const ids = name === "Golden Hopper" ? ["GOLDEN_HOPPER"] : ["ENCHANTED_GOLDEN_HOPPER"];
+      const price = findTimeSackPrice(name, ids, "bazaar", "buy");
+      return { name, price };
+    }
+    function updateMinionCost() {
+      const total = document.getElementById("minion-cost-total");
+      const items = document.getElementById("minion-cost-items");
+      const note = document.getElementById("minion-cost-note");
+      const shipping = getMinionShippingCost();
+      if (!shipping) {
+        total.textContent = "$0";
+        items.innerHTML = '<div class="minion-cost-line"><span>No priced items selected</span><strong>$0</strong></div>';
+        note.textContent = bazaarDataLoaded ? "No automated shipping item selected. Other minion costs will be added later." : "Waiting for Bazaar data. Other minion costs will be added later.";
+        return;
+      }
+      if (!(shipping.price > 0)) {
+        total.textContent = "—";
+        items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+'</span><strong>Price unavailable</strong></div>';
+        note.textContent = "Could not find a current Bazaar instant-buy price for this item.";
+        return;
+      }
+      total.textContent = money(shipping.price);
+      items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+'</span><strong>'+money(shipping.price)+'</strong></div><div class="minion-cost-line"><span>Total</span><strong>'+money(shipping.price)+'</strong></div>';
+      note.textContent = "Bazaar instant-buy price · 1 item. Other minion costs will be added later.";
+    }
+    document.getElementById("minion-cost-toggle").addEventListener("click", () => {
+      const button = document.getElementById("minion-cost-toggle");
+      const breakdown = document.getElementById("minion-cost-breakdown");
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded",String(!expanded));
+      breakdown.hidden = expanded;
+    });
+
     function renderMinionHeader() {
       const chosen = minionCatalog.find(item => item[0] === selectedMinion);
       document.getElementById("minion-gui-title").textContent = selectedMinion + " Minion " + ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][selectedMinionTier-1];
@@ -1195,6 +1250,7 @@
         selectedMinion = name;
         selectedMinionTier = 1;
         renderMinionHeader();
+    updateMinionCost();
       } else {
         const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
         if (name === "None") {
@@ -1211,6 +1267,7 @@
           slot.setAttribute("aria-label",slot.title+". Click to change.");
         }
       }
+      updateMinionCost();
       minionPicker.hidden = true;
     });
     document.getElementById("minion-picker-close").addEventListener("click", () => { minionPicker.hidden = true; });
