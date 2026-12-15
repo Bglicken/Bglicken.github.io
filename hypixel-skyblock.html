@@ -46,7 +46,7 @@
     .minion-picker-option { display:flex; align-items:center; gap:7px; }
     .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
-    .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 13px Arial,sans-serif; text-shadow:1px 1px #005500; }
+    .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 11px Arial,sans-serif; text-shadow:1px 1px #005500; }
     .minion-count-section { width:355px; max-width:100%; margin:0 auto 14px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-radius:8px; background:var(--card-bg,rgba(128,128,128,.05)); box-sizing:border-box; }
     .minion-count-label { display:block; margin-bottom:9px; font-size:11px; font-weight:800; letter-spacing:.08em; }
     .minion-count-control { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; }
@@ -1380,9 +1380,10 @@
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
       const bonus = getSelectedMinionCrystalBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
       const seconds = baseSeconds / (1 + bonus);
-      tile.textContent = seconds.toFixed(2).replace(/\\.?0+$/, "") + "s";
+      const displayedSeconds = seconds.toFixed(1);
+      tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
-      tile.setAttribute("aria-label", "Minion speed: " + seconds.toFixed(2) + " seconds per action, including " + percent + "% combined crystal and fuel speed bonus");
+      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action, including " + percent + "% combined crystal and fuel speed bonus");
       tile.title = percent + "% combined crystal and fuel speed bonus";
     }
     let selectedMinion = "Cobblestone";
