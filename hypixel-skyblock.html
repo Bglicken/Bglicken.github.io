@@ -1169,8 +1169,8 @@
       const label = document.getElementById("refresh-all-label");
       if (button.disabled) return;
 
-      // The first shared request now tells Apps Script to run all three
-      // Hypixel imports, then returns the refreshed spreadsheet snapshot.
+      // The first shared request now tells Apps Script to refresh Bazaar, Auction,
+      // skins, and MinionData before returning the refreshed spreadsheet snapshot.
       forceHypixelRefresh = true;
       marketDataRequest = null;
       label.textContent = "Refreshing Hypixel data…";
@@ -1214,7 +1214,7 @@
       "Mithril":"Mithril","Gemstone":"Rough_Ruby_Gemstone","Mutton":"Mutton"
     };
     function minionDropTexture(name) {
-      const file = MINION_DROP_TEXTURES[name] || name.replace(/\\s+/g, "_");
+      const file = MINION_DROP_TEXTURES[name] || name.replace(/\s+/g, "_");
       return minionWikiTexture(file);
     }
     const minionCatalog = Object.keys(MINION_DROP_TEXTURES).map(name => [name, minionDropTexture(name)]);
@@ -1427,7 +1427,7 @@
         const tierOne = getMinionTierSpeed(record.name,1);
         const maxSpeed = getMinionTierSpeed(record.name,maxTier);
         const icon = minionDropTexture(record.name);
-        const speedText = value => value === null ? "—" : value.toFixed(2).replace(/\\.?0+$/,"")+"s";
+        const speedText = value => value === null ? "—" : value.toFixed(2).replace(/\.?0+$/,"")+"s";
         return '<tr><td class="market-item-name"><img class="minion-database-icon" src="'+minionTexture(icon)+'" alt="">'+escapeHtml(record.name)+'</td><td>'+escapeHtml(record.type || "—")+'</td><td>'+speedText(tierOne)+'</td><td>'+maxTier+'</td><td>'+speedText(maxSpeed)+'</td></tr>';
       }).join("") || '<tr><td colspan="5" class="table-message">No minion records were returned.</td></tr>';
     }
