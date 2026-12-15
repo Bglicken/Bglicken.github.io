@@ -86,6 +86,7 @@
     .minion-picker-option:disabled { opacity:.45; cursor:not-allowed; }
     .minion-picker-option small { display:block; font-size:9px; opacity:.85; margin-top:2px; }
     .minion-picker-empty { color:#333; font-size:11px; padding:6px; }
+    .minion-database-icon { width:20px; height:20px; object-fit:contain; image-rendering:pixelated; vertical-align:middle; margin-right:7px; }
     @media(max-width:380px) { .minion-gui { padding:2px; } .minion-inventory-grid { grid-template-rows:repeat(6, min(9vw,34px)); gap:2px; padding:2px; } .minion-cell { border-width:1px; } .minion-gui-title { height:26px; } }
   </style>
 \n</head>
@@ -340,7 +341,7 @@
         <div>
           <p class="eyebrow">MINION DATABASE</p>
           <h2>Minions</h2>
-          <span class="data-status" id="minions-status" role="status">Minion data will be connected later.</span>
+          <span class="data-status" id="minions-status" role="status">Waiting for MinionData…</span>
         </div>
       </div>
       <section class="minion-cost" aria-label="Total minion cost">
@@ -374,10 +375,14 @@
           <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
         </div>
         <div class="minion-count-control minion-days-control">
+          <label for="unique-farming-minions-input">Unique Farming Minions</label>
+          <input id="unique-farming-minions-input" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
+        </div>
+        <div class="minion-count-control minion-days-control">
           <label for="minion-days-input">Number of Days</label>
           <input id="minion-days-input" type="number" min="1" max="3650" step="1" value="1" inputmode="numeric">
         </div>
-        <p class="minion-count-help" id="minion-count-help">Enter your total number of minions, regardless of type. The count scales the Cornucopia Crystal bonus only when the selected minion is a Farming minion.</p>
+        <p class="minion-count-help" id="minion-count-help">Total Minions scales crafting and recurring fuel costs. Unique Farming Minions is the number of distinct Farming minion types you have placed; each adds 1% to Cornucopia Crystal for Farming minions.</p>
       </section>
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
@@ -470,14 +475,14 @@
         <div class="table-scroll">
           <table class="market-table">
             <thead>
-              <tr><th>Minion</th><th>Maximum tier</th></tr>
+              <tr><th>Minion</th><th>Type</th><th>Tier I speed</th><th>Maximum tier</th><th>Maximum-tier speed</th></tr>
             </thead>
             <tbody id="minions-table-body">
-              <tr><td colspan="2" class="table-message">Minion data will appear here once the Apps Script connection is added.</td></tr>
+              <tr><td colspan="5" class="table-message">Waiting for MinionData from Apps Script…</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="table-footnote">This section is a display shell for now. It does not fetch data or run as part of Refresh All Data.</p>
+        <p class="table-footnote">Names, minion types, tier speeds, and maximum tiers are loaded from the MinionData sheet and refreshed with Refresh All Data.</p>
       </div>
     </section>
 
@@ -991,7 +996,13 @@
         if (!Array.isArray(payload.auction)) throw new Error("Auction data was missing from the endpoint response.");
 
         auctionItems = payload.auction;
-        if (Array.isArray(payload.minions)) applyMinionData(payload.minions);
+        if (Array.isArray(payload.minions) && payload.minions.length) {
+          applyMinionData(payload.minions,payload.lastMinionUpdate);
+        } else {
+          const minionStatus = document.getElementById("minions-status");
+          minionStatus.textContent = "MinionData was missing or empty.";
+          minionStatus.classList.add("is-error");
+        }
         auctionDataLoaded = true;
         auctionDataError = null;
         updateBitsStatus();
@@ -1012,6 +1023,9 @@
           (lastAuctionUpdate || "timestamp unavailable") + ".";
       } catch (error) {
         auctionDataError = error;
+        const minionStatus = document.getElementById("minions-status");
+        minionStatus.textContent = "Could not load MinionData: " + error.message;
+        minionStatus.classList.add("is-error");
         updateBitsStatus();
         status.textContent = "Could not load Auction data";
         status.classList.add("is-error");
@@ -1172,7 +1186,8 @@
       forceHypixelRefresh = false;
       const failed = results.some(result => result.status === "rejected") ||
         Boolean(bazaarDataError || auctionDataError) ||
-        document.getElementById("skins-status").classList.contains("is-error");
+        document.getElementById("skins-status").classList.contains("is-error") ||
+        document.getElementById("minions-status").classList.contains("is-error");
 
       if (failed) {
         button.disabled = false;
@@ -1187,16 +1202,22 @@
     }
 
     // Minion GUI selection controls (front-end only; no production calculations yet).
-    const minionCatalog = [
-      ["Cobblestone","block/cobblestone.png"],["Oak","block/oak_log.png"],["Spruce","block/spruce_log.png"],["Birch","block/birch_log.png"],["Dark Oak","block/dark_oak_log.png"],["Acacia","block/acacia_log.png"],["Jungle","block/jungle_log.png"],
-      ["Wheat","item/wheat.png"],["Carrot","item/carrot.png"],["Potato","item/potato.png"],["Pumpkin","block/pumpkin.png"],["Melon","block/melon.png"],["Mushroom","block/red_mushroom.png"],["Cactus","block/cactus_side.png"],
-      ["Sugar Cane","block/sugar_cane.png"],["Nether Wart","item/nether_wart.png"],["Cocoa Beans","item/cocoa_beans.png"],["Chicken","item/chicken.png"],["Cow","item/beef.png"],["Pig","item/porkchop.png"],["Sheep","item/mutton.png"],
-      ["Rabbit","item/rabbit.png"],["Mutton","item/mutton.png"],["Sven","item/bone.png"],["Fishing","item/fishing_rod.png"],["Clay","block/clay.png"],["Snow","block/snow.png"],["Ice","block/ice.png"],["Coal","item/coal.png"],["Iron","item/iron_ingot.png"],["Flower","https://hypixelskyblock.minecraft.wiki/images/thumb/Flower_Minion.png/32px-Flower_Minion.png"],["Sunflower","https://hypixelskyblock.minecraft.wiki/images/thumb/Sunflower_Minion.png/32px-Sunflower_Minion.png"],
-      ["Gold","item/gold_ingot.png"],["Diamond","item/diamond.png"],["Emerald","item/emerald.png"],["Redstone","item/redstone.png"],["Lapis","item/lapis_lazuli.png"],["Quartz","item/quartz.png"],["Obsidian","block/obsidian.png"],
-      ["Gravel","block/gravel.png"],["Sand","block/sand.png"],["Enderman","item/ender_pearl.png"],["Spider","item/spider_eye.png"],["Cave Spider","item/spider_eye.png"],["Slime","item/slime_ball.png"],["Blaze","item/blaze_rod.png"],
-      ["Magma Cube","item/magma_cream.png"],["Ghast","item/ghast_tear.png"],["Zombie","item/rotten_flesh.png"],["Skeleton","item/bone.png"],["Revenant","item/rotten_flesh.png"],["Tarantula","item/spider_eye.png"],
-      ["Voidling","item/ender_pearl.png"],["Inferno","item/blaze_powder.png"],["Mithril","block/light_blue_concrete.png"],["Gemstone","item/prismarine_crystals.png"]
-    ];
+    // These are the SkyBlock item icons for each minion's primary drop (not minion entity icons).
+    const MINION_DROP_TEXTURES = {
+      "Cobblestone":"Cobblestone",
+      "Oak":"Oak_Wood","Spruce":"Spruce_Wood","Birch":"Birch_Wood","Dark Oak":"Dark_Oak_Wood","Acacia":"Acacia_Wood","Jungle":"Jungle_Wood",
+      "Wheat":"Wheat","Carrot":"Carrot","Potato":"Potato","Pumpkin":"Pumpkin","Melon":"Melon","Mushroom":"Red_Mushroom","Cactus":"Cactus",
+      "Sugar Cane":"Sugar_Cane","Nether Wart":"Nether_Wart","Cocoa Beans":"Cocoa_Beans","Chicken":"Raw_Chicken","Cow":"Raw_Beef","Pig":"Raw_Porkchop","Sheep":"Mutton","Rabbit":"Raw_Rabbit",
+      "Lily Pad":"Lily_Pad","Flower":"Flower","Sunflower":"Sunflower",
+      "Fishing":"Raw_Fish","Clay":"Clay","Snow":"Snow_Block","Ice":"Ice","Coal":"Coal","Iron":"Iron_Ingot","Gold":"Gold_Ingot","Diamond":"Diamond","Emerald":"Emerald","Redstone":"Redstone","Lapis":"Lapis_Lazuli","Quartz":"Nether_Quartz","Obsidian":"Obsidian","Gravel":"Gravel","Sand":"Sand","End Stone":"End_Stone","Mycelium":"Mycelium","Red Sand":"Red_Sand","Hard Stone":"Hard_Stone","Glowstone":"Glowstone_Dust",
+      "Enderman":"Ender_Pearl","Spider":"Spider_Eye","Cave Spider":"Spider_Eye","Slime":"Slimeball","Blaze":"Blaze_Rod","Magma Cube":"Magma_Cream","Ghast":"Ghast_Tear","Zombie":"Rotten_Flesh","Skeleton":"Bone","Revenant":"Revenant_Flesh","Tarantula":"Tarantula_Web","Voidling":"Null_Sphere","Inferno":"Inferno_Vertex","Sven":"Wolf_Tooth","Vampire":"Riftstalker_Blood",
+      "Mithril":"Mithril","Gemstone":"Rough_Ruby_Gemstone","Mutton":"Mutton"
+    };
+    function minionDropTexture(name) {
+      const file = MINION_DROP_TEXTURES[name] || name.replace(/\\s+/g, "_");
+      return minionWikiTexture(file);
+    }
+    const minionCatalog = Object.keys(MINION_DROP_TEXTURES).map(name => [name, minionDropTexture(name)]);
     const MC_TEXTURE_BASE = "https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/";
     function minionTexture(path) { return path.startsWith("https://") || path.startsWith("http://") ? path : MC_TEXTURE_BASE + path; }
     function makeTextureImage(path, alt, className) {
@@ -1223,7 +1244,7 @@
       {name:"Super Compactor 3000",market:"bazaar",ids:["SUPER_COMPACTOR_3000"],effect:"Compacts eligible drops into enchanted forms."},
       {name:"Dwarven Super Compactor",market:"bazaar",ids:["DWARVEN_COMPACTOR"],effect:"Combines Auto Smelter and Super Compactor 3000."},
       {name:"Minion Expander",market:"bazaar",ids:["MINION_EXPANDER"],speedBonus:0.05,maxPerMinion:2,effect:"+5% speed and +1 block range per item; two stack to +10%."},
-      {name:"Flycatcher",market:"bazaar",ids:["FLYCATCHER_UPGRADE"],speedBonus:0.20,effect:"+20% minion speed; two can stack for +40%."},
+      {name:"Flycatcher",market:"bazaar",ids:["FLYCATCHER_UPGRADE"],speedBonus:0.20,maxPerMinion:2,effect:"+20% minion speed; two can stack for +40%."},
       {name:"Enchanted Egg",market:"bazaar",ids:["ENCHANTED_EGG"],allowedMinions:["Chicken"],effect:"Chicken Minions produce an Egg when chickens spawn and when harvested."},
       {name:"Corrupt Soil",market:"bazaar",ids:["CORRUPT_SOIL"],allowedMinions:["Zombie","Revenant","Voidling","Inferno","Vampire","Skeleton","Creeper","Spider","Tarantula","Cave Spider","Blaze","Magma Cube","Enderman","Ghast","Slime","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Spawns Corrupted Mobs, adding Sulphur and Corrupted Fragments."},
       {name:"Enchanted Shears",market:"auction",ids:["ENCHANTED_SHEARS"],allowedMinions:["Sheep"],effect:"Shears sheep after spawning for an average of 2 Wool."},
@@ -1352,12 +1373,12 @@
       "Voidling":"Combat","Inferno":"Combat","Sven":"Combat","Mithril":"Mining","Gemstone":"Mining","Flower":"Foraging","Sunflower":"Farming"
     };
     const MINION_CRYSTAL_BONUSES = {
-      "farm-crystal": { type:"Farming", bonus:0.10 },
-      "woodcutting-crystal": { type:"Foraging", bonus:0.10 },
-      "mithril-crystal": { type:"Mining", bonus:0.10 },
-      "winter-crystal": { type:"Winter", bonus:0.05 },
-      "cornucopia-crystal": { type:"Farming", bonus:0.10 },
-      "postcard": { type:"All", bonus:0.05 }
+      "farm-crystal": { types:["Farming"], bonus:0.10 },
+      "woodcutting-crystal": { types:["Foraging"], bonus:0.10 },
+      "mithril-crystal": { types:["Mining"], bonus:0.10 },
+      "winter-crystal": { minions:["Snow","Ice"], bonus:0.05 },
+      "cornucopia-crystal": { types:["Farming"], bonus:0.10, perUniqueFarmingMinion:0.01 },
+      "postcard": { all:true, bonus:0.05 }
     };
     function getSelectedMinionCrystalBonus() {
       const type = minionTypesByName[selectedMinion];
@@ -1365,13 +1386,17 @@
         .reduce((total, checkbox) => {
           const crystal = MINION_CRYSTAL_BONUSES[checkbox.value];
           if (!crystal) return total;
-          if (crystal.type !== "All" && crystal.type !== type) return total;
-          if (checkbox.value === "cornucopia-crystal") {
-            const countInput = document.getElementById("minion-count-input");
-            const minionCount = Math.min(99, Math.max(1, Math.floor(Number(countInput && countInput.value) || 1)));
-            return total + crystal.bonus + (minionCount * 0.01);
+          const compatible = crystal.all ||
+            (crystal.types && crystal.types.includes(type)) ||
+            (crystal.minions && crystal.minions.includes(selectedMinion));
+          if (!compatible) return total;
+          let bonus = crystal.bonus;
+          if (crystal.perUniqueFarmingMinion) {
+            const countInput = document.getElementById("unique-farming-minions-input");
+            const uniqueCount = Math.min(99, Math.max(0, Math.floor(Number(countInput && countInput.value) || 0)));
+            bonus += uniqueCount * crystal.perUniqueFarmingMinion;
           }
-          return total + crystal.bonus;
+          return total + bonus;
         }, 0);
     }
     // MinionData is supplied by the Apps Script API as payload.minions.
@@ -1393,10 +1418,24 @@
       if (!record) return 12;
       return String(record.t12Speed).trim().toLowerCase() === "no" ? 11 : 12;
     }
-    function applyMinionData(records) {
+    function renderMinionsTable() {
+      const body = document.getElementById("minions-table-body");
+      if (!body) return;
+      const rows = Array.from(minionDataByName.values()).sort((a,b) => a.name.localeCompare(b.name));
+      body.innerHTML = rows.map(record => {
+        const maxTier = getMinionMaxTier(record.name);
+        const tierOne = getMinionTierSpeed(record.name,1);
+        const maxSpeed = getMinionTierSpeed(record.name,maxTier);
+        const icon = minionDropTexture(record.name);
+        const speedText = value => value === null ? "—" : value.toFixed(2).replace(/\\.?0+$/,"")+"s";
+        return '<tr><td class="market-item-name"><img class="minion-database-icon" src="'+minionTexture(icon)+'" alt="">'+escapeHtml(record.name)+'</td><td>'+escapeHtml(record.type || "—")+'</td><td>'+speedText(tierOne)+'</td><td>'+maxTier+'</td><td>'+speedText(maxSpeed)+'</td></tr>';
+      }).join("") || '<tr><td colspan="5" class="table-message">No minion records were returned.</td></tr>';
+    }
+    function applyMinionData(records,lastUpdated) {
       if (!Array.isArray(records) || !records.length) return;
       const nextData = new Map();
       const nextTypes = {...minionTypesByName};
+      const nextCatalog = [];
       records.forEach(record => {
         const name = String(record.name || record.minionName || "").trim();
         if (!name) return;
@@ -1407,15 +1446,20 @@
         }
         if (normalized.type) nextTypes[name] = normalized.type;
         nextData.set(name, normalized);
-        if (!minionCatalog.some(item => item[0] === name)) {
-          minionCatalog.push([name, "item/chest.png"]);
-        }
+        nextCatalog.push([name,minionDropTexture(name)]);
       });
       if (!nextData.size) return;
       minionDataByName = nextData;
       minionTypesByName = nextTypes;
+      minionCatalog.splice(0,minionCatalog.length,...nextCatalog);
+      document.getElementById("minions-count").textContent = quantity(nextData.size);
+      const updated = formatSourceTimestamp(lastUpdated);
+      const status = document.getElementById("minions-status");
+      status.classList.remove("is-error");
+      status.textContent = "Loaded "+quantity(nextData.size)+" minions · Last updated: "+(updated || "timestamp unavailable");
       selectedMinionTier = Math.min(selectedMinionTier, getMinionMaxTier(selectedMinion));
       selectedMinionSpeedSeconds = getMinionTierSpeed(selectedMinion, selectedMinionTier) || DEFAULT_MINION_SPEED_SECONDS;
+      renderMinionsTable();
       renderMinionHeader();
       renderMinionPickerResults();
       updateMinionCost();
@@ -1430,8 +1474,9 @@
       const displayedSeconds = seconds.toFixed(1);
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
-      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action, including " + percent + "% combined crystal and fuel speed bonus");
-      tile.title = percent + "% combined crystal and fuel speed bonus";
+      const type = minionTypesByName[selectedMinion] || "Unknown type";
+      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, fuel, and upgrade speed bonus");
+      tile.title = "Base " + baseSeconds.toFixed(2) + "s · " + type + " · +" + percent + "% from compatible crystals, fuel, and upgrades";
     }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
@@ -1591,8 +1636,10 @@
       document.getElementById("minion-gui-title").textContent = selectedMinion + " Minion " + ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][selectedMinionTier-1];
       const icon = document.getElementById("minion-icon");
       icon.src = minionTexture(chosen ? chosen[1] : "item/iron_pickaxe.png");
-      icon.alt = selectedMinion + " minion icon";
-      document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+". Click to change.");
+      icon.alt = selectedMinion + " drop item icon";
+      const selectedType = minionTypesByName[selectedMinion] || "Minion";
+      document.getElementById("minion-select").title = selectedMinion + " Minion · " + selectedType;
+      document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+" · "+selectedType+". Click to change.");
       const tierUp = document.getElementById("minion-tier-up");
       if (tierUp) {
         tierUp.disabled = selectedMinionTier >= getMinionMaxTier(selectedMinion);
@@ -1612,6 +1659,14 @@
         minionCountInput.value = String(value);
         updateMinionSpeed();
         updateMinionCost();
+      });
+    }
+    const uniqueFarmingMinionsInput = document.getElementById("unique-farming-minions-input");
+    if (uniqueFarmingMinionsInput) {
+      uniqueFarmingMinionsInput.addEventListener("input", updateMinionSpeed);
+      uniqueFarmingMinionsInput.addEventListener("change", () => {
+        uniqueFarmingMinionsInput.value = String(Math.min(99, Math.max(0, Math.floor(Number(uniqueFarmingMinionsInput.value) || 0))));
+        updateMinionSpeed();
       });
     }
     const minionDaysInput = document.getElementById("minion-days-input");
@@ -1663,7 +1718,7 @@
       minionPickerResults.classList.toggle("upgrade-picker-results", activeMinionPicker.startsWith("Minion Upgrade"));
       const query = minionPickerSearch.value.trim().toLowerCase();
       const options = activeMinionPicker === "minion"
-        ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1]}))
+        ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || ""}))
         : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
