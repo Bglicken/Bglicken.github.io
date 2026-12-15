@@ -41,6 +41,12 @@
     .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 13px Arial,sans-serif; text-shadow:1px 1px #005500; }
+    .minion-crystals { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
+    .minion-crystals summary { cursor:pointer; padding:10px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); font-size:13px; font-weight:700; }
+    .minion-crystal-options { display:grid; gap:0; padding:5px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-top:0; background:var(--card-bg,rgba(128,128,128,.04)); }
+    .minion-crystal-option { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; font-size:12px; }
+    .minion-crystal-option + .minion-crystal-option { border-top:1px solid var(--border-color,rgba(128,128,128,.18)); }
+    .minion-crystal-option input { width:16px; height:16px; flex:0 0 auto; accent-color:var(--accent-color,#3978d4); }
     .minion-cell.center-empty { background:#999; border-color:#aaa #777 #777 #aaa; }
     .minion-cell.minion-active-pane { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.fuel-slot { background:#b94b4b; border-color:#e58b8b #702d2d #702d2d #e58b8b; }
@@ -393,6 +399,17 @@
           <div class="minion-picker-results" id="minion-picker-results"></div>
         </div>
       </section>
+      <details class="minion-crystals">
+        <summary>Minion Crystals</summary>
+        <div class="minion-crystal-options" aria-label="Available minion crystals">
+          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" value="farm-crystal"></label>
+          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" value="woodcutting-crystal"></label>
+          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" value="mithril-crystal"></label>
+          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" value="winter-crystal"></label>
+          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" value="cornucopia-crystal"></label>
+          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" value="postcard"></label>
+        </div>
+      </details>
       <div class="market-summary">
         <article class="market-stat">
           <span class="stat-label">Unique minions tracked</span>
