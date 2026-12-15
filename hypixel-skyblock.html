@@ -1251,7 +1251,12 @@
       button.disabled = true;
       button.setAttribute("aria-label", "Refreshing all market data directly from Hypixel");
 
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {\n        navigator.serviceWorker.controller.postMessage({type:"REFRESH_CACHED_ICON_IMAGES"});\n      }\n\n      const results = await Promise.allSettled([\n        loadBazaarData(),
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({type:"REFRESH_CACHED_ICON_IMAGES"});
+      }
+
+      const results = await Promise.allSettled([
+        loadBazaarData(),
         loadSkinData(),
         loadAuctionData()
       ]);
