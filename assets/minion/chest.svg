@@ -1,13 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-  <path fill="#3b2415" d="M2 3h12v2h1v9H1V5h1z"/>
-  <path fill="#9b5b2b" d="M3 4h10v2h1v7H2V6h1z"/>
-  <path fill="#c88945" d="M3 4h10v2H3z"/>
-  <path fill="#e0a45b" d="M4 5h8v1H4z"/>
-  <path fill="#75401f" d="M2 7h12v1H2z"/>
-  <path fill="#a96732" d="M3 8h10v4H3z"/>
-  <path fill="#c88945" d="M4 8h8v1H4z"/>
-  <path fill="#5b351d" d="M2 12h12v1H2z"/>
-  <path fill="#f0c45e" d="M7 7h2v4H7z"/>
-  <path fill="#fff0a6" d="M7 8h2v1H7z"/>
-  <path fill="#6c461f" d="M8 9h1v1H8z"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <defs>
+    <clipPath id="top"><polygon points="1,5 8,1 15,5 8,9"/></clipPath>
+    <clipPath id="left"><polygon points="1,5 8,9 8,15 1,11"/></clipPath>
+    <clipPath id="right"><polygon points="8,9 15,5 15,11 8,15"/></clipPath>
+  </defs>
+  <g>
+    <svg x="1" y="1" width="14" height="8" viewBox="14 0 14 14" preserveAspectRatio="none" clip-path="url(#top)">
+      <image x="0" y="0" width="64" height="64" xlink:href="chest-texture.png"/>
+    </svg>
+    <svg x="1" y="5" width="7" height="10" viewBox="0 19 14 13" preserveAspectRatio="none" clip-path="url(#left)">
+      <image x="0" y="0" width="64" height="64" xlink:href="chest-texture.png"/>
+    </svg>
+    <svg x="8" y="5" width="7" height="10" viewBox="14 19 14 13" preserveAspectRatio="none" clip-path="url(#right)">
+      <image x="0" y="0" width="64" height="64" xlink:href="chest-texture.png"/>
+    </svg>
+    <path d="M1 5L8 1L15 5V11L8 15L1 11Z" fill="none" stroke="#24170e" stroke-width=".8"/>
+    <path d="M8 9V15M1 5L8 9L15 5" fill="none" stroke="#24170e" stroke-width=".65"/>
+    <path d="M7.5 8.5h1v3h-1z" fill="#777" stroke="#252525" stroke-width=".35"/>
+  </g>
 </svg>

@@ -36,17 +36,18 @@
     .minion-cell.center-empty { background:#999; border-color:#aaa #777 #777 #aaa; }
     .minion-cell.selectable { cursor:pointer; }
     .minion-cell.selectable:hover,.minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.13); z-index:1; }
-    .minion-cell.arrow { background:#555; color:#eee; font-size:0; }
+    .minion-cell.arrow { background:#555; color:#eee; font-size:22px; }
     .minion-cell.arrow::before { content:""; width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; filter:drop-shadow(1px 1px #222); }
     .minion-cell.arrow::before { display:none; }
-    .minion-cell.arrow img { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; transform:rotate(90deg); }
-    .minion-cell.arrow.arrow-left img { transform:rotate(-90deg); }
+    .minion-cell.arrow img { display:none; }
+    .minion-arrow-glyph { display:block; font:700 23px/1 Arial,sans-serif; color:#eee; text-shadow:1px 1px #222; transform:translateY(-1px); }
     .minion-cell.minion-icon-cell { cursor:pointer; }
     .minion-item-texture { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(1px 1px 0 #222); }
     .minion-picker-option { display:flex; align-items:center; gap:7px; }
     .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 11px Arial,sans-serif; text-shadow:1px 1px #005500; }
+    .minion-tracking-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .minion-count-section { width:355px; max-width:100%; margin:0 auto 14px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-radius:8px; background:var(--card-bg,rgba(128,128,128,.05)); box-sizing:border-box; }
     .minion-count-label { display:block; margin-bottom:9px; font-size:11px; font-weight:800; letter-spacing:.08em; }
     .minion-count-control { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; }
@@ -68,7 +69,7 @@
     .minion-cell.upgrade-slot-1 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-2 { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.upgrade-slot-1 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
-    .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
+    .minion-cell.upgrade-slot-2 { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.upgrade-slot-3 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
     .minion-cell.upgrade-slot-4 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.storage-slot { background:#e2bd36; border-color:#fff09a #8a6a12 #8a6a12 #fff09a; color:#302300; text-shadow:1px 1px #f7df76; }
@@ -395,9 +396,9 @@
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:1"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:2;grid-row:1"></div>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:1"></div>
-          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
+          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"><span class="minion-arrow-glyph" aria-hidden="true">←</span></button>
           <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><img id="minion-icon" class="minion-item-texture" src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/cobblestone.png" alt="Cobblestone block"></button>
-          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
+          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"><span class="minion-arrow-glyph" aria-hidden="true">→</span></button>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:1"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:1"></div>
           <div class="minion-cell minion-speed-tile" id="minion-speed" aria-label="Minion speed: 14 seconds" title="Minion speed">14s</div>
@@ -464,10 +465,14 @@
           <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"></label>
         </div>
       </details>
-      <div class="market-summary">
+      <div class="market-summary minion-tracking-summary">
         <article class="market-stat">
           <span class="stat-label">Unique minions tracked</span>
           <strong id="minions-count">—</strong>
+        </article>
+        <article class="market-stat">
+          <span class="stat-label">Unique minion tiers tracked</span>
+          <strong id="minion-tiers-count">—</strong>
         </article>
       </div>
       <div class="market-table-wrap">
@@ -480,9 +485,13 @@
         <div class="table-scroll">
           <table class="market-table">
             <thead>
-              <tr><th>Minion</th><th>Type</th><th>Tier I speed</th><th>Maximum tier</th><th>Maximum-tier speed</th></tr>
+              <tr>
+                <th><button class="bits-sort-button" type="button" data-minion-sort="name" aria-label="Sort minions by name">Minion <span class="sort-indicator">↑</span></button></th>
+                <th><button class="bits-sort-button" type="button" data-minion-sort="type" aria-label="Sort minions by type">Type <span class="sort-indicator"></span></button></th>
+                <th>Maximum tier</th><th>Maximum-tier speed</th>
+              </tr>
             </thead>
-            <tbody id="minions-table-body">              <tr><td colspan="5" class="table-message">Waiting for MinionData from Apps Script…</td></tr>
+            <tbody id="minions-table-body">              <tr><td colspan="4" class="table-message">Waiting for MinionData from Apps Script…</td></tr>
             </tbody>
           </table>
         </div>
@@ -1445,6 +1454,7 @@
     // MinionData is supplied by the Apps Script API as payload.minions.
     // Each record contains name, type, and t1Speed through t12Speed; t12Speed may be "No".
     let minionDataByName = new Map();
+    let minionTableSort = {key:"name",direction:"asc"};
     function getMinionData(name) {
       return minionDataByName.get(name) || null;
     }
@@ -1464,16 +1474,39 @@
     function renderMinionsTable() {
       const body = document.getElementById("minions-table-body");
       if (!body) return;
-      const rows = Array.from(minionDataByName.values()).sort((a,b) => a.name.localeCompare(b.name));
+      const rows = Array.from(minionDataByName.values()).sort((a,b) => {
+        const aValue = String(a[minionTableSort.key] || "");
+        const bValue = String(b[minionTableSort.key] || "");
+        const comparison = aValue.localeCompare(bValue,undefined,{sensitivity:"base"});
+        return comparison * (minionTableSort.direction === "asc" ? 1 : -1) ||
+          a.name.localeCompare(b.name);
+      });
+      document.querySelectorAll("[data-minion-sort]").forEach(button => {
+        const active = button.dataset.minionSort === minionTableSort.key;
+        const indicator = button.querySelector(".sort-indicator");
+        if (indicator) indicator.textContent = active ? (minionTableSort.direction === "asc" ? "↑" : "↓") : "";
+        button.classList.toggle("is-sorted",active);
+        button.setAttribute("aria-sort",active ? (minionTableSort.direction === "asc" ? "ascending" : "descending") : "none");
+      });
       body.innerHTML = rows.map(record => {
         const maxTier = getMinionMaxTier(record.name);
-        const tierOne = getMinionTierSpeed(record.name,1);
         const maxSpeed = getMinionTierSpeed(record.name,maxTier);
         const icon = minionDropTexture(record.name);
-        const speedText = value => value === null ? "—" : value.toFixed(2).replace(/\.?0+$/,"")+"s";
-        return '<tr><td class="market-item-name"><img class="minion-database-icon" src="'+minionTexture(icon)+'" alt="">'+escapeHtml(record.name)+'</td><td>'+escapeHtml(record.type || "—")+'</td><td>'+speedText(tierOne)+'</td><td>'+maxTier+'</td><td>'+speedText(maxSpeed)+'</td></tr>';
-      }).join("") || '<tr><td colspan="5" class="table-message">No minion records were returned.</td></tr>';
+        const speedText = value => value === null ? "—" : value.toFixed(2).replace(/\\.?0+$/,"")+"s";
+        return '<tr><td class="market-item-name"><img class="minion-database-icon" src="'+minionTexture(icon)+'" alt="">'+escapeHtml(record.name)+'</td><td>'+escapeHtml(record.type || "—")+'</td><td>'+maxTier+'</td><td>'+speedText(maxSpeed)+'</td></tr>';
+      }).join("") || '<tr><td colspan="4" class="table-message">No minion records were returned.</td></tr>';
     }
+    document.querySelectorAll("[data-minion-sort]").forEach(button => {
+      button.addEventListener("click",() => {
+        const key = button.dataset.minionSort;
+        if (minionTableSort.key === key) {
+          minionTableSort.direction = minionTableSort.direction === "asc" ? "desc" : "asc";
+        } else {
+          minionTableSort = {key,direction:"asc"};
+        }
+        renderMinionsTable();
+      });
+    });
     function applyMinionData(records,lastUpdated) {
       if (!Array.isArray(records) || !records.length) return;
       const nextData = new Map();
@@ -1495,6 +1528,8 @@
       minionTypesByName = nextTypes;
       minionCatalog.splice(0,minionCatalog.length,...nextCatalog);
       document.getElementById("minions-count").textContent = quantity(nextData.size);
+      const uniqueTierTotal = Array.from(nextData.values()).reduce((total,record) => total + getMinionMaxTier(record.name),0);
+      document.getElementById("minion-tiers-count").textContent = quantity(uniqueTierTotal);
       const updated = formatSourceTimestamp(lastUpdated);
       const status = document.getElementById("minions-status");
       status.classList.remove("is-error");
@@ -1815,7 +1850,6 @@
       const name = choice.dataset.minionChoice;
       if (activeMinionPicker === "minion") {
         selectedMinion = name;
-        selectedMinionTier = 1;
         selectedMinionSpeedSeconds = getMinionTierSpeed(selectedMinion, selectedMinionTier) || DEFAULT_MINION_SPEED_SECONDS;
         const currentFuel = getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
         if (currentFuel && !isMinionFuelCompatible(currentFuel,selectedMinion)) {
