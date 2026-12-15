@@ -57,17 +57,27 @@
       <div class="dashboard-overview-group">
         <h3>Economy</h3>
         <div class="market-summary dashboard-overview-stats">
-          <article class="market-stat"><span class="stat-label">Bazaar products</span><strong id="overview-bazaar-count">—</strong></article>
-          <article class="market-stat"><span class="stat-label">Auction items</span><strong id="overview-auction-count">—</strong></article>
+          <article class="market-stat dashboard-dual-stat">
+            <span class="stat-label">Bazaar Products Tracked &amp; Auction Products Tracked</span>
+            <div class="dashboard-dual-values">
+              <div><span class="dashboard-value-label">Bazaar</span><strong id="overview-bazaar-count">—</strong></div>
+              <div><span class="dashboard-value-label">Auction House</span><strong id="overview-auction-count">—</strong></div>
+            </div>
+          </article>
           <article class="market-stat bits-top-stat"><span class="stat-label">Most Profitable Time Sack Item</span><strong id="overview-time-sack-best">—</strong><span class="bits-stat-detail" id="overview-time-sack-profit">Profit per Hour: —</span></article>
         </div>
       </div>
       <div class="dashboard-overview-group">
         <h3>Skins</h3>
         <div class="market-summary dashboard-overview-stats">
-          <article class="market-stat"><span class="stat-label">Skins tracked</span><strong id="overview-skins-count">—</strong></article>
-          <article class="market-stat"><span class="stat-label">Skins with 1 AH listing</span><strong id="overview-skins-one-ah">—</strong></article>
-          <article class="market-stat"><span class="stat-label">Skins with 0 AH listings</span><strong id="overview-skins-zero-ah">—</strong></article>
+          <article class="market-stat"><span class="stat-label">Skins Tracked</span><strong id="overview-skins-count">—</strong></article>
+          <article class="market-stat dashboard-dual-stat">
+            <span class="stat-label">Skins with 0 or 1 Listed on the Auction House</span>
+            <div class="dashboard-dual-values">
+              <div><span class="dashboard-value-label">0 Listings</span><strong id="overview-skins-zero-ah">—</strong></div>
+              <div><span class="dashboard-value-label">1 Listing</span><strong id="overview-skins-one-ah">—</strong></div>
+            </div>
+          </article>
         </div>
       </div>
       <div class="dashboard-overview-group">
