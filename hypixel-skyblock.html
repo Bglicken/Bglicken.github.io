@@ -30,11 +30,10 @@
     .minion-item-texture { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(1px 1px 0 #222); }
     .minion-picker-option { display:flex; align-items:center; gap:7px; }
     .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
-    .minion-cell.calculate { background:#555; }
+    .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
+    .minion-cell.calculate { background:#303030; color:#f2f2f2; font-family:Monaco, "Lucida Console", monospace; font-size:25px; font-weight:700; line-height:1; text-shadow:1px 1px #111; }
     .minion-cell.calculate::before { display:none; }
-    .minion-cell.calculate img { width:25px; height:25px; image-rendering:pixelated; }
-    .minion-cell.calculate { background:#303030; color:#ddd; font-size:0; }
-    .minion-cell.calculate::before { content:""; width:23px; height:23px; border:2px solid #777; background:repeating-linear-gradient(135deg,#555 0 4px,#292929 4px 8px); box-shadow:inset 0 0 0 2px #222; }
+    .minion-cell.calculate img { display:none; }
     .minion-picker { position:relative; margin:8px 0 0; padding:9px; background:#bcbcbc; border:2px solid #555; color:#222; box-shadow:inset 0 0 0 1px #eee; }
     .minion-picker[hidden] { display:none; }
     .minion-picker-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; font-size:12px; font-weight:700; }
@@ -304,60 +303,60 @@
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
         <div class="minion-inventory-grid" aria-label="Minion configuration inventory">
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:1"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:2;grid-row:1"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:3;grid-row:1"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:1"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:2;grid-row:1"></div>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:1"></div>
           <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
           <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><img id="minion-icon" class="minion-item-texture" src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/cobblestone.png" alt="Cobblestone block"></button>
           <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:7;grid-row:1"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:8;grid-row:1"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:9;grid-row:1"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:2;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:3;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:4;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:5;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:6;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:7;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:8;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:9;grid-row:2"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:3"></div>
-          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Fuel" aria-label="Fuel: choose item" title="Fuel" style="grid-column:2;grid-row:3"></button>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:3;grid-row:3"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:4;grid-row:3"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:5;grid-row:3"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:6;grid-row:3"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:7;grid-row:3"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:8;grid-row:3"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:9;grid-row:3"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:4"></div>
-          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:4"></button>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:3;grid-row:4"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:4;grid-row:4"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:5;grid-row:4"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:6;grid-row:4"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:7;grid-row:4"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:8;grid-row:4"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:9;grid-row:4"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:5"></div>
-          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:5"></button>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:3;grid-row:5"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:4;grid-row:5"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:5;grid-row:5"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:6;grid-row:5"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:7;grid-row:5"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:8;grid-row:5"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:9;grid-row:5"></div>
-          <div class="minion-cell empty" aria-hidden="true" style="grid-column:1;grid-row:6"></div>
-          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Automated Shipping" aria-label="Automated Shipping: choose item" title="Automated Shipping" style="grid-column:2;grid-row:6"></button>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:3;grid-row:6"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:4;grid-row:6"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:5;grid-row:6"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:6;grid-row:6"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:7;grid-row:6"></div>
-          <div class="minion-cell center-empty" aria-hidden="true" style="grid-column:8;grid-row:6"></div>
-          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/bedrock.png" alt=""></button>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:1"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:1"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:1"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:2;grid-row:2"></div>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:2"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:3"></div>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:3"></button>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:3"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:4"></div>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:4"></button>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:4"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:5"></div>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade III" aria-label="Minion Upgrade III: choose item" title="Minion Upgrade III" style="grid-column:2;grid-row:5"></button>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:5"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:6"></div>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade IV" aria-label="Minion Upgrade IV: choose item" title="Minion Upgrade IV" style="grid-column:2;grid-row:6"></button>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:6"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:6"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:6"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:6"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:6"></div>
+          <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:6"></div>
+          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6">✓</button>
         </div>
         <div class="minion-picker" id="minion-picker" hidden>
           <div class="minion-picker-heading"><span id="minion-picker-title">Select an option</span><button class="minion-picker-close" id="minion-picker-close" type="button" aria-label="Close picker">×</button></div>
@@ -1117,11 +1116,10 @@
       return image;
     }
     const minionItemCatalog = {
-      "Fuel":["Coal","Enchanted Coal","Enchanted Charcoal","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Hamster Wheel","Foul Flesh","Catalyst","Hyper Catalyst","Tasty Cheese"],
-      "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher"," mithril-infused Minion","Corrupt Soil","Berberis Fuel Injector"],
-      "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Corrupt Soil","Berberis Fuel Injector"],
-      "Automated Shipping":["Budget Hopper","Enchanted Hopper","Perfect Hopper"],
-      "Storage":["Small Storage","Medium Storage","Large Storage","XXL Storage"]
+      "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
+      "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
+      "Minion Upgrade III":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
+      "Minion Upgrade IV":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
     };
     function minionItemTexture(name) {
       const key = name.toLowerCase();
