@@ -31,11 +31,13 @@ async function runCollection(env) {
   validateEnv(env);
   const started = new Date().toISOString();
   console.log("Starting market collection", started);
-  const results = await Promise.allSettled([
-    updateAuction(env),
-    updateBazaar(env)
-  ]);
-  const errors = results.filter(x => x.status === "rejected").map(x => String(x.reason));
+  // Publish sequentially: both writes target the same Git branch, so
+  // concurrent Contents API commits can race against the branch head.
+  const errors = [];
+  try { await updateAuction(env); }
+  catch (error) { errors.push("Auction: " + String(error)); }
+  try { await updateBazaar(env); }
+  catch (error) { errors.push("Bazaar: " + String(error)); }
   if (errors.length) {
     console.error("One or more market feeds failed", errors);
     throw new Error(errors.join(" | "));
