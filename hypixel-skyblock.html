@@ -100,6 +100,34 @@
     .minion-picker-empty { color:#333; font-size:11px; padding:6px; }
     .minion-database-icon { width:20px; height:20px; object-fit:contain; image-rendering:pixelated; vertical-align:middle; margin-right:7px; }
     @media(max-width:380px) { .minion-gui { padding:2px; } .minion-inventory-grid { grid-template-rows:repeat(6, min(9vw,34px)); gap:2px; padding:2px; } .minion-cell { border-width:1px; } .minion-gui-title { height:26px; } }
+
+    /* Minion GUI visual refinements */
+    .minion-cell.minion-speed-tile { background:#238b45; border-color:#56b978 #14572c #14572c #56b978; }
+    .minion-cell.shipping-slot { background:#4268bd; border-color:#91b0f2 #263f7a #263f7a #91b0f2; }
+    .minion-cell.upgrade-slot-1,
+    .minion-cell.upgrade-slot-2,
+    .minion-cell.upgrade-slot-4 { background:#8050bd; border-color:#b991e8 #49306e #49306e #b991e8; }
+    .minion-cell.upgrade-slot-3 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
+    .minion-cell.arrow img { transform:none; }
+    .minion-cell.arrow.arrow-left img { transform:scaleX(-1); }
+    .minion-crystal-option input {
+      appearance:none; -webkit-appearance:none; width:24px; height:28px; margin:0;
+      border:0; border-radius:0; background:url("https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png") center / contain no-repeat;
+      opacity:.48; cursor:pointer; filter:grayscale(.35); transition:opacity .15s, filter .15s, transform .15s;
+    }
+    .minion-crystal-option input:checked { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.65)); transform:translateY(-1px); }
+    .minion-crystal-option input:focus-visible { outline:2px solid var(--accent-color,#3978d4); outline-offset:3px; }
+    .minion-count-control input { transition:background .15s,border-color .15s,color .15s; }
+    :root[data-theme="dark"] .minion-count-control input {
+      background:#303b49 !important; border-color:#536274 !important;
+      color:#f1f5f9 !important; -webkit-text-fill-color:#f1f5f9 !important;
+    }
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) .minion-count-control input {
+        background:#303b49 !important; border-color:#536274 !important;
+        color:#f1f5f9 !important; -webkit-text-fill-color:#f1f5f9 !important;
+      }
+    }
   </style>
 \n</head>
 <body>
@@ -162,6 +190,13 @@
         <div class="market-summary dashboard-overview-stats">
           <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on Bazaar</span><strong id="overview-top-bazaar-bits">—</strong><span class="bits-stat-detail" id="overview-top-bazaar-profit">Profit per Bit: —</span></article>
           <article class="market-stat bits-top-stat"><span class="stat-label">Top $ Bits Item on AH</span><strong id="overview-top-ah-bits">—</strong><span class="bits-stat-detail" id="overview-top-ah-profit">Profit per Bit: —</span></article>
+        </div>
+      </div>
+      <div class="dashboard-overview-group">
+        <h3>Minions</h3>
+        <div class="market-summary dashboard-overview-stats">
+          <article class="market-stat"><span class="stat-label">Unique Minions Tracked</span><strong id="overview-minions-count">—</strong></article>
+          <article class="market-stat"><span class="stat-label">Unique Minion Tiers Tracked</span><strong id="overview-minion-tiers-count">—</strong></article>
         </div>
       </div>
       <div class="dashboard-overview-group">
@@ -1537,6 +1572,8 @@
       document.getElementById("minions-count").textContent = quantity(nextData.size);
       const uniqueTierTotal = Array.from(nextData.values()).reduce((total,record) => total + getMinionMaxTier(record.name),0);
       document.getElementById("minion-tiers-count").textContent = quantity(uniqueTierTotal);
+      document.getElementById("overview-minions-count").textContent = quantity(nextData.size);
+      document.getElementById("overview-minion-tiers-count").textContent = quantity(uniqueTierTotal);
       const updated = formatSourceTimestamp(lastUpdated);
       const status = document.getElementById("minions-status");
       status.classList.remove("is-error");
@@ -1894,7 +1931,7 @@
           if (!storage) return;
           minionSlotSelections["Minion Storage"] = name;
           const storageSlot = document.querySelector('[data-picker="Minion Storage"]');
-          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("assets/minion/chest.svg")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
+          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("item/chest.png")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
           storageSlot.classList.add("filled");
           storageSlot.title = "Minion Storage: "+name+" · "+storage.slots+" slots";
           storageSlot.setAttribute("aria-label",storageSlot.title+". Click to change.");
