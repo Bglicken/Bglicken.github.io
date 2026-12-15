@@ -920,3 +920,15 @@ h1, h2, h3, h4, h5, h6,
 @media (max-width: 760px) {
   .dashboard-overview-stats { grid-template-columns: 1fr; }
 }
+
+
+/* Keep paired dashboard metrics side by side at every screen size. */
+.dashboard-overview-group .dashboard-dual-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  width: 100%;
+}
+.dashboard-overview-group .dashboard-dual-values > div {
+  min-width: 0;
+}
