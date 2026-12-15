@@ -344,7 +344,7 @@
         <label class="minion-count-label" id="minion-count-heading" for="minion-count-input">NUMBER OF MINIONS</label>
         <div class="minion-count-control">
           <span>Unique Farming Minions</span>
-          <input id="minion-count-input" type="number" min="0" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
+          <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
         </div>
         <p class="minion-count-help" id="minion-count-help">Enter the number of unique Farming Minion types placed on your island. This count is used for the Cornucopia Crystal bonus.</p>
       </section>
@@ -1228,7 +1228,7 @@
           if (crystal.type !== "All" && crystal.type !== type) return total;
           if (checkbox.value === "cornucopia-crystal") {
             const countInput = document.getElementById("minion-count-input");
-            const uniqueFarmingMinions = Math.max(0, Math.floor(Number(countInput && countInput.value) || 0));
+            const uniqueFarmingMinions = Math.min(99, Math.max(1, Math.floor(Number(countInput && countInput.value) || 1)));
             return total + crystal.bonus + (uniqueFarmingMinions * 0.01);
           }
           return total + crystal.bonus;
@@ -1299,7 +1299,14 @@
       updateMinionSpeed();
     }
     const minionCountInput = document.getElementById("minion-count-input");
-    if (minionCountInput) minionCountInput.addEventListener("input", updateMinionSpeed);
+    if (minionCountInput) {
+      minionCountInput.addEventListener("input", updateMinionSpeed);
+      minionCountInput.addEventListener("change", () => {
+        const value = Math.min(99, Math.max(1, Math.floor(Number(minionCountInput.value) || 1)));
+        minionCountInput.value = String(value);
+        updateMinionSpeed();
+      });
+    }
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
       checkbox.addEventListener("change", () => {
         // Farm Crystal and Cornucopia Crystal are mutually exclusive.
