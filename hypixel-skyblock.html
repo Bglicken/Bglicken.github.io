@@ -1186,14 +1186,46 @@
     // Default to a Tier I Cobblestone Minion until minion-specific speed data is connected.
     const DEFAULT_MINION_SPEED_SECONDS = 14;
     let selectedMinionSpeedSeconds = DEFAULT_MINION_SPEED_SECONDS;
+    // Crystal bonuses are additive percentage boosts to minion actions per second.
+    // Keep this mapping as a temporary bridge until minion type is supplied by the minion data source.
+    const minionTypesByName = {
+      "Cobblestone":"Mining","Oak":"Foraging","Spruce":"Foraging","Birch":"Foraging","Dark Oak":"Foraging","Acacia":"Foraging","Jungle":"Foraging",
+      "Wheat":"Farming","Carrot":"Farming","Potato":"Farming","Pumpkin":"Farming","Melon":"Farming","Mushroom":"Farming","Cactus":"Farming",
+      "Sugar Cane":"Farming","Nether Wart":"Farming","Cocoa Beans":"Farming","Chicken":"Farming","Cow":"Farming","Pig":"Farming","Sheep":"Farming",
+      "Rabbit":"Farming","Mutton":"Farming","Fishing":"Fishing","Clay":"Mining","Snow":"Winter","Ice":"Winter","Coal":"Mining","Iron":"Mining",
+      "Gold":"Mining","Diamond":"Mining","Emerald":"Mining","Redstone":"Mining","Lapis":"Mining","Quartz":"Mining","Obsidian":"Mining",
+      "Gravel":"Mining","Sand":"Mining","Enderman":"Combat","Spider":"Combat","Cave Spider":"Combat","Slime":"Combat","Blaze":"Combat",
+      "Magma Cube":"Combat","Ghast":"Combat","Zombie":"Combat","Skeleton":"Combat","Revenant":"Combat","Tarantula":"Combat",
+      "Voidling":"Combat","Inferno":"Combat","Mithril":"Mining","Gemstone":"Mining"
+    };
+    const MINION_CRYSTAL_BONUSES = {
+      "farm-crystal": { type:"Farming", bonus:0.10 },
+      "woodcutting-crystal": { type:"Foraging", bonus:0.10 },
+      "mithril-crystal": { type:"Mining", bonus:0.10 },
+      "winter-crystal": { type:"Winter", bonus:0.05 },
+      "cornucopia-crystal": { type:"Farming", bonus:0.10 },
+      "postcard": { type:"All", bonus:0.05 }
+    };
+    function getSelectedMinionCrystalBonus() {
+      const type = minionTypesByName[selectedMinion];
+      return Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked'))
+        .reduce((total, checkbox) => {
+          const crystal = MINION_CRYSTAL_BONUSES[checkbox.value];
+          if (!crystal) return total;
+          return total + ((crystal.type === "All" || crystal.type === type) ? crystal.bonus : 0);
+        }, 0);
+    }
     function updateMinionSpeed() {
       const tile = document.getElementById("minion-speed");
       if (!tile) return;
-      const seconds = Number.isFinite(selectedMinionSpeedSeconds) && selectedMinionSpeedSeconds > 0
+      const baseSeconds = Number.isFinite(selectedMinionSpeedSeconds) && selectedMinionSpeedSeconds > 0
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
-      tile.textContent = String(seconds) + "s";
-      tile.setAttribute("aria-label", "Minion speed: " + seconds + " seconds");
-      tile.title = "Minion speed";
+      const bonus = getSelectedMinionCrystalBonus();
+      const seconds = baseSeconds / (1 + bonus);
+      tile.textContent = seconds.toFixed(2).replace(/\\.?0+$/, "") + "s";
+      const percent = Math.round(bonus * 100);
+      tile.setAttribute("aria-label", "Minion speed: " + seconds.toFixed(2) + " seconds per action, including " + percent + "% crystal bonus");
+      tile.title = percent + "% applicable crystal speed bonus";
     }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
@@ -1245,7 +1277,11 @@
       icon.src = minionTexture(chosen ? chosen[1] : "item/iron_pickaxe.png");
       icon.alt = selectedMinion + " minion icon";
       document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+". Click to change.");
+      updateMinionSpeed();
     }
+    document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
+      checkbox.addEventListener("change", updateMinionSpeed);
+    });
     updateMinionSpeed();
     function openMinionPicker(type) {
       activeMinionPicker = type;
