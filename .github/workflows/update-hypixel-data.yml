@@ -1,6 +1,10 @@
 name: Update Hypixel SkyBlock dashboard data
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/update_hypixel_data.py"
   schedule:
     - cron: "*/15 * * * *"
     - cron: "0 7 1 * *"
@@ -38,6 +42,8 @@ jobs:
         run: |
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.event_name }}" == "push" ]]; then
+            echo "mode=all" >> "$GITHUB_OUTPUT"
           elif [[ "${{ github.event.schedule }}" == "0 7 1 * *" ]]; then
             echo "mode=skins" >> "$GITHUB_OUTPUT"
           elif [[ "${{ github.event.schedule }}" == "0 8 * * *" ]]; then
