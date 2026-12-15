@@ -1320,8 +1320,8 @@
       const seconds = baseSeconds / (1 + bonus);
       tile.textContent = seconds.toFixed(2).replace(/\\.?0+$/, "") + "s";
       const percent = Math.round(bonus * 100);
-      tile.setAttribute("aria-label", "Minion speed: " + seconds.toFixed(2) + " seconds per action, including " + percent + "% crystal bonus");
-      tile.title = percent + "% applicable crystal speed bonus";
+      tile.setAttribute("aria-label", "Minion speed: " + seconds.toFixed(2) + " seconds per action, including " + percent + "% combined crystal and fuel speed bonus");
+      tile.title = percent + "% combined crystal and fuel speed bonus";
     }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
