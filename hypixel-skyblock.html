@@ -51,6 +51,8 @@
     .minion-count-label { display:block; margin-bottom:9px; font-size:11px; font-weight:800; letter-spacing:.08em; }
     .minion-count-control { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; }
     .minion-count-control input { width:88px; padding:7px 9px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:5px; background:var(--input-bg,var(--card-bg,#fff)); color:var(--text-primary,inherit); font:inherit; text-align:right; }
+    .minion-count-control label { font:inherit; }
+    .minion-days-control { margin-top:9px; }
     .minion-count-help { margin:8px 0 0; color:var(--text-secondary,inherit); font-size:10px; line-height:1.45; }
     .minion-crystals { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
     .minion-crystals summary { cursor:pointer; padding:10px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); font-size:13px; font-weight:700; }
@@ -339,7 +341,7 @@
       </div>
       <section class="minion-cost" aria-label="Total minion cost">
         <button class="minion-cost-toggle" id="minion-cost-toggle" type="button" aria-expanded="false" aria-controls="minion-cost-breakdown">
-          <span>TOTAL COST</span><strong id="minion-cost-total">—</strong>
+          <span>TOTAL COST:</span><strong id="minion-cost-total">— + $0/Day</strong>
         </button>
         <div class="minion-cost-breakdown" id="minion-cost-breakdown" hidden>
           <details class="minion-cost-category" open>
@@ -354,14 +356,22 @@
             <summary><span>Total Upgrades Costs</span><strong id="minion-upgrades-total">—</strong></summary>
             <div class="minion-cost-category-items" id="minion-upgrades-items"></div>
           </details>
+          <details class="minion-cost-category">
+            <summary><span>Total Daily Costs</span><strong id="minion-daily-total">$0/Day</strong></summary>
+            <div class="minion-cost-category-items" id="minion-daily-items"><div class="minion-cost-line"><span>No daily costs configured yet</span><strong>$0/Day</strong></div></div>
+          </details>
           <p class="minion-cost-note" id="minion-cost-note">Crystal prices use Auction House lowest BIN. Upgrade prices use the best available current market source.</p>
         </div>
       </section>
       <section class="minion-count-section" aria-labelledby="minion-count-heading">
         <label class="minion-count-label" id="minion-count-heading" for="minion-count-input">NUMBER OF MINIONS</label>
         <div class="minion-count-control">
-          <span>Total Minions</span>
+          <label for="minion-count-input">Total Minions</label>
           <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
+        </div>
+        <div class="minion-count-control minion-days-control">
+          <label for="minion-days-input">Number of Days</label>
+          <input id="minion-days-input" type="number" min="1" max="3650" step="1" value="1" inputmode="numeric">
         </div>
         <p class="minion-count-help" id="minion-count-help">Enter your total number of minions, regardless of type. The count scales the Cornucopia Crystal bonus only when the selected minion is a Farming minion.</p>
       </section>
@@ -1334,11 +1344,16 @@
         upgradeRows.length ? (upgradesKnown ? money(upgradesTotal) : "Partially priced") : "$0";
       renderMinionCostLines(document.getElementById("minion-upgrades-items"),upgradeRows,"No upgrades selected");
 
+      const dailyTotal = 0;
+      document.getElementById("minion-daily-total").textContent = money(dailyTotal)+"/Day";
+      document.getElementById("minion-daily-items").innerHTML =
+        '<div class="minion-cost-line"><span>No daily costs configured yet<small>Fuel, beacon fuel, and other recurring expenses will be added here.</small></span><strong>'+money(dailyTotal)+'/Day</strong></div>';
       const knownTotal = crystalTotal + upgradesTotal;
       const allPriced = crystalKnown && upgradeRows.every(row => row.price > 0);
-      total.textContent = allPriced ? money(knownTotal) : (knownTotal > 0 ? money(knownTotal)+"+" : "—");
+      const oneTimeText = allPriced ? money(knownTotal) : (knownTotal > 0 ? money(knownTotal)+"+" : "—");
+      total.textContent = oneTimeText+" + "+money(dailyTotal)+"/Day";
       document.getElementById("minion-cost-note").textContent =
-        "The total includes priced crystals and selected equipment. Crystals are counted once; upgrades are counted per configured minion ("+minionCount+"). Minion crafting costs remain unavailable until recipe data is connected. A + indicates unpriced items are excluded.";
+        "The first amount is one-time costs; the second is recurring cost per day. Crystals are counted once; selected upgrades are counted per configured minion ("+minionCount+"). Minion crafting costs are not calculated until recipe data is connected. A + indicates unpriced one-time items are excluded.";
     }
     document.getElementById("minion-cost-toggle").addEventListener("click", () => {
       const button = document.getElementById("minion-cost-toggle");
