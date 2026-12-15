@@ -33,12 +33,12 @@ jobs:
       - name: Commit new Auction House snapshot
         shell: bash
         run: |
-          if git diff --quiet -- data/auction.json; then
+          git add data/auction.json
+          if git diff --cached --quiet -- data/auction.json; then
             echo "No Auction House data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/auction.json
           git commit -m "Update Hypixel Auction House data"
           git push origin main
