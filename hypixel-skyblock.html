@@ -1233,7 +1233,7 @@
       {name:"Thorny Vines",durationHours:null,boost:0.20,market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],texture:minionWikiTexture("Enchanted_Vines","59fc5"),allowedMinions:["Flower"],note:"Only usable on Flower Minions; changes their output to Wild Roses."},
       {name:"Dayswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
       {name:"Nightswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
-      {name:"Jacob's Participation Medal",durationHours:72,boost:0,market:"none",ids:["JACOB_PARTICIPATION_MEDAL"],texture:minionWikiTexture("Jacobs_Participation_Medal"),allowedTypes:["Farming"],specialEffect:"Occasionally generates Jacob's Tickets",note:"Legacy fuel; no Bazaar or Auction House price is available."}
+      {name:"Jacob's Participation Medal",durationHours:72,boost:0,market:"none",ids:["JACOB_PARTICIPATION_MEDAL"],texture:minionWikiTexture("Jacob%27s_Participation_Medal"),allowedTypes:["Farming"],specialEffect:"Occasionally generates Jacob's Tickets",note:"Legacy fuel; no Bazaar or Auction House price is available."}
     ];
     function minionItemTexture(name) {
       const key = name.toLowerCase();
@@ -1431,9 +1431,11 @@
           : selectedFuel.durationHours % 24 === 0
             ? (selectedFuel.durationHours / 24)+" day"+(selectedFuel.durationHours === 24 ? "" : "s")
             : selectedFuel.durationHours+" hours";
-        const effectText = selectedFuel.multiplier
-          ? "×"+selectedFuel.multiplier+" production · "
-          : "+"+Math.round((selectedFuel.boost || 0)*100)+"% speed · ";
+        const effectText = selectedFuel.specialEffect
+          ? selectedFuel.specialEffect+" · "
+          : selectedFuel.multiplier
+            ? "×"+selectedFuel.multiplier+" production · "
+            : "+"+Math.round((selectedFuel.boost || 0)*100)+"% speed · ";
         dailyRows.push({
           label:selectedFuel.name+" · Recurring Fuel",
           price:fuelDailyCost,
