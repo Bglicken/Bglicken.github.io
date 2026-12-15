@@ -13,31 +13,35 @@
   <script src="theme.js"></script>
 
   <style>
-    .minion-gui { max-width:760px; margin:0 auto 26px; padding:14px; border:3px solid #777; background:#b9b9b9; box-shadow:inset 0 0 0 2px #eee, 0 8px 24px rgba(0,0,0,.2); color:#222; font-family:Arial,sans-serif; }
-    .minion-gui-title { height:25px; padding:0 4px 5px; color:#222; font-size:16px; font-weight:700; text-shadow:1px 1px #fff; }
-    .minion-inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:repeat(6, minmax(35px, 1fr)); gap:3px; padding:3px; background:#777; border:2px solid #555; }
-    .minion-cell { min-width:0; aspect-ratio:1; display:flex; align-items:center; justify-content:center; position:relative; border:2px solid; border-color:#eee #555 #555 #eee; background:#8b8b8b; color:#eee; box-shadow:inset 1px 1px rgba(255,255,255,.14); font-size:clamp(16px,3.4vw,27px); text-shadow:2px 2px #333; }
-    .minion-cell.empty { background:#777; }
+    .minion-gui { width:355px; max-width:100%; box-sizing:border-box; margin:0 auto 26px; padding:3px; border:2px solid #555; outline:1px solid #333; background:#bcbcbc; color:#222; font-family:Arial,sans-serif; box-shadow:inset 0 0 0 2px #eee,0 5px 18px rgba(0,0,0,.2); }
+    .minion-gui-title { height:27px; box-sizing:border-box; padding:3px 5px 4px; color:#242424; font-size:16px; line-height:19px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px #eee; }
+    .minion-inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:repeat(6,minmax(0,1fr)); gap:3px; padding:2px; border:2px solid #555; background:#777; }
+    .minion-cell { min-width:0; min-height:0; aspect-ratio:1; box-sizing:border-box; display:flex; align-items:center; justify-content:center; position:relative; padding:0; border:2px solid; border-color:#aaa #383838 #383838 #aaa; border-radius:0; background:#555; color:#eee; box-shadow:inset 1px 1px rgba(255,255,255,.08); font-family:Arial,sans-serif; font-size:clamp(15px,4vw,24px); text-shadow:2px 2px #333; }
+    .minion-cell:disabled { opacity:1; cursor:default; }
+    .minion-cell.empty { background:#555; }
+    .minion-cell.center-empty { background:#999; border-color:#aaa #777 #777 #aaa; }
     .minion-cell.selectable { cursor:pointer; }
-    .minion-cell.selectable:hover, .minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.18); }
-    .minion-cell.arrow { background:#777; font-size:clamp(21px,4vw,31px); color:#e6e6e6; }
-    .minion-cell.minion-icon-cell { background:#777; }
-    .minion-cell.minion-icon-cell span { display:block; padding:2px; background:#b6b6b6; border:2px solid; border-color:#eee #555 #555 #eee; font-size:clamp(22px,4.5vw,36px); }
-    .minion-cell.upgrade-slot { grid-column:2; background:#777; font-size:clamp(17px,3vw,24px); }
-    .minion-cell.calculate { grid-column:9; grid-row:6; background:#303030; color:#ddd; font-size:clamp(18px,3vw,25px); }
-    .minion-cell.calculate::after { content:""; position:absolute; inset:3px; border:1px solid #666; pointer-events:none; }
-    .minion-tier-label { position:absolute; right:3px; bottom:1px; font-size:10px; color:#fff; text-shadow:1px 1px #222; }
-    .minion-picker { margin-top:12px; padding:12px; background:#262a32; border:1px solid #4b5361; border-radius:8px; color:#f2f4f8; }
+    .minion-cell.selectable:hover,.minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.13); z-index:1; }
+    .minion-cell.arrow { background:#555; color:#eee; font-size:0; }
+    .minion-cell.arrow::before { content:""; width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; filter:drop-shadow(1px 1px #222); }
+    .minion-cell.arrow.arrow-left::before { border-right:12px solid #e8e8e8; }
+    .minion-cell.arrow.arrow-right::before { border-left:12px solid #e8e8e8; }
+    .minion-cell.minion-icon-cell { background:#555; }
+    .minion-cell.minion-icon-cell span { display:flex; align-items:center; justify-content:center; width:25px; height:25px; background:#b9b9b9; border:2px solid; border-color:#eee #555 #555 #eee; font-size:22px; line-height:1; text-shadow:none; }
+    .minion-cell.upgrade-slot { grid-column:2; background:#555; font-size:20px; }
+    .minion-cell.calculate { background:#303030; color:#ddd; font-size:0; }
+    .minion-cell.calculate::before { content:""; width:23px; height:23px; border:2px solid #777; background:repeating-linear-gradient(135deg,#555 0 4px,#292929 4px 8px); box-shadow:inset 0 0 0 2px #222; }
+    .minion-tier-label { position:absolute; right:2px; bottom:0; font-size:9px; color:#fff; text-shadow:1px 1px #222; }
+    .minion-picker { position:relative; margin:8px 0 0; padding:9px; background:#bcbcbc; border:2px solid #555; color:#222; box-shadow:inset 0 0 0 1px #eee; }
     .minion-picker[hidden] { display:none; }
-    .minion-picker-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; font-size:.8rem; font-weight:700; }
-    .minion-picker-close { border:0; background:transparent; color:#d9deea; font-size:1.2rem; cursor:pointer; }
-    .minion-picker-search { width:100%; padding:10px 12px; border:1px solid #596273; border-radius:6px; background:#171a20; color:#fff; font:inherit; }
-    .minion-picker-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:6px; max-height:210px; overflow:auto; margin-top:9px; }
-    .minion-picker-option { padding:8px 10px; border:1px solid #485160; border-radius:5px; background:#343b47; color:#f2f4f8; text-align:left; cursor:pointer; font-size:.78rem; }
-    .minion-picker-option:hover { background:#46546a; }
-    .minion-picker-empty { color:#aeb7c8; font-size:.78rem; padding:8px; }
-    .minion-gui-note { margin:10px 2px 0; color:#4a4a4a; font-size:.72rem; line-height:1.45; }
-    @media(max-width:480px) { .minion-gui { padding:8px; } .minion-inventory-grid { gap:2px; padding:2px; } .minion-cell { border-width:1px; } }
+    .minion-picker-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; font-size:12px; font-weight:700; }
+    .minion-picker-close { border:1px solid #555; background:#777; color:#fff; font-size:16px; cursor:pointer; }
+    .minion-picker-search { width:100%; box-sizing:border-box; padding:7px 8px; border:2px solid; border-color:#555 #eee #eee #555; border-radius:0; background:#fff; color:#222; font:12px Arial,sans-serif; }
+    .minion-picker-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; max-height:160px; overflow:auto; margin-top:7px; }
+    .minion-picker-option { padding:6px 7px; border:2px solid; border-color:#eee #555 #555 #eee; border-radius:0; background:#777; color:#fff; text-align:left; cursor:pointer; font:11px Arial,sans-serif; }
+    .minion-picker-option:hover { background:#555; }
+    .minion-picker-empty { color:#333; font-size:11px; padding:6px; }
+    @media(max-width:380px) { .minion-gui { padding:2px; } .minion-inventory-grid { gap:2px; padding:2px; } .minion-cell { border-width:1px; } .minion-gui-title { height:26px; } }
   </style>
 \n</head>
 <body>
@@ -300,56 +304,56 @@
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:1"> </button>
           <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Fuel" aria-label="Fuel: choose item" title="Fuel" style="grid-column:2;grid-row:1"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:1"> </button>
-          <button class="minion-cell arrow" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1">◀</button>
+          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1">◀</button>
           <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><span id="minion-icon">🪨</span></button>
-          <button class="minion-cell arrow" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1">▶</button>
+          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1">▶</button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:1"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:1"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:1"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:2"> </button>
           <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:2"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:2"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:2"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:2"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:2"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:2"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:2"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:2"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:3"> </button>
           <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:3"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:3"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:3"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:3"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:3"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:3"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:3"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:3"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:4"> </button>
           <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Automated Shipping" aria-label="Automated Shipping: choose item" title="Automated Shipping" style="grid-column:2;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:4"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:4"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:4"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:4"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:4"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:4"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:4"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:4"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:5"> </button>
           <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Storage" aria-label="Storage: choose item" title="Storage" style="grid-column:2;grid-row:5"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:5"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:5"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:5"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:5"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:5"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:5"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:5"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:5"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:5"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:5"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:5"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:5"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:5"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:6"> </button>
           <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:2;grid-row:6"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:6"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:6"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:6"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:6"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:6"> </button>
-          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:6"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:6"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:6"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:6"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:6"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:6"> </button>
+          <button class="minion-cell empty center-empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:6"> </button>
           <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6">▧</button>
         </div>
         <div class="minion-picker" id="minion-picker" hidden>
@@ -357,7 +361,6 @@
           <input class="minion-picker-search" id="minion-picker-search" type="search" placeholder="Search…" autocomplete="off" aria-label="Search minions or items">
           <div class="minion-picker-results" id="minion-picker-results"></div>
         </div>
-        <p class="minion-gui-note">Select the minion or a left-side slot to configure it. Tier arrows change the selected minion's tier. The calculator is a placeholder for now.</p>
       </section>
       <div class="market-summary">
         <article class="market-stat">
