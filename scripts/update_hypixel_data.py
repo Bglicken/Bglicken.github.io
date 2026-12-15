@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Hypixel SkyBlock data importer. Writes the former Apps Script JSON contract atomically."""
+import argparse, json, logging, os, re, time, urllib.parse, urllib.request
+from datetime import datetime, timezone
+from html import unescape
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "data" / "hypixel.json"
+AUCTION = "https://api.hypixel.net/v2/skyblock/auctions"
+BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar"
+WIKI = "https://r.jina.ai/https://hypixelskyblock.minecraft.wiki/w/"
+YEARS = ["2026", "2025", "2024", "2023", "2022", "2021", "2020"]
+ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"]
+FAMILIES = {
+ "Farming":["Cactus","Carrot","Chicken","Cocoa Beans","Cow","Melon","Mushroom","Nether Wart","Pig","Potato","Pumpkin","Rabbit","Sheep","Sugar Cane","Sunflower","Wheat"],
+ "Mining":["Cobblestone","Coal","Diamond","Emerald","End Stone","Glowstone","Gold","Gravel","Hard Stone","Ice","Iron","Lapis","Mithril","Mycelium","Obsidian","Quartz","Red Sand","Redstone","Sand","Snow","Copper"],
+ "Combat":["Blaze","Cave Spider","Creeper","Enderman","Ghast","Magma Cube","Skeleton","Slime","Spider","Zombie"],
+ "Slayer":["Inferno","Revenant","Tarantula","Vampire","Voidling","Sven"],
+ "Foraging":["Acacia","Birch","Dark Oak","Flower","Jungle","Oak","Spruce"],
+ "Fishing":["Clay","Fishing","Cod","Salmon","Pufferfish","Tropical Fish","Sponge","Squid"]
+}
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00","Z")
+
+def get_text(url, tries=3):
+    error = None
+    for n in range(1, tries + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent":"BglickenHypixelDashboard/1.0","Accept":"application/json, text/plain, */*"})
+            with urllib.request.urlopen(req, timeout=45) as r:
+                if r.status != 200: raise RuntimeError("HTTP " + str(r.status))
+                return r.read().decode(r.headers.get_content_charset() or "utf-8", errors="replace")
+        except Exception as e:
+            error = e
+            logging.warning("%s/%s %s: %s", n, tries, url, e)
+            if n < tries: time.sleep(n)
+    raise RuntimeError("Request failed: " + url + " — " + str(error))
+
+def get_json(url):
+    value = json.loads(get_text(url))
+    if not isinstance(value, dict): raise RuntimeError("Expected JSON object.")
+    return value
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
+
+def auction_page(page):
+    error = None
+    for n in range(1, 6):
+        try:
+            d = get_json(AUCTION + "?page=" + str(page))
+            if d.get("success") is not True or not isinstance(d.get("auctions"), list): raise RuntimeError("Invalid auction response.")
+            if int(d.get("page", -1)) != page or int(d.get("totalPages", 0)) < 1: raise RuntimeError("Invalid page metadata.")
+            if "lastUpdated" not in d: raise RuntimeError("Missing lastUpdated.")
+            return d
+        except Exception as e:
+            error = e
+            if n < 5: time.sleep(.5*n)
+    raise RuntimeError("Auction page " + str(page) + " failed: " + str(error))
+
+def fetch_auctions():
+    last = None
+    for snapshot in range(1, 4):
+        try:
+            first = auction_page(0)
+            ts, pages = first["lastUpdated"], int(first["totalPages"])
+            by_name = {}
+            def consume(rows):
+                for a in rows:
+                    if not isinstance(a,dict) or not a.get("bin"): continue
+                    name = str(a.get("item_name") or "").strip()
+                    try: price = float(a.get("starting_bid"))
+                    except (TypeError,ValueError): continue
+                    if not name or price <= 0: continue
+                    item = by_name.setdefault(name,{"name":name,"lowestBin":price,"auctionCount":0})
+                    item["lowestBin"] = min(item["lowestBin"],price)
+                    item["auctionCount"] += 1
+            consume(first["auctions"])
+            for p in range(1,pages):
+                time.sleep(.1)
+                d = auction_page(p)
+                if d["lastUpdated"] != ts or int(d["totalPages"]) != pages: raise RuntimeError("Auction snapshot changed during retrieval.")
+                consume(d["auctions"])
+            if not by_name: raise RuntimeError("No BIN listings found.")
+            return sorted(by_name.values(),key=lambda x:x["name"].casefold())
+        except Exception as e:
+            last=e
+            logging.warning("Snapshot %s/3 failed: %s",snapshot,e)
+            if snapshot < 3: time.sleep(1)
+    raise RuntimeError("All auction snapshot attempts failed; previous data preserved: "+str(last))
+
+def fetch_bazaar():
+    d=get_json(BAZAAR); products=d.get("products")
+    if d.get("success") is not True or not isinstance(products,dict) or not products: raise RuntimeError("Invalid/empty Bazaar response.")
+    out=[]
+    for key,p in products.items():
+        q=p.get("quick_status") if isinstance(p,dict) else None
+        if not isinstance(q,dict): raise RuntimeError("Missing quick_status: "+key)
+        try: buy,sell,sv,bv=[float(q[k]) for k in ("buyPrice","sellPrice","sellMovingWeek","buyMovingWeek")]
+        except (KeyError,TypeError,ValueError): raise RuntimeError("Invalid Bazaar values: "+key)
+        out.append({"name":key.replace("_"," "),"buyPrice":buy,"sellPrice":sell,"spread":buy-sell,"sellMovingWeek":sv,"buyMovingWeek":bv})
+    return sorted(out,key=lambda x:x["name"].casefold())
+
+def clean(s):
+    s=re.sub(r"!?\[([^\]]+)\]\([^)]+\)",r"\1",str(s or ""))
+    s=re.sub(r"\[\[([^|\]]+)\|([^\]]+)\]\]",r"\2",s)
+    s=re.sub(r"\[\[([^\]]+)\]\]",r"\1",s)
+    s=re.sub(r"<[^>]*>"," ",s).replace(chr(96),"").replace("**","").replace("__","")
+    return re.sub(r"\s+"," ",unescape(s).replace("\xa0"," ")).strip()
+
+def stock_value(s):
+    s=clean(s).lower()
+    if not s or re.match(r"^unlimited\b",s): return None
+    m=re.match(r"^([\d,]+(?:\.\d+)?)\s*([kmb])?\s*x?$",s)
+    if not m: return None
+    n=float(m.group(1).replace(",",""))*{"k":1e3,"m":1e6,"b":1e9,None:1}[m.group(2)]
+    return round(n) if n>0 else None
+
+def parse_skin_table(md,year):
+    out={}; name_col=-1; found=False; examined=0
+    for line in md.splitlines():
+        line=line.strip()
+        if not line.startswith("|"): continue
+        cells=[c.strip() for c in line.strip("|").split("|")]
+        if len(cells)<3: continue
+        heads=[re.sub("[^a-z]","",clean(c).lower()) for c in cells]
+        ni=next((i for i,h in enumerate(heads) if h in ("name","cosmetic","skin","item")),-1)
+        si=next((i for i,h in enumerate(heads) if h in ("stock","maximumstock")),-1)
+        if ni>=0 and si>=0: name_col=ni; found=True; continue
+        if not found or len(cells)<=name_col or all(re.fullmatch(r":?-{2,}:?",c.replace(" ","")) for c in cells): continue
+        examined+=1; name=clean(cells[name_col])
+        if not name or re.match(r"^(name|cosmetic|skin|item)$",name,re.I) or re.match(r"^total\b",name,re.I): continue
+        qty=next((v for c in cells[name_col+1:] if (v:=stock_value(c)) is not None),None)
+        if qty is None: continue
+        k=norm(name)
+        if k and (k not in out or qty>out[k]["maxStock"]): out[k]={"name":name,"maxStock":qty}
+    if not found: raise RuntimeError("Fire Sale "+year+": Name/Stock table not found.")
+    logging.info("Fire Sale %s: %d rows examined, %d unique.",year,examined,len(out))
+    return out
+
+def fetch_skins(existing):
+    combined={}
+    for year in YEARS:
+        table=parse_skin_table(get_text(WIKI+"Fire_Sale/Events/"+year+"?action=render"),year)
+        if len(table)<20: raise RuntimeError("Fire Sale "+year+" returned fewer than 20 items.")
+        for k,v in table.items():
+            if k not in combined or v["maxStock"]>combined[k]["maxStock"]: combined[k]=v
+    if len(combined)<100: raise RuntimeError("Fire Sale history returned fewer than 100 unique items.")
+    old={norm(x.get("name")):x for x in existing if x.get("name")}
+    for k,v in old.items():
+        if k not in combined: combined[k]=v
+        else:
+            try: combined[k]["maxStock"]=max(int(v.get("maxStock",0)),int(combined[k]["maxStock"]))
+            except (ValueError,TypeError): pass
+    return sorted(combined.values(),key=lambda x:x["name"].casefold())
+
+def minion_names(md):
+    pattern=re.compile(r"\[([^\]]+? Minion)\]\(https?://hypixelskyblock\.minecraft\.wiki/w/([^\s)#]+)[^)]*\)",re.I)
+    names=set()
+    for title,slug in pattern.findall(md):
+        title=clean(title); slug=urllib.parse.unquote(slug.split("#")[0])
+        if title.lower().endswith(" minion") and "/" not in title: names.add(title)
+        elif re.fullmatch(r"[A-Za-z0-9_%'-]+_Minion",slug,re.I): names.add(slug.replace("_"," ").replace("%27","'"))
+    return sorted(names,key=str.casefold)
+
+def minion_family(name):
+    base=re.sub(r"\s+Minion$","",name,flags=re.I).casefold()
+    for family,names in FAMILIES.items():
+        if any(n.casefold()==base for n in names): return family
+    return None
+
+def parse_minion(name,md):
+    md=unescape(md.replace("\r",""))
+    m=re.search(r"\b(Combat|Farming|Fishing|Foraging|Mining|Slayer)\s+Minions\b",md,re.I)
+    family=m.group(1) if m else minion_family(name)
+    if not family: raise RuntimeError("Could not identify minion type: "+name)
+    h=re.search(r"^#{1,4}\s*Stats\s*$",md,re.I|re.M)
+    if not h: raise RuntimeError("Stats section missing: "+name)
+    section=md[h.start():]
+    nxt=re.search(r"^#{1,4}\s+(?!Stats\b)",section[1:],re.I|re.M)
+    if nxt: section=section[:nxt.start()+1]
+    speeds={}
+    for line in section.splitlines():
+        if "|" not in line: continue
+        cells=[c.strip().replace(chr(96),"").upper() for c in line.split("|")]
+        for i,c in enumerate(cells):
+            if c not in ROMAN: continue
+            tier=ROMAN.index(c)+1
+            match=re.search(r"([\d,]+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b"," ".join(cells[i+1:]),re.I)
+            if match:
+                val=float(match.group(1).replace(",",""))
+                if val>0: speeds[tier]=val
+            break
+    for tier in range(1,12):
+        if tier not in speeds: raise RuntimeError("Missing Tier "+ROMAN[tier-1]+" speed: "+name)
+    return {"name":re.sub(r"\s+Minion$","",name,flags=re.I).strip(),"type":family,"maxTier":12 if 12 in speeds else 11,"speeds":speeds}
+
+def fetch_minions():
+    names=minion_names(get_text(WIKI+"Minions"))
+    if len(names)<40: raise RuntimeError("Wiki index returned fewer than 40 minions.")
+    records={}
+    for i,name in enumerate(names,1):
+        slug=urllib.parse.quote(name.replace(" ","_"),safe="")
+        rec=parse_minion(name,get_text(WIKI+slug))
+        key=norm(rec["name"])
+        if not key or key in records: raise RuntimeError("Duplicate minion: "+name)
+        records[key]=rec
+        logging.info("Minion %d/%d: %s (%s)",i,len(names),rec["name"],rec["type"])
+        time.sleep(.15)
+    if len(records)!=len(names): raise RuntimeError("Not all minion pages parsed.")
+    output=[]
+    for rec in sorted(records.values(),key=lambda x:x["name"].casefold()):
+        row={"name":rec["name"],"type":rec["type"]}
+        for tier in range(1,13): row["t%dSpeed"%tier]=rec["speeds"].get(tier,"No" if tier==12 and rec["maxTier"]<12 else "")
+        output.append(row)
+    return output
+
+def load_data():
+    if not OUT.exists():
+        return {"success":True,"refreshCompleted":False,"auction":[],"skins":[],"count":0,"products":[],"minions":[],"servedAt":None,"lastAuctionUpdate":None,"lastSkinUpdate":None,"lastMinionUpdate":None}
+    d=json.loads(OUT.read_text(encoding="utf-8"))
+    if not isinstance(d,dict): raise RuntimeError("Existing JSON invalid; refusing overwrite.")
+    return d
+
+def skin_payload(skins,auctions):
+    lookup={norm(x["name"]):x for x in auctions}
+    return [{"name":s["name"],"maxStock":int(s.get("maxStock",0) or 0),"lowestBin":lookup.get(norm(s["name"]),{}).get("lowestBin",0),"auctionCount":lookup.get(norm(s["name"]),{}).get("auctionCount",0)} for s in skins]
+
+def write_atomic(d):
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    tmp=OUT.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(d,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+    os.replace(tmp,OUT)
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--mode",choices=("market","skins","minions","all"),default="all")
+    mode=p.parse_args().mode; d=load_data()
+    if mode in ("market","all"):
+        d["auction"]=fetch_auctions(); d["products"]=fetch_bazaar(); d["count"]=len(d["products"])
+        d["lastAuctionUpdate"]=stamp(); d["lastBazaarUpdate"]=stamp()
+    if mode in ("skins","all"):
+        d["skins"]=skin_payload(fetch_skins(d.get("skins",[])),d.get("auction",[])); d["lastSkinUpdate"]=stamp()
+    if mode in ("minions","all"):
+        d["minions"]=fetch_minions(); d["lastMinionUpdate"]=stamp()
+    if not all(d.get(k) for k in ("auction","products","skins","minions")):
+        raise RuntimeError("A required dataset is empty; existing published data preserved.")
+    if mode in ("market","all"): d["skins"]=skin_payload(d["skins"],d["auction"])
+    d.update({"success":True,"refreshCompleted":True,"servedAt":stamp()})
+    write_atomic(d)
+    logging.info("Published %s auctions, %s Bazaar products, %s skins, %s minions.",len(d["auction"]),len(d["products"]),len(d["skins"]),len(d["minions"]))
+
+if __name__=="__main__":
+    logging.basicConfig(level=logging.INFO,format="%(asctime)s %(levelname)s %(message)s")
+    try: main()
+    except Exception as e:
+        logging.exception("Refresh failed; last good JSON was preserved: %s",e)
+        raise SystemExit(1)
