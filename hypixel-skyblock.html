@@ -40,7 +40,11 @@
     .minion-cell.arrow::before { content:""; width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; filter:drop-shadow(1px 1px #222); }
     .minion-cell.arrow::before { display:none; }
     .minion-cell.arrow img { display:none; }
-    .minion-arrow-glyph { display:block; font:700 23px/1 Arial,sans-serif; color:#eee; text-shadow:1px 1px #222; transform:translateY(-1px); }
+    .minion-cell.arrow { overflow:hidden; }
+    .minion-cell.arrow img { display:block; width:27px; height:27px; object-fit:contain; image-rendering:pixelated; transform:rotate(45deg); filter:drop-shadow(1px 1px 0 #222); }
+    .minion-cell.arrow.arrow-left img { transform:scaleX(-1) rotate(45deg); }
+    :root[data-theme="dark"] .minion-count-control input { color:#f1f5f9; }
+    @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .minion-count-control input { color:#f1f5f9; } }
     .minion-cell.minion-icon-cell { cursor:pointer; }
     .minion-item-texture { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(1px 1px 0 #222); }
     .minion-picker-option { display:flex; align-items:center; gap:7px; }
@@ -396,9 +400,9 @@
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:1"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:2;grid-row:1"></div>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:1"></div>
-          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"><span class="minion-arrow-glyph" aria-hidden="true">←</span></button>
+          <button class="minion-cell arrow arrow-left" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
           <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><img id="minion-icon" class="minion-item-texture" src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/block/cobblestone.png" alt="Cobblestone block"></button>
-          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"><span class="minion-arrow-glyph" aria-hidden="true">→</span></button>
+          <button class="minion-cell arrow arrow-right" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/arrow.png" alt=""></button>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:1"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:1"></div>
           <div class="minion-cell minion-speed-tile" id="minion-speed" aria-label="Minion speed: 14 seconds" title="Minion speed">14s</div>
