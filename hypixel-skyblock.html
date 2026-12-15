@@ -1212,8 +1212,8 @@
       "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
       "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
     };
-    function minionWikiTexture(file, hash) {
-      return "https://hypixelskyblock.minecraft.wiki/images/thumb/"+file+".png/32px-"+file+".png"+(hash ? "?"+hash+"=" : "");
+    function minionWikiTexture(file) {
+      return "https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/"+file+".png";
     }
     const MINION_FUELS = [
       {name:"Coal",durationHours:0.5,boost:0.05,market:"bazaar",ids:["COAL"],texture:minionWikiTexture("Coal","e757c")},
