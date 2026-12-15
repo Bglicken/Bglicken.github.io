@@ -1,4 +1,4 @@
-const IMAGE_CACHE = "bg-image-cache-v1";
+const IMAGE_CACHE = "bg-image-cache-v2";
 
 self.addEventListener("install", event => {
   event.waitUntil(self.skipWaiting());
