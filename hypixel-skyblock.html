@@ -66,7 +66,7 @@
     .minion-cell.fuel-slot { background:#b94b4b; border-color:#e58b8b #702d2d #702d2d #e58b8b; }
     .minion-cell.shipping-slot { background:#6569b7; border-color:#a4a7e8 #3e4079 #3e4079 #a4a7e8; }
     .minion-cell.upgrade-slot-1 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
-    .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
+    .minion-cell.upgrade-slot-2 { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.upgrade-slot-1 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-3 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
@@ -441,7 +441,7 @@
           <button class="minion-cell empty selectable upgrade-slot upgrade-slot-2" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:5"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:6"></div>
-          <button class="minion-cell storage-slot selectable" type="button" data-picker="Minion Storage" aria-label="Minion Storage: choose storage chest" title="Minion Storage" style="grid-column:5;grid-row:6"><span class="minion-storage-icon-wrap"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png" alt=""><span class="minion-storage-tier">I</span></span></button>
+          <button class="minion-cell storage-slot selectable" type="button" data-picker="Minion Storage" aria-label="Minion Storage: choose storage chest" title="Minion Storage" style="grid-column:5;grid-row:6"><span class="minion-storage-icon-wrap"><img src="assets/minion/chest.svg" alt=""><span class="minion-storage-tier">I</span></span></button>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:6"></div>
@@ -1222,7 +1222,7 @@
     }
     const minionCatalog = Object.keys(MINION_DROP_TEXTURES).map(name => [name, minionDropTexture(name)]);
     const MC_TEXTURE_BASE = "https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/";
-    function minionTexture(path) { return path.startsWith("https://") || path.startsWith("http://") ? path : MC_TEXTURE_BASE + path; }
+    function minionTexture(path) { return path.startsWith("https://") || path.startsWith("http://") || path.startsWith("assets/") ? path : MC_TEXTURE_BASE + path; }
     // Wiki file redirects can intermittently fail or return missing textures. Retry
     // with the matching vanilla item texture, then a guaranteed barrier placeholder.
     document.addEventListener("error", event => {
@@ -1320,14 +1320,14 @@
     function getMinionStorage(name) { return MINION_STORAGES.find(item => item.name === name) || null; }
     function minionItemTexture(name) {
       const key = name.toLowerCase();
-      if (getMinionStorage(name)) return "item/chest.png";
+      if (getMinionStorage(name)) return "assets/minion/chest.svg";
       const fuel = MINION_FUELS.find(item => item.name.toLowerCase() === key);
       if (fuel) return fuel.texture;
       const upgrade = MINION_UPGRADES.find(item => item.name.toLowerCase() === key);
       if (upgrade) return minionWikiTexture(upgrade.name.replace(/ /g,"_"));
       const known = {
         "golden hopper":minionWikiTexture("Golden_Hopper"),"enchanted golden hopper":minionWikiTexture("Enchanted_Golden_Hopper"),"budget hopper":minionWikiTexture("Golden_Hopper"),"enchanted hopper":minionWikiTexture("Enchanted_Golden_Hopper"),"perfect hopper":"item/hopper.png",
-        "small storage":"item/chest.png","medium storage":"item/chest.png","large storage":"item/chest.png","xxl storage":"item/chest.png"
+        "small storage":"assets/minion/chest.svg","medium storage":"assets/minion/chest.svg","large storage":"assets/minion/chest.svg","xxl storage":"assets/minion/chest.svg"
       };
       return known[key] || "item/chest.png";
     }
@@ -1853,7 +1853,7 @@
           if (!storage) return;
           minionSlotSelections["Minion Storage"] = name;
           const storageSlot = document.querySelector('[data-picker="Minion Storage"]');
-          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("item/chest.png")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
+          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("assets/minion/chest.svg")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
           storageSlot.classList.add("filled");
           storageSlot.title = "Minion Storage: "+name+" · "+storage.slots+" slots";
           storageSlot.setAttribute("aria-label",storageSlot.title+". Click to change.");
