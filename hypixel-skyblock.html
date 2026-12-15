@@ -287,7 +287,7 @@
       </div>
       <div class="market-table-wrap">
         <div class="market-table-heading">
-          <div><h3>Bazaar prices</h3><p class="placeholder">Latest values collected by your Google Sheet</p></div>
+          <div><h3>Bazaar prices</h3><p class="placeholder">Latest Auction House BIN snapshot from Hypixel</p></div>
           <input class="market-search" id="bazaar-search" type="search" placeholder="Search items…" aria-label="Search Bazaar items">
         </div>
         <div class="table-scroll">
@@ -318,11 +318,11 @@
         </div>
         <div class="table-scroll">
           <table class="market-table">
-            <thead><tr><th>Item</th><th>Lowest BIN</th></tr></thead>
-            <tbody id="auction-table-body"><tr><td colspan="2" class="table-message">Loading Auction data…</td></tr></tbody>
+            <thead><tr><th>Item</th><th>Lowest BIN</th><th><button type="button" class="skin-sort-button auction-sort-button" data-sort="auctionCount">Auction Count</button></th></tr></thead>
+            <tbody id="auction-table-body"><tr><td colspan="3" class="table-message">Loading Auction data…</td></tr></tbody>
           </table>
         </div>
-        <p class="table-footnote" id="auction-updated">Prices are read-only and reflect the latest available AuctionPricesTest sheet data.</p>
+        <p class="table-footnote" id="auction-updated">Prices and listing counts are read-only and reflect the latest successful Hypixel Auction House import.</p>
       </div>
     </section>
 
@@ -638,6 +638,7 @@
     let skinItems = [];
     let bazaarProducts = [];
     let auctionItems = [];
+    let auctionSort = {key:"name",direction:"asc"};
     let bazaarDataLoaded = false;
     let auctionDataLoaded = false;
     let bazaarDataError = null;
@@ -1060,37 +1061,37 @@
     function renderAuctionTable() {
       const query = document.getElementById("auction-search").value.trim().toLowerCase();
       const filtered = auctionItems.filter(item => String(item.name || "").toLowerCase().includes(query));
+      filtered.sort((a,b) => {
+        const comparison = auctionSort.key === "auctionCount"
+          ? Number(a.auctionCount || 0) - Number(b.auctionCount || 0)
+          : String(a.name || "").localeCompare(String(b.name || ""));
+        return auctionSort.direction === "asc" ? comparison : -comparison;
+      });
+      const sortButton = document.querySelector(".auction-sort-button");
+      if (sortButton) sortButton.textContent = "Auction Count" + (auctionSort.key === "auctionCount" ? (auctionSort.direction === "asc" ? " ↑" : " ↓") : "");
       const body = document.getElementById("auction-table-body");
-
       if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="2" class="table-message">No matching Auction items.</td></tr>';
+        body.innerHTML = '<tr><td colspan="3" class="table-message">No matching Auction items.</td></tr>';
         return;
       }
-
-      body.innerHTML = filtered.map(item => `
-        <tr>
-          <td class="market-item-name">${escapeHtml(item.name)}</td>
-          <td class="spread-value">${money(item.lowestBin)}</td>
-        </tr>`).join("");
+      body.innerHTML = filtered.map(item =>
+        '<tr><td class="market-item-name">' + escapeHtml(item.name) + '</td><td class="spread-value">' +
+        money(item.lowestBin) + '</td><td>' + quantity(item.auctionCount || 0) + '</td></tr>'
+      ).join("");
     }
 
     async function loadAuctionData() {
       const status = document.getElementById("auction-status");
       status.textContent = "Updating…";
       status.classList.remove("is-error");
-
       try {
-        const payload = await fetchMarketData();
-        if (!Array.isArray(payload.auction)) throw new Error("Auction data was missing from the endpoint response.");
-
-        auctionItems = payload.auction;
-        if (Array.isArray(payload.minions) && payload.minions.length) {
-          applyMinionData(payload.minions,payload.lastMinionUpdate);
-        } else {
-          const minionStatus = document.getElementById("minions-status");
-          minionStatus.textContent = "MinionData was missing or empty.";
-          minionStatus.classList.add("is-error");
+        const response = await fetch("./data/auction.json", {cache:"no-store"});
+        if (!response.ok) throw new Error("Auction snapshot returned HTTP " + response.status);
+        const payload = await response.json();
+        if (payload.success !== true || !Array.isArray(payload.auction) || !payload.auction.length) {
+          throw new Error("The published Auction House snapshot is missing or empty.");
         }
+        auctionItems = payload.auction;
         auctionDataLoaded = true;
         auctionDataError = null;
         updateBitsStatus();
@@ -1107,19 +1108,25 @@
           "— Last Updated: " + (lastAuctionUpdate || "Timestamp unavailable");
         document.getElementById("auction-updated").textContent =
           "Loaded " + auctionItems.length.toLocaleString() +
-          " items. Last successful Auction House import: " +
+          " items. Last successful Hypixel Auction House import: " +
           (lastAuctionUpdate || "timestamp unavailable") + ".";
       } catch (error) {
         auctionDataError = error;
-        const minionStatus = document.getElementById("minions-status");
-        minionStatus.textContent = "Could not load MinionData: " + error.message;
-        minionStatus.classList.add("is-error");
         updateBitsStatus();
         status.textContent = "Could not load Auction data";
         status.classList.add("is-error");
         document.getElementById("auction-table-body").innerHTML =
-          '<tr><td colspan="2" class="table-message">Unable to retrieve Auction data. Check the Apps Script deployment permissions and try again.</td></tr>';
+          '<tr><td colspan="3" class="table-message">Unable to retrieve Auction data. The standalone Auction House snapshot may not have been published yet.</td></tr>';
         document.getElementById("auction-updated").textContent = error.message;
+      }
+      // Minion records still come from the existing backend during this first migration step.
+      try {
+        const legacyPayload = await fetchMarketData();
+        if (Array.isArray(legacyPayload.minions) && legacyPayload.minions.length) {
+          applyMinionData(legacyPayload.minions,legacyPayload.lastMinionUpdate);
+        }
+      } catch (error) {
+        console.warn("Existing MinionData feed could not be loaded:",error);
       }
     }
 
@@ -2127,6 +2134,11 @@
 
     document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
     document.getElementById("auction-search").addEventListener("input", renderAuctionTable);
+    document.querySelector(".auction-sort-button").addEventListener("click", () => {
+      if (auctionSort.key === "auctionCount") auctionSort.direction = auctionSort.direction === "asc" ? "desc" : "asc";
+      else auctionSort = {key:"auctionCount",direction:"desc"};
+      renderAuctionTable();
+    });
     document.getElementById("skins-search").addEventListener("input", renderSkinsTable);
     document.getElementById("skins-stock-500").addEventListener("change", renderSkinsTable);
     document.getElementById("skins-stock-1000").addEventListener("change", renderSkinsTable);
