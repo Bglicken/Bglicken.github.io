@@ -863,3 +863,31 @@ h1, h2, h3, h4, h5, h6,
     width: min(175px, 42vw);
   }
 }
+
+
+/* Mobile dashboard tabs: allow horizontal swiping only. */
+@media (max-width: 760px) {
+  nav.dashboard-tabs {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: stretch;
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    max-height: 46px;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    overscroll-behavior: contain;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  nav.dashboard-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  nav.dashboard-tabs > .dashboard-tab {
+    flex: 0 0 auto;
+    height: 46px;
+    white-space: nowrap;
+  }
+}
