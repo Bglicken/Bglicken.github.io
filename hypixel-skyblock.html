@@ -41,8 +41,8 @@
     .minion-cell.arrow::before { display:none; }
     .minion-cell.arrow img { display:none; }
     .minion-cell.arrow { overflow:hidden; }
-    .minion-cell.arrow img { display:block; width:27px; height:27px; object-fit:contain; image-rendering:pixelated; transform:rotate(45deg); filter:drop-shadow(1px 1px 0 #222); }
-    .minion-cell.arrow.arrow-left img { transform:scaleX(-1) rotate(45deg); }
+    .minion-cell.arrow img { display:block; width:27px; height:27px; object-fit:contain; image-rendering:pixelated; transform:none; filter:drop-shadow(1px 1px 0 #222); }
+    .minion-cell.arrow.arrow-left img { transform:scaleX(-1); }
     :root[data-theme="dark"] .minion-count-control input { color:#182332 !important; -webkit-text-fill-color:#182332 !important; opacity:1 !important; }
     @media (prefers-color-scheme:dark) {
       :root:not([data-theme="light"]) .minion-count-control input { color:#182332 !important; -webkit-text-fill-color:#182332 !important; opacity:1 !important; }
@@ -136,7 +136,7 @@
       cursor:pointer; z-index:2;
     }
     .minion-crystal-toggle { width:28px; height:32px; flex:0 0 28px; display:flex; align-items:center; justify-content:center; opacity:.42; filter:grayscale(.45); transition:opacity .15s,filter .15s,transform .15s; }
-    .minion-crystal-toggle img { width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }
+    .minion-crystal-toggle img { width:30px; height:38px; object-fit:contain; image-rendering:pixelated; }
     .minion-crystal-toggle .torch-on { display:none; }
     .minion-crystal-option input:checked + .minion-crystal-toggle .torch-off { display:none; }
     .minion-crystal-option input:checked + .minion-crystal-toggle .torch-on { display:block; }
@@ -520,11 +520,11 @@
         <summary>Minion Crystals</summary>
         <div class="minion-crystal-options" aria-label="Available minion crystals">
           <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="farm-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
-          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="woodcutting-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
-          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="mithril-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
-          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="winter-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
-          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="cornucopia-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
-          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="woodcutting-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="mithril-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="winter-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="cornucopia-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
         </div>
       </details>
       <div class="market-summary minion-tracking-summary">
@@ -1251,8 +1251,7 @@
       button.disabled = true;
       button.setAttribute("aria-label", "Refreshing all market data directly from Hypixel");
 
-      const results = await Promise.allSettled([
-        loadBazaarData(),
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {\n        navigator.serviceWorker.controller.postMessage({type:"REFRESH_CACHED_ICON_IMAGES"});\n      }\n\n      const results = await Promise.allSettled([\n        loadBazaarData(),
         loadSkinData(),
         loadAuctionData()
       ]);
