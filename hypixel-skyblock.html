@@ -991,6 +991,7 @@
         if (!Array.isArray(payload.auction)) throw new Error("Auction data was missing from the endpoint response.");
 
         auctionItems = payload.auction;
+        if (Array.isArray(payload.minions)) applyMinionData(payload.minions);
         auctionDataLoaded = true;
         auctionDataError = null;
         updateBitsStatus();
@@ -1340,7 +1341,7 @@
     let selectedMinionSpeedSeconds = DEFAULT_MINION_SPEED_SECONDS;
     // Crystal bonuses are additive percentage boosts to minion actions per second.
     // Keep this mapping as a temporary bridge until minion type is supplied by the minion data source.
-    const minionTypesByName = {
+    let minionTypesByName = {
       "Cobblestone":"Mining","Oak":"Foraging","Spruce":"Foraging","Birch":"Foraging","Dark Oak":"Foraging","Acacia":"Foraging","Jungle":"Foraging",
       "Wheat":"Farming","Carrot":"Farming","Potato":"Farming","Pumpkin":"Farming","Melon":"Farming","Mushroom":"Farming","Cactus":"Farming",
       "Sugar Cane":"Farming","Nether Wart":"Farming","Cocoa Beans":"Farming","Chicken":"Farming","Cow":"Farming","Pig":"Farming","Sheep":"Farming",
@@ -1372,6 +1373,52 @@
           }
           return total + crystal.bonus;
         }, 0);
+    }
+    // MinionData is supplied by the Apps Script API as payload.minions.
+    // Each record contains name, type, and t1Speed through t12Speed; t12Speed may be "No".
+    let minionDataByName = new Map();
+    function getMinionData(name) {
+      return minionDataByName.get(name) || null;
+    }
+    function getMinionTierSpeed(name, tier) {
+      const record = getMinionData(name);
+      if (!record) return null;
+      const value = record["t" + tier + "Speed"];
+      if (value === undefined || value === null || String(value).trim().toLowerCase() === "no" || String(value).trim() === "") return null;
+      const speed = Number(value);
+      return Number.isFinite(speed) && speed > 0 ? speed : null;
+    }
+    function getMinionMaxTier(name) {
+      const record = getMinionData(name);
+      if (!record) return 12;
+      return String(record.t12Speed).trim().toLowerCase() === "no" ? 11 : 12;
+    }
+    function applyMinionData(records) {
+      if (!Array.isArray(records) || !records.length) return;
+      const nextData = new Map();
+      const nextTypes = {...minionTypesByName};
+      records.forEach(record => {
+        const name = String(record.name || record.minionName || "").trim();
+        if (!name) return;
+        const normalized = {name, type:String(record.type || record.minionType || "").trim()};
+        for (let tier = 1; tier <= 12; tier++) {
+          const key = "t" + tier + "Speed";
+          normalized[key] = record[key] !== undefined ? record[key] : record["T" + tier + " Speed"];
+        }
+        if (normalized.type) nextTypes[name] = normalized.type;
+        nextData.set(name, normalized);
+        if (!minionCatalog.some(item => item[0] === name)) {
+          minionCatalog.push([name, "item/chest.png"]);
+        }
+      });
+      if (!nextData.size) return;
+      minionDataByName = nextData;
+      minionTypesByName = nextTypes;
+      selectedMinionTier = Math.min(selectedMinionTier, getMinionMaxTier(selectedMinion));
+      selectedMinionSpeedSeconds = getMinionTierSpeed(selectedMinion, selectedMinionTier) || DEFAULT_MINION_SPEED_SECONDS;
+      renderMinionHeader();
+      renderMinionPickerResults();
+      updateMinionCost();
     }
     function updateMinionSpeed() {
       const tile = document.getElementById("minion-speed");
@@ -1539,11 +1586,19 @@
 
     function renderMinionHeader() {
       const chosen = minionCatalog.find(item => item[0] === selectedMinion);
+      selectedMinionTier = Math.min(selectedMinionTier, getMinionMaxTier(selectedMinion));
+      selectedMinionSpeedSeconds = getMinionTierSpeed(selectedMinion, selectedMinionTier) || DEFAULT_MINION_SPEED_SECONDS;
       document.getElementById("minion-gui-title").textContent = selectedMinion + " Minion " + ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][selectedMinionTier-1];
       const icon = document.getElementById("minion-icon");
       icon.src = minionTexture(chosen ? chosen[1] : "item/iron_pickaxe.png");
       icon.alt = selectedMinion + " minion icon";
       document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+". Click to change.");
+      const tierUp = document.getElementById("minion-tier-up");
+      if (tierUp) {
+        tierUp.disabled = selectedMinionTier >= getMinionMaxTier(selectedMinion);
+        tierUp.setAttribute("aria-label", tierUp.disabled ? "Tier XII is unavailable for this minion" : "Increase minion tier");
+        tierUp.title = tierUp.disabled ? "This minion has no Tier XII" : "Increase tier";
+      }
       updateMinionSpeed();
     }
     const minionCountInput = document.getElementById("minion-count-input");
@@ -1641,6 +1696,7 @@
       if (activeMinionPicker === "minion") {
         selectedMinion = name;
         selectedMinionTier = 1;
+        selectedMinionSpeedSeconds = getMinionTierSpeed(selectedMinion, selectedMinionTier) || DEFAULT_MINION_SPEED_SECONDS;
         const currentFuel = getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
         if (currentFuel && !isMinionFuelCompatible(currentFuel,selectedMinion)) {
           delete minionSlotSelections["Fuel Upgrade"];
@@ -1700,7 +1756,7 @@
       renderMinionHeader();
     });
     document.getElementById("minion-tier-up").addEventListener("click", () => {
-      selectedMinionTier = Math.min(12,selectedMinionTier+1);
+      selectedMinionTier = Math.min(getMinionMaxTier(selectedMinion),selectedMinionTier+1);
       renderMinionHeader();
     });
     document.getElementById("minion-calculate").addEventListener("click", () => {
