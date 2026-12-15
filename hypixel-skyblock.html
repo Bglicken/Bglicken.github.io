@@ -67,9 +67,9 @@
     .minion-cell.fuel-slot { background:#b94b4b; border-color:#e58b8b #702d2d #702d2d #e58b8b; }
     .minion-cell.shipping-slot { background:#6569b7; border-color:#a4a7e8 #3e4079 #3e4079 #a4a7e8; }
     .minion-cell.upgrade-slot-1 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
-    .minion-cell.upgrade-slot-2 { background:#555; border-color:#aaa #383838 #383838 #aaa; }
+    .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-1 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
-    .minion-cell.upgrade-slot-2 { background:#555; border-color:#aaa #383838 #383838 #aaa; }
+    .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-3 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
     .minion-cell.upgrade-slot-4 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.storage-slot { background:#e2bd36; border-color:#fff09a #8a6a12 #8a6a12 #fff09a; color:#302300; text-shadow:1px 1px #f7df76; }
@@ -439,10 +439,11 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:5"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:5"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:6"></div>
+          <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:2;grid-row:6"></div>
           <button class="minion-cell empty selectable upgrade-slot upgrade-slot-2" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:5"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:6"></div>
-          <button class="minion-cell storage-slot selectable" type="button" data-picker="Minion Storage" aria-label="Minion Storage: choose storage chest" title="Minion Storage" style="grid-column:5;grid-row:6"><span class="minion-storage-icon-wrap"><img src="assets/minion/chest.svg" alt=""><span class="minion-storage-tier">I</span></span></button>
+          <button class="minion-cell storage-slot selectable" type="button" data-picker="Minion Storage" aria-label="Minion Storage: choose storage chest" title="Minion Storage" style="grid-column:5;grid-row:6"></button>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:6"></div>
@@ -1899,7 +1900,6 @@
           delete minionSlotSelections[activeMinionPicker];
           slot.replaceChildren();
           slot.classList.remove("filled");
-          if (activeMinionPicker === "Minion Storage") slot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("item/chest.png")+'" alt=""><span class="minion-storage-tier">I</span></span>';
           slot.title = activeMinionPicker;
           slot.setAttribute("aria-label",activeMinionPicker+": choose item");
         } else if (activeMinionPicker !== "Minion Storage") {
