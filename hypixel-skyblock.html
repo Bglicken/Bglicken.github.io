@@ -148,7 +148,17 @@
     .minion-cell.calculate.is-lit .calculate-torch-off { display:none; }
     .minion-cell.calculate.is-lit .calculate-torch-on { display:block; }
     .minion-crystal-option input:focus-visible + .minion-crystal-toggle { outline:2px solid var(--accent-color,#3978d4); outline-offset:2px; }
-  </style>
+      .dashboard-refresh-control { min-width:190px; }
+    .refresh-progress-panel { margin-top:7px; width:100%; }
+    .refresh-progress-panel[hidden] { display:none; }
+    .refresh-progress-track { height:6px; width:100%; overflow:hidden; border-radius:6px; background:rgba(128,128,128,.25); }
+    .refresh-progress-fill { height:100%; width:8%; border-radius:6px; background:var(--accent-color,#4389e8); transition:width .35s ease,background .2s ease; }
+    .refresh-progress-panel.is-running .refresh-progress-fill { background:linear-gradient(90deg,var(--accent-color,#4389e8) 0%,#8fc2ff 50%,var(--accent-color,#4389e8) 100%); background-size:200% 100%; animation:refresh-progress-shimmer 1.2s linear infinite; }
+    .refresh-progress-panel.is-failed .refresh-progress-fill { background:#d94b4b; }
+    .refresh-progress-panel.is-complete .refresh-progress-fill { background:#269b62; }
+    .refresh-progress-message { display:block; margin-top:4px; color:var(--text-secondary,inherit); font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
+    @keyframes refresh-progress-shimmer { from { background-position:100% 0; } to { background-position:-100% 0; } }
+</style>
 \n</head>
 <body>
   <header class="site-header">
@@ -186,6 +196,10 @@
         <div><p class="eyebrow">MARKET OVERVIEW</p><h2>Dashboard</h2></div>
         <div class="dashboard-refresh-control">
           <button class="dashboard-action refresh-action" id="refresh-all-data" type="button">↻ <span id="refresh-all-label">Refresh All Data</span></button>
+          <div class="refresh-progress-panel" id="refresh-progress-panel" hidden aria-live="polite">
+            <div class="refresh-progress-track"><div class="refresh-progress-fill" id="refresh-progress-fill"></div></div>
+            <span class="refresh-progress-message" id="refresh-progress-message">Preparing refresh…</span>
+          </div>
         </div>
         <label class="dashboard-ign-control" for="dashboard-ign">
           <span>Player IGN</span>
@@ -1238,45 +1252,84 @@
       return false;
     }
 
+    function setRefreshProgress(state, message, percent) {
+      const panel = document.getElementById("refresh-progress-panel");
+      const fill = document.getElementById("refresh-progress-fill");
+      const status = document.getElementById("refresh-progress-message");
+      panel.hidden = false;
+      panel.classList.toggle("is-running", state === "running");
+      panel.classList.toggle("is-failed", state === "failed");
+      panel.classList.toggle("is-complete", state === "complete");
+      fill.style.width = Math.max(0, Math.min(100, percent)) + "%";
+      status.textContent = message;
+    }
+
     async function refreshAllMarketData() {
       const button = document.getElementById("refresh-all-data");
       const label = document.getElementById("refresh-all-label");
       if (button.disabled) return;
 
-      // The first shared request now tells Apps Script to refresh Bazaar, Auction,
-      // skins, and MinionData before returning the refreshed spreadsheet snapshot.
       forceHypixelRefresh = true;
       marketDataRequest = null;
-      label.textContent = "Refreshing Hypixel data…";
+      label.textContent = "Refreshing…";
       button.disabled = true;
-      button.setAttribute("aria-label", "Refreshing all market data directly from Hypixel");
+      button.setAttribute("aria-label", "Refreshing all market data");
+      setRefreshProgress("running", "Contacting Apps Script and requesting fresh Hypixel data…", 8);
 
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({type:"REFRESH_CACHED_ICON_IMAGES"});
       }
 
-      const results = await Promise.allSettled([
-        loadBazaarData(),
-        loadSkinData(),
-        loadAuctionData()
-      ]);
+      try {
+        const progressTimer = setInterval(() => {
+          const fill = document.getElementById("refresh-progress-fill");
+          const current = parseFloat(fill.style.width) || 8;
+          if (current < 82) fill.style.width = Math.min(82, current + (current < 40 ? 5 : 2)) + "%";
+        }, 900);
 
-      forceHypixelRefresh = false;
-      const failed = results.some(result => result.status === "rejected") ||
-        Boolean(bazaarDataError || auctionDataError) ||
-        document.getElementById("skins-status").classList.contains("is-error") ||
-        document.getElementById("minions-status").classList.contains("is-error");
+        const results = await Promise.allSettled([
+          loadBazaarData(),
+          loadSkinData(),
+          loadAuctionData()
+        ]);
+        clearInterval(progressTimer);
+        forceHypixelRefresh = false;
 
-      if (failed) {
+        setRefreshProgress("running", "Checking Bazaar, auction, skins, and minion data…", 90);
+        const failures = [];
+        if (bazaarDataError) failures.push("Bazaar: " + bazaarDataError.message);
+        if (auctionDataError) failures.push("Auction: " + auctionDataError.message);
+        if (document.getElementById("skins-status").classList.contains("is-error")) {
+          failures.push("Skins: " + document.getElementById("skins-updated").textContent);
+        }
+        if (document.getElementById("minions-status").classList.contains("is-error")) {
+          failures.push("Minions: " + document.getElementById("minions-status").textContent);
+        }
+        results.forEach((result, index) => {
+          if (result.status === "rejected") failures.push(["Bazaar", "Skins", "Auction"][index] + ": " + result.reason);
+        });
+
+        if (failures.length) {
+          button.disabled = false;
+          label.textContent = "Refresh Failed — Try Again";
+          button.removeAttribute("data-cooling-down");
+          button.style.setProperty("--cooldown-progress", "0%");
+          button.setAttribute("aria-label", "Refresh failed. " + failures.join(" "));
+          setRefreshProgress("failed", failures.join(" | "), 100);
+          return;
+        }
+
+        setRefreshProgress("complete", "All dashboard data refreshed successfully.", 100);
+        startRefreshCooldown();
+      } catch (error) {
+        forceHypixelRefresh = false;
         button.disabled = false;
         label.textContent = "Refresh Failed — Try Again";
         button.removeAttribute("data-cooling-down");
         button.style.setProperty("--cooldown-progress", "0%");
-        button.setAttribute("aria-label", "Refresh failed. Try again.");
-        return;
+        button.setAttribute("aria-label", "Refresh failed. " + error.message);
+        setRefreshProgress("failed", "Unexpected refresh error: " + error.message, 100);
       }
-
-      startRefreshCooldown();
     }
 
     // Minion GUI selection controls (front-end only; no production calculations yet).
