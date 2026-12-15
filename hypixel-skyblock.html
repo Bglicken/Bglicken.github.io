@@ -1226,9 +1226,6 @@
       {name:"Enchanted Egg",market:"bazaar",ids:["ENCHANTED_EGG"],allowedMinions:["Chicken"],effect:"Chicken Minions produce an Egg when chickens spawn and when harvested."},
       {name:"Corrupt Soil",market:"bazaar",ids:["CORRUPT_SOIL"],allowedMinions:["Zombie","Revenant","Voidling","Inferno","Vampire","Skeleton","Creeper","Spider","Tarantula","Cave Spider","Blaze","Magma Cube","Enderman","Ghast","Slime","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Spawns Corrupted Mobs, adding Sulphur and Corrupted Fragments."},
       {name:"Enchanted Shears",market:"bazaar",ids:["ENCHANTED_SHEARS"],allowedMinions:["Sheep"],effect:"Shears sheep after spawning for an average of 2 Wool."},
-      {name:"Thorny Vines",market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],allowedMinions:["Flower"],speedBonus:0.20,effect:"Flower Minion only; produces Wild Roses and grants +20% speed."},
-      {name:"Dayswitch",market:"bazaar",ids:["DAYSWITCH"],allowedMinions:["Flower"],speedBonus:0.20,effect:"Flower Minion only; produces Sunflowers and grants +20% speed."},
-      {name:"Nightswitch",market:"bazaar",ids:["NIGHTSWITCH"],allowedMinions:["Flower"],speedBonus:0.20,effect:"Flower Minion only; produces Moonflowers and grants +20% speed."}
     ];
     const MINION_UPGRADE_NAMES = MINION_UPGRADES.map(item => item.name);
     const minionItemCatalog = {
@@ -1603,7 +1600,7 @@
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? !isMinionUpgradeCompatible(upgrade,selectedMinion) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? getMinionUpgradeRestriction(upgrade) : "";
-            const display = fuel ? getMinionFuelDisplay(fuel) : upgrade ? (upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
+            const display = fuel ? (fuel.comingSoon ? "Coming Soon" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
