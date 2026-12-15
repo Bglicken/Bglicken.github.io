@@ -81,6 +81,8 @@
     .minion-picker-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; max-height:160px; overflow:auto; margin-top:7px; }
     .minion-picker-option { padding:6px 7px; border:2px solid; border-color:#eee #555 #555 #eee; border-radius:0; background:#777; color:#fff; text-align:left; cursor:pointer; font:11px Arial,sans-serif; }
     .minion-picker-option:hover { background:#555; }
+    .minion-picker-option:disabled { opacity:.45; cursor:not-allowed; }
+    .minion-picker-option small { display:block; font-size:9px; opacity:.85; margin-top:2px; }
     .minion-picker-empty { color:#333; font-size:11px; padding:6px; }
     @media(max-width:380px) { .minion-gui { padding:2px; } .minion-inventory-grid { grid-template-rows:repeat(6, min(9vw,34px)); gap:2px; padding:2px; } .minion-cell { border-width:1px; } .minion-gui-title { height:26px; } }
   </style>
@@ -1248,6 +1250,15 @@
     function getMinionFuel(name) {
       return MINION_FUELS.find(fuel => fuel.name === name) || null;
     }
+    function getMinionFuelDisplay(fuel) {
+      if (!fuel) return "";
+      const duration = fuel.durationHours === null ? "Infinite" :
+        fuel.durationHours < 1 ? (fuel.durationHours*60)+"m" :
+        fuel.durationHours % 24 === 0 ? (fuel.durationHours/24)+"d" : fuel.durationHours+"h";
+      const effect = fuel.multiplier ? "×"+fuel.multiplier+" production" :
+        "+"+Math.round((fuel.boost||0)*100)+"% speed"+(fuel.combatBoost ? " (+5% Combat)" : "");
+      return duration+" · "+effect;
+    }
     function isMinionFuelCompatible(fuel, minionName) {
       return !fuel || !fuel.allowedMinions || fuel.allowedMinions.includes(minionName);
     }
@@ -1392,7 +1403,7 @@
         upgradeRows.unshift({
           label:selectedFuel.name+" · Permanent Fuel",
           price:perMinion ? perMinion * minionCount : null,
-          detail:(perMinion ? money(perMinion)+" each · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+fuelMarket.source : fuelMarket.source)
+          detail:(perMinion ? money(perMinion)+" each · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+fuelMarket.source+" · "+getMinionFuelDisplay(selectedFuel)+(selectedFuel.note ? " · "+selectedFuel.note : "") : fuelMarket.source)
         });
       }
       const upgradesKnown = upgradeRows.every(row => row.price > 0);
@@ -1421,7 +1432,7 @@
         dailyRows.push({
           label:selectedFuel.name+" · Recurring Fuel",
           price:fuelDailyCost,
-          detail:effectText+durationText+" per item · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+(fuelMarket.price ? money(fuelMarket.price)+" each · "+fuelMarket.source : fuelMarket.source)
+          detail:effectText+durationText+" per item · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+(fuelMarket.price ? money(fuelMarket.price)+" each · "+fuelMarket.source : fuelMarket.source)+(selectedFuel.note ? " · "+selectedFuel.note : "")
         });
       }
       dailyRows.push({
@@ -1521,13 +1532,13 @@
         : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const disabled = fuel ? !isMinionFuelCompatible(fuel,selectedMinion) : false;
-            return {name,texture:minionItemTexture(name),disabled,requirement:fuel && fuel.allowedMinions ? fuel.allowedMinions[0]+" Minion only" : ""};
+            return {name,texture:minionItemTexture(name),disabled,requirement:fuel && fuel.allowedMinions ? fuel.allowedMinions[0]+" Minion only" : "",display:fuel ? getMinionFuelDisplay(fuel) : ""};
           });
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
         options.unshift({name:"None",texture:null});
       }
       minionPickerResults.innerHTML = options.length ? options.map(item =>
-        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"'+(item.disabled ? ' disabled title="'+escapeHtml(item.requirement)+'"' : '')+'>'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+(item.requirement && item.disabled ? '<small> · '+escapeHtml(item.requirement)+'</small>' : '')+'</button>'
+        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"'+(item.disabled ? ' disabled title="'+escapeHtml(item.requirement)+'"' : '')+'>'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+(item.display ? '<small> · '+escapeHtml(item.display)+'</small>' : '')+(item.requirement && item.disabled ? '<small> · '+escapeHtml(item.requirement)+'</small>' : '')+'</button>'
       ).join("") : '<div class="minion-picker-empty">No matching options.</div>';
     }
     document.getElementById("minion-select").addEventListener("click", () => openMinionPicker("minion"));
@@ -1570,6 +1581,7 @@
           slot.setAttribute("aria-label",slot.title+". Click to change.");
         }
       }
+      updateMinionSpeed();
       updateMinionCost();
       minionPicker.hidden = true;
     });
