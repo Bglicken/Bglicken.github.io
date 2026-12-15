@@ -1848,7 +1848,7 @@
           const fuel = getMinionFuel(name);
           if (fuel && (fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion))) return;
         }
-        if (activeMinionPicker === "Minion Storage") {
+        if (activeMinionPicker === "Minion Storage" && name !== "None") {
           const storage = getMinionStorage(name);
           if (!storage) return;
           minionSlotSelections["Minion Storage"] = name;
