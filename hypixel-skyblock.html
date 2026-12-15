@@ -1116,7 +1116,7 @@
       ["Voidling","item/ender_pearl.png"],["Inferno","item/blaze_powder.png"],["Mithril","block/light_blue_concrete.png"],["Gemstone","item/prismarine_crystals.png"]
     ];
     const MC_TEXTURE_BASE = "https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/";
-    function minionTexture(path) { return MC_TEXTURE_BASE + path; }
+    function minionTexture(path) { return path.startsWith("https://") || path.startsWith("http://") ? path : MC_TEXTURE_BASE + path; }
     function makeTextureImage(path, alt, className) {
       const image = document.createElement("img");
       image.className = className || "minion-item-texture";
@@ -1127,7 +1127,7 @@
     }
     const minionItemCatalog = {
       "Fuel Upgrade":["Coal","Enchanted Coal","Enchanted Charcoal","Hamster Wheel","Foul Flesh","Catalyst","Hyper Catalyst","Tasty Cheese","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket"],
-      "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
+      "Automated Shipping":["Golden Hopper","Enchanted Golden Hopper"],
       "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
       "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
     };
@@ -1141,7 +1141,7 @@
         "compactor":"item/iron_ingot.png","super compactor 3000":"item/diamond.png","diamond spreading":"item/diamond.png",
         "minion expander":"item/iron_bars.png","flycatcher":"item/spider_eye.png"," mithril-infused minion":"item/prismarine_crystals.png",
         "mithril-infused minion":"item/prismarine_crystals.png","corrupt soil":"block/soul_soil.png","berberis fuel injector":"item/flowering_azalea.png",
-        "budget hopper":"item/hopper.png","enchanted hopper":"item/hopper.png","perfect hopper":"item/hopper.png",
+        "golden hopper":"https://hypixelskyblock.minecraft.wiki/images/thumb/Golden_Hopper.png/32px-Golden_Hopper.png?4ff57=","enchanted golden hopper":"https://hypixelskyblock.minecraft.wiki/images/thumb/Enchanted_Golden_Hopper.png/32px-Enchanted_Golden_Hopper.png?b94ef=","budget hopper":"https://hypixelskyblock.minecraft.wiki/images/thumb/Golden_Hopper.png/32px-Golden_Hopper.png?4ff57=","enchanted hopper":"https://hypixelskyblock.minecraft.wiki/images/thumb/Enchanted_Golden_Hopper.png/32px-Enchanted_Golden_Hopper.png?b94ef=","perfect hopper":"item/hopper.png",
         "small storage":"item/chest.png","medium storage":"item/chest.png","large storage":"item/chest.png","xxl storage":"item/chest.png"
       };
       return known[key] || "item/chest.png";
