@@ -1215,7 +1215,7 @@
       {name:"Sleepy Hollow",market:"bazaar",ids:["SLEEPY_HOLLOW"],profileUnique:true,effect:"0.015% chance per harvested item to generate Purple Candy."},
       {name:"Krampus Helmet",market:"auction",ids:["KRAMPUS_HELMET"],profileUnique:true,effect:"0.0045% chance per harvested item to generate a Red Gift."},
       {name:"Lesser Soulflow Engine",market:"bazaar",ids:["LESSER_SOULFLOW_ENGINE"],effect:"Generates Raw Soulflow every 180s (185s offline); reduces output by 50%."},
-      {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],speedBonusByTier:0.03,allowedMinions:["Voidling"],effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. Grants Voidling Minions +3% speed per tier."},
+      {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. In Voidling Minions, Raw Soulflow output increases by 3% per minion tier."},
       {name:"Berberis Fuel Injector",market:"bazaar",ids:["BERBERIS_FUEL_INJECTOR"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],speedBonus:0.15,effect:"Generates Lush Berberis every 5 minutes and grants +15% speed."},
       {name:"Super Jacob Entertainment System",market:"auction",ids:["SUPER_JACOB_SYSTEM"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],profileUnique:true,effect:"Generates a Jacob's Ticket every 3 hours; limited to one Farming Minion per profile."},
       {name:"Compactor",market:"bazaar",ids:["COMPACTOR"],allowedMinions:["Glowstone","Clay","Ice","Snow","Coal","Iron","Gold","Diamond","Lapis","Redstone","Emerald","Quartz","Melon","Mushroom","Slime"],excludedMinions:["Revenant","Voidling","Inferno","Tarantula"],effect:"Compacts eligible drops into block forms."},
@@ -1300,8 +1300,7 @@
         .reduce((sum,[,name]) => {
           const upgrade = getMinionUpgrade(name);
           if (!upgrade || !isMinionUpgradeCompatible(upgrade,selectedMinion)) return sum;
-          const tierBonus = upgrade.speedBonusByTier ? upgrade.speedBonusByTier * selectedMinionTier : 0;
-          return sum + (upgrade.speedBonus || 0) + tierBonus;
+          return sum + (upgrade.speedBonus || 0);
         },0);
     }
     function getMinionFuelDisplay(fuel) {
@@ -1603,7 +1602,7 @@
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? !isMinionUpgradeCompatible(upgrade,selectedMinion) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? getMinionUpgradeRestriction(upgrade) : "";
-            const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.market === "bazaar" ? "Bazaar · " : "Auction House · ")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
+            const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
