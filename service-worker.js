@@ -14,6 +14,26 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("message", event => {
   const data = event.data || {};
+  if (data.type === "REFRESH_CACHED_ICON_IMAGES") {
+    event.waitUntil((async () => {
+      const cache = await caches.open(IMAGE_CACHE);
+      const requests = await cache.keys();
+      await Promise.all(requests.filter(request => {
+        const url = new URL(request.url);
+        return url.hostname === "minecraft.wiki" || url.hostname.endsWith("mcasset.cloud");
+      }).map(async request => {
+        try {
+          const response = await fetch(new Request(request, {cache:"reload"}));
+          if (response.ok || response.type === "opaque") {
+            await cache.delete(request);
+            await cache.put(request, response.clone());
+          }
+        } catch (_) {
+          // Keep the last known-good icon if the refresh request fails.
+        }
+      }));
+    })());
+  }
   if (data.type === "PURGE_IMAGE" && typeof data.url === "string") {
     event.waitUntil(caches.open(IMAGE_CACHE).then(cache => cache.delete(data.url)));
   }
