@@ -6,6 +6,7 @@ from html import unescape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# A push touching this importer triggers the one-time/full bootstrap workflow.
 OUT = ROOT / "data" / "hypixel.json"
 AUCTION = "https://api.hypixel.net/v2/skyblock/auctions"
 BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar"
