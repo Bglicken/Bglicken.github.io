@@ -1,0 +1,61 @@
+name: Update Hypixel SkyBlock dashboard data
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "0 7 1 * *"
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Dataset to refresh
+        required: true
+        type: choice
+        options: [all, market, skins, minions]
+        default: all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hypixel-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Choose dataset mode
+        id: mode
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.event.schedule }}" == "0 7 1 * *" ]]; then
+            echo "mode=skins" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.event.schedule }}" == "0 8 * * *" ]]; then
+            echo "mode=minions" >> "$GITHUB_OUTPUT"
+          else
+            echo "mode=market" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Import Hypixel and Wiki data
+        run: python scripts/update_hypixel_data.py --mode "${{ steps.mode.outputs.mode }}"
+      - name: Commit new snapshot
+        shell: bash
+        run: |
+          if git diff --quiet -- data/hypixel.json; then
+            echo "No dashboard data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/hypixel.json
+          git commit -m "Update Hypixel SkyBlock dashboard data"
+          git push origin main
