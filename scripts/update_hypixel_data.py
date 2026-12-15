@@ -238,8 +238,18 @@ def write_atomic(d):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--mode",choices=("market","skins","minions","all"),default="all")
-    mode=p.parse_args().mode; d=load_data()
+    p.add_argument("--mode",choices=("auction","market","skins","minions","all"),default="all")
+    mode=p.parse_args().mode
+    if mode == "auction":
+        auctions=fetch_auctions()
+        AUCTION_OUT.parent.mkdir(parents=True,exist_ok=True)
+        payload={"success":True,"auction":auctions,"count":len(auctions),"lastAuctionUpdate":stamp(),"servedAt":stamp()}
+        tmp=AUCTION_OUT.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+        os.replace(tmp,AUCTION_OUT)
+        logging.info("Published %s Auction House items to %s.",len(auctions),AUCTION_OUT)
+        return
+    d=load_data()
     if mode in ("market","all"):
         d["auction"]=fetch_auctions(); d["products"]=fetch_bazaar(); d["count"]=len(d["products"])
         d["lastAuctionUpdate"]=stamp(); d["lastBazaarUpdate"]=stamp()
