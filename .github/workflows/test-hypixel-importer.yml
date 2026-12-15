@@ -6,6 +6,12 @@ on:
       - "scripts/update_hypixel_data.py"
       - "tests/**"
       - ".github/workflows/test-hypixel-importer.yml"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/update_hypixel_data.py"
+      - "tests/**"
+      - ".github/workflows/test-hypixel-importer.yml"
 
 permissions:
   contents: read
