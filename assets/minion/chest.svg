@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16" shape-rendering="crispEdges">
   <defs>
-    <clipPath id="top"><polygon points="1,5 8,1 15,5 8,9"/></clipPath>
-    <clipPath id="left"><polygon points="1,5 8,9 8,15 1,11"/></clipPath>
-    <clipPath id="right"><polygon points="8,9 15,5 15,11 8,15"/></clipPath>
+    <clipPath id="top" clipPathUnits="objectBoundingBox"><path d="M0 .5L.5 0L1 .5L.5 1Z"/></clipPath>
+    <clipPath id="left" clipPathUnits="objectBoundingBox"><path d="M0 0L1 .4L1 1L0 .6Z"/></clipPath>
+    <clipPath id="right" clipPathUnits="objectBoundingBox"><path d="M0 .4L1 0L1 .6L0 1Z"/></clipPath>
   </defs>
   <g>
     <svg x="1" y="1" width="14" height="8" viewBox="14 0 14 14" preserveAspectRatio="none" clip-path="url(#top)">
