@@ -128,6 +128,17 @@
         color:#f1f5f9 !important; -webkit-text-fill-color:#f1f5f9 !important;
       }
     }
+
+    /* Use a real image element for the crystal toggle instead of skinning the native checkbox. */
+    .minion-crystal-option { position:relative; }
+    .minion-crystal-option input {
+      position:absolute; right:0; width:28px; height:32px; margin:0; opacity:0;
+      cursor:pointer; z-index:2;
+    }
+    .minion-crystal-toggle { width:28px; height:32px; flex:0 0 28px; display:flex; align-items:center; justify-content:center; opacity:.42; filter:grayscale(.45); transition:opacity .15s,filter .15s,transform .15s; }
+    .minion-crystal-toggle img { width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }
+    .minion-crystal-option input:checked + .minion-crystal-toggle { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.7)); transform:translateY(-1px); }
+    .minion-crystal-option input:focus-visible + .minion-crystal-toggle { outline:2px solid var(--accent-color,#3978d4); outline-offset:2px; }
   </style>
 \n</head>
 <body>
@@ -499,12 +510,12 @@
       <details class="minion-crystals">
         <summary>Minion Crystals</summary>
         <div class="minion-crystal-options" aria-label="Available minion crystals">
-          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="farm-crystal"></label>
-          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="woodcutting-crystal"></label>
-          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="mithril-crystal"></label>
-          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="winter-crystal"></label>
-          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="cornucopia-crystal"></label>
-          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"></label>
+          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="farm-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="woodcutting-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="mithril-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="winter-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="cornucopia-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
         </div>
       </details>
       <div class="market-summary minion-tracking-summary">
@@ -1280,6 +1291,9 @@
       const image = event.target;
       if (!(image instanceof HTMLImageElement)) return;
       const failedSource = image.src || image.currentSrc || "";
+      if (navigator.serviceWorker && navigator.serviceWorker.controller && failedSource) {
+        navigator.serviceWorker.controller.postMessage({type:"PURGE_IMAGE",url:failedSource});
+      }
       if (image.dataset.textureFallbackStage === "1") {
         image.dataset.textureFallbackStage = "2";
         image.src = MC_TEXTURE_BASE + "item/barrier.png";
@@ -2066,6 +2080,14 @@
     }
     updateBitsCookieInfo();
     renderBitsTable();
+  </script>
+  <script>
+    // Cache minion and other UI images between visits to reduce repeat third-party requests.
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Image cache worker unavailable:", error));
+      });
+    }
   </script>
   <script src="script.js"></script>
 </body>
