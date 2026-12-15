@@ -442,12 +442,12 @@
       <details class="minion-crystals">
         <summary>Minion Crystals</summary>
         <div class="minion-crystal-options" aria-label="Available minion crystals">
-          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" value="farm-crystal"></label>
-          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" value="woodcutting-crystal"></label>
-          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" value="mithril-crystal"></label>
-          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" value="winter-crystal"></label>
-          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" value="cornucopia-crystal"></label>
-          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" value="postcard"></label>
+          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="farm-crystal"></label>
+          <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="woodcutting-crystal"></label>
+          <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="mithril-crystal"></label>
+          <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="winter-crystal"></label>
+          <label class="minion-crystal-option"><span>Cornucopia Crystal (+10% Speed, +1% per unique Farming Minion - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="cornucopia-crystal"></label>
+          <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"></label>
         </div>
       </details>
       <div class="market-summary">
@@ -1385,6 +1385,19 @@
         updateMinionCost();
       });
     }
+    // Crystal selections are session-only: browsers can restore checkbox state on reload
+    // or when returning from the back-forward cache, so explicitly reset them.
+    function resetMinionCrystals() {
+      document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
+        checkbox.checked = false;
+        checkbox.defaultChecked = false;
+      });
+      updateMinionSpeed();
+      updateMinionCost();
+    }
+    resetMinionCrystals();
+    window.addEventListener("pageshow", resetMinionCrystals);
+
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
       checkbox.addEventListener("change", () => {
         // Farm Crystal and Cornucopia Crystal are mutually exclusive.
