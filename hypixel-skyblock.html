@@ -13,22 +13,31 @@
   <script src="theme.js"></script>
 
   <style>
-    .minion-gui { background: linear-gradient(145deg, #20232b, #171a21); border: 1px solid #3b414e; border-radius: 14px; padding: clamp(16px, 3vw, 26px); color: #e8ebf2; box-shadow: 0 18px 45px rgba(0,0,0,.2); }
-    .minion-gui-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
-    .minion-gui-top h3 { margin:0; color:#f5f6fa; font:700 1rem Manrope,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
-    .minion-gui-tag { color:#aeb7c8; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; }
-    .minion-equipment { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; max-width:760px; margin:0 auto 24px; }
-    .minion-slot { min-width:0; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:10px 6px; border:1px solid #555e6d; border-radius:8px; background:linear-gradient(145deg,#343a46,#292e38); box-shadow:inset 0 1px rgba(255,255,255,.08),0 3px 0 #101218; text-align:center; }
-    .minion-slot.primary { background:linear-gradient(145deg,#39465c,#2b3547); border-color:#7389aa; }
-    .minion-slot-icon { font-size:clamp(1.5rem,4vw,2.2rem); line-height:1.2; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
-    .minion-slot-name { color:#f1f3f8; font-size:.76rem; font-weight:700; }
-    .minion-slot-type { color:#aeb7c8; font-size:.64rem; line-height:1.3; }
-    .minion-inventory-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 10px; color:#cbd2df; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
-    .minion-inventory { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:6px; padding:10px; border:1px solid #424956; border-radius:9px; background:#11141a; }
-    .minion-inventory-slot { aspect-ratio:1; min-width:0; display:flex; align-items:center; justify-content:center; border:1px solid #3c4350; border-radius:5px; background:linear-gradient(145deg,#292e38,#20242c); box-shadow:inset 0 1px rgba(255,255,255,.05); color:#727c8d; font-size:clamp(.65rem,2vw,.95rem); }
-    .minion-inventory-slot.filled { border-color:#59677e; color:#d9e0ec; background:linear-gradient(145deg,#343d4d,#252d3a); }
-    .minion-gui-note { margin:14px 2px 0; color:#aeb7c8; font-size:.78rem; line-height:1.55; }
-    @media(max-width:560px) { .minion-equipment { grid-template-columns:repeat(3,minmax(0,1fr)); } .minion-inventory { gap:4px; padding:6px; } .minion-slot { min-height:94px; } }
+    .minion-gui { max-width:760px; margin:0 auto 26px; padding:14px; border:3px solid #777; background:#b9b9b9; box-shadow:inset 0 0 0 2px #eee, 0 8px 24px rgba(0,0,0,.2); color:#222; font-family:Arial,sans-serif; }
+    .minion-gui-title { height:25px; padding:0 4px 5px; color:#222; font-size:16px; font-weight:700; text-shadow:1px 1px #fff; }
+    .minion-inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:repeat(6, minmax(35px, 1fr)); gap:3px; padding:3px; background:#777; border:2px solid #555; }
+    .minion-cell { min-width:0; aspect-ratio:1; display:flex; align-items:center; justify-content:center; position:relative; border:2px solid; border-color:#eee #555 #555 #eee; background:#8b8b8b; color:#eee; box-shadow:inset 1px 1px rgba(255,255,255,.14); font-size:clamp(16px,3.4vw,27px); text-shadow:2px 2px #333; }
+    .minion-cell.empty { background:#777; }
+    .minion-cell.selectable { cursor:pointer; }
+    .minion-cell.selectable:hover, .minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.18); }
+    .minion-cell.arrow { background:#777; font-size:clamp(21px,4vw,31px); color:#e6e6e6; }
+    .minion-cell.minion-icon-cell { background:#777; }
+    .minion-cell.minion-icon-cell span { display:block; padding:2px; background:#b6b6b6; border:2px solid #eee #555 #555 #eee; font-size:clamp(22px,4.5vw,36px); }
+    .minion-cell.upgrade-slot { grid-column:2; background:#777; font-size:clamp(17px,3vw,24px); }
+    .minion-cell.calculate { grid-column:9; grid-row:6; background:#303030; color:#ddd; font-size:clamp(18px,3vw,25px); }
+    .minion-cell.calculate::after { content:""; position:absolute; inset:3px; border:1px solid #666; pointer-events:none; }
+    .minion-tier-label { position:absolute; right:3px; bottom:1px; font-size:10px; color:#fff; text-shadow:1px 1px #222; }
+    .minion-picker { margin-top:12px; padding:12px; background:#262a32; border:1px solid #4b5361; border-radius:8px; color:#f2f4f8; }
+    .minion-picker[hidden] { display:none; }
+    .minion-picker-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:9px; font-size:.8rem; font-weight:700; }
+    .minion-picker-close { border:0; background:transparent; color:#d9deea; font-size:1.2rem; cursor:pointer; }
+    .minion-picker-search { width:100%; padding:10px 12px; border:1px solid #596273; border-radius:6px; background:#171a20; color:#fff; font:inherit; }
+    .minion-picker-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:6px; max-height:210px; overflow:auto; margin-top:9px; }
+    .minion-picker-option { padding:8px 10px; border:1px solid #485160; border-radius:5px; background:#343b47; color:#f2f4f8; text-align:left; cursor:pointer; font-size:.78rem; }
+    .minion-picker-option:hover { background:#46546a; }
+    .minion-picker-empty { color:#aeb7c8; font-size:.78rem; padding:8px; }
+    .minion-gui-note { margin:10px 2px 0; color:#4a4a4a; font-size:.72rem; line-height:1.45; }
+    @media(max-width:480px) { .minion-gui { padding:8px; } .minion-inventory-grid { gap:2px; padding:2px; } .minion-cell { border-width:1px; } }
   </style>
 \n</head>
 <body>
@@ -285,49 +294,25 @@
           <span class="data-status" id="minions-status" role="status">Minion data will be connected later.</span>
         </div>
       </div>
-      <section class="minion-gui" aria-label="Minion setup interface preview">
-        <div class="minion-gui-top">
-          <h3>Minion Setup</h3>
-          <span class="minion-gui-tag">Configuration preview</span>
+      <section class="minion-gui" aria-label="Minion configuration interface">
+        <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
+        <div class="minion-inventory-grid" aria-label="Minion configuration inventory">
+          <button class="minion-cell empty" type="button" aria-label="Fuel slot: choose fuel" title="Fuel" data-picker="Fuel" style="grid-column:2;grid-row:1"> </button>
+          <button class="minion-cell arrow" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1">◀</button>
+          <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><span id="minion-icon">🪨</span></button>
+          <button class="minion-cell arrow" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1">▶</button>
+          <button class="minion-cell empty" type="button" aria-label="Minion upgrade slot one" title="Minion Upgrade I" data-picker="Minion Upgrade I" style="grid-column:2;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" aria-label="Minion upgrade slot two" title="Minion Upgrade II" data-picker="Minion Upgrade II" style="grid-column:2;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" aria-label="Automated shipping slot" title="Automated Shipping" data-picker="Automated Shipping" style="grid-column:2;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" aria-label="Minion storage slot" title="Storage" data-picker="Storage" style="grid-column:2;grid-row:5"> </button>
+          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate">▧</button>
         </div>
-        <div class="minion-equipment" aria-label="Minion equipment slots">
-          <div class="minion-slot"><span class="minion-slot-icon">🔥</span><span class="minion-slot-name">Fuel</span><span class="minion-slot-type">Empty slot</span></div>
-          <div class="minion-slot"><span class="minion-slot-icon">⚙️</span><span class="minion-slot-name">Upgrade I</span><span class="minion-slot-type">Empty slot</span></div>
-          <div class="minion-slot primary"><span class="minion-slot-icon">⛏️</span><span class="minion-slot-name">Minion</span><span class="minion-slot-type">Select minion later</span></div>
-          <div class="minion-slot"><span class="minion-slot-icon">⚙️</span><span class="minion-slot-name">Upgrade II</span><span class="minion-slot-type">Empty slot</span></div>
-          <div class="minion-slot"><span class="minion-slot-icon">📦</span><span class="minion-slot-name">Storage</span><span class="minion-slot-type">Empty slot</span></div>
+        <div class="minion-picker" id="minion-picker" hidden>
+          <div class="minion-picker-heading"><span id="minion-picker-title">Select an option</span><button class="minion-picker-close" id="minion-picker-close" type="button" aria-label="Close picker">×</button></div>
+          <input class="minion-picker-search" id="minion-picker-search" type="search" placeholder="Search…" autocomplete="off" aria-label="Search minions or items">
+          <div class="minion-picker-results" id="minion-picker-results"></div>
         </div>
-        <div class="minion-inventory-heading"><span>Inventory</span><span>27 slots</span></div>
-        <div class="minion-inventory" aria-label="Empty 27-slot inventory preview">
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true">✦</div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-          <div class="minion-inventory-slot" aria-hidden="true"></div>
-        </div>
-        <p class="minion-gui-note">This is a visual layout preview. Minion selection, item placement, tier controls, and all production calculations will be added in a later step.</p>
+        <p class="minion-gui-note">Select the minion or a left-side slot to configure it. Tier arrows change the selected minion's tier. The calculator is a placeholder for now.</p>
       </section>
       <div class="market-summary">
         <article class="market-stat">
@@ -1058,6 +1043,95 @@
 
       startRefreshCooldown();
     }
+
+    // Minion GUI selection controls (front-end only; no production calculations yet).
+    const minionCatalog = [
+      ["Cobblestone","🪨"],["Oak","🪵"],["Spruce","🌲"],["Birch","🌳"],["Dark Oak","🌳"],["Acacia","🌳"],["Jungle","🌴"],
+      ["Wheat","🌾"],["Carrot","🥕"],["Potato","🥔"],["Pumpkin","🎃"],["Melon","🍉"],["Mushroom","🍄"],["Cactus","🌵"],
+      ["Sugar Cane","🎋"],["Nether Wart","🟥"],["Cocoa Beans","🫘"],["Chicken","🐔"],["Cow","🐄"],["Pig","🐖"],["Sheep","🐑"],
+      ["Rabbit","🐇"],["Mutton","🍖"],["Fishing","🎣"],["Clay","🟫"],["Snow","❄️"],["Ice","🧊"],["Coal","⚫"],["Iron","⛓️"],
+      ["Gold","🟡"],["Diamond","💎"],["Emerald","💚"],["Redstone","🔴"],["Lapis","🔵"],["Quartz","⬜"],["Obsidian","⬛"],
+      ["Gravel","🪨"],["Sand","🏖️"],["Enderman","🟣"],["Spider","🕷️"],["Cave Spider","🕸️"],["Slime","🟢"],["Blaze","🔥"],
+      ["Magma Cube","🟥"],["Ghast","👻"],["Zombie","🧟"],["Skeleton","💀"],["Revenant","☠️"],["Tarantula","🕷️"],
+      ["Voidling","🟪"],["Inferno","🔥"],["Mithril","🔷"],["Gemstone","💠"]
+    ];
+    const minionItemCatalog = {
+      "Fuel":["Coal","Enchanted Coal","Enchanted Charcoal","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Hamster Wheel","Foul Flesh","Catalyst","Hyper Catalyst","Tasty Cheese"],
+      "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher"," mithril-infused Minion","Corrupt Soil","Berberis Fuel Injector"],
+      "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Corrupt Soil","Berberis Fuel Injector"],
+      "Automated Shipping":["Budget Hopper","Enchanted Hopper","Perfect Hopper"],
+      "Storage":["Small Storage","Medium Storage","Large Storage","XXL Storage"]
+    };
+    let selectedMinion = "Cobblestone";
+    let selectedMinionTier = 1;
+    let activeMinionPicker = "minion";
+    const minionPicker = document.getElementById("minion-picker");
+    const minionPickerSearch = document.getElementById("minion-picker-search");
+    const minionPickerResults = document.getElementById("minion-picker-results");
+    const minionSlotSelections = {};
+    function renderMinionHeader() {
+      const chosen = minionCatalog.find(item => item[0] === selectedMinion);
+      document.getElementById("minion-gui-title").textContent = selectedMinion + " Minion " + ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"][selectedMinionTier-1];
+      document.getElementById("minion-icon").textContent = chosen ? chosen[1] : "⛏️";
+      document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+". Click to change.");
+    }
+    function openMinionPicker(type) {
+      activeMinionPicker = type;
+      document.getElementById("minion-picker-title").textContent = type === "minion" ? "Choose a minion" : "Choose " + type;
+      minionPicker.hidden = false;
+      minionPickerSearch.value = "";
+      renderMinionPickerResults();
+      minionPickerSearch.focus();
+    }
+    function renderMinionPickerResults() {
+      const query = minionPickerSearch.value.trim().toLowerCase();
+      const options = activeMinionPicker === "minion"
+        ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],icon:item[1]}))
+        : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => ({name,icon:"📦"}));
+      minionPickerResults.innerHTML = options.length ? options.map(item =>
+        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'">'+item.icon+' &nbsp;'+escapeHtml(item.name)+'</button>'
+      ).join("") : '<div class="minion-picker-empty">No matching options.</div>';
+    }
+    document.getElementById("minion-select").addEventListener("click", () => openMinionPicker("minion"));
+    document.querySelectorAll("[data-picker]").forEach(slot => {
+      slot.addEventListener("click", () => openMinionPicker(slot.dataset.picker));
+    });
+    minionPickerSearch.addEventListener("input", renderMinionPickerResults);
+    minionPickerResults.addEventListener("click", event => {
+      const choice = event.target.closest("[data-minion-choice]");
+      if (!choice) return;
+      const name = choice.dataset.minionChoice;
+      if (activeMinionPicker === "minion") {
+        selectedMinion = name;
+        selectedMinionTier = 1;
+        renderMinionHeader();
+      } else {
+        minionSlotSelections[activeMinionPicker] = name;
+        const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
+        slot.textContent = name;
+        slot.classList.add("filled");
+        slot.title = activeMinionPicker + ": " + name;
+        slot.setAttribute("aria-label",slot.title+". Click to change.");
+      }
+      minionPicker.hidden = true;
+    });
+    document.getElementById("minion-picker-close").addEventListener("click", () => { minionPicker.hidden = true; });
+    document.getElementById("minion-tier-down").addEventListener("click", () => {
+      selectedMinionTier = Math.max(1,selectedMinionTier-1);
+      renderMinionHeader();
+    });
+    document.getElementById("minion-tier-up").addEventListener("click", () => {
+      selectedMinionTier = Math.min(12,selectedMinionTier+1);
+      renderMinionHeader();
+    });
+    document.getElementById("minion-calculate").addEventListener("click", () => {
+      document.getElementById("minion-picker-title").textContent = "Calculator coming later";
+      minionPicker.hidden = false;
+      minionPickerSearch.hidden = true;
+      minionPickerResults.innerHTML = '<div class="minion-picker-empty">The GUI is ready for the calculator. Production rates and prices have not been connected yet.</div>';
+    });
+    minionPickerSearch.addEventListener("focus", () => { minionPickerSearch.hidden = false; });
+    renderMinionHeader();
 
     // Save every dashboard checkbox so filters remain consistent after a reload.
     const DASHBOARD_TOGGLE_STORAGE_PREFIX = "bglicken-hypixel-toggle-";
