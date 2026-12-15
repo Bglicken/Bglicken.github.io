@@ -1303,16 +1303,19 @@
       const total = document.getElementById("minion-cost-total");
       const countInput = document.getElementById("minion-count-input");
       const minionCount = Math.min(99, Math.max(1, Math.floor(Number(countInput && countInput.value) || 1)));
-      const selectedCrystals = Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked'))
-        .map(input => MINION_CRYSTAL_AH_ITEMS.find(crystal => crystal.id === input.value)).filter(Boolean);
-      const crystalRows = selectedCrystals.map(crystal => ({
-        label:crystal.name, price:findMinionAuctionPrice(crystal.aliases), detail:"One-time purchase · Auction House lowest BIN"
-      }));
-      const crystalKnown = crystalRows.every(row => row.price > 0);
-      const crystalTotal = crystalRows.reduce((sum,row) => sum + (row.price || 0),0);
+      const selectedCrystalIds = new Set(Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input => input.value));
+      const crystalRows = MINION_CRYSTAL_AH_ITEMS.map(crystal => {
+        const selected = selectedCrystalIds.has(crystal.id);
+        const price = findMinionAuctionPrice(crystal.aliases);
+        return { label:crystal.name+(selected ? " · Selected" : " · Not selected"), price,
+          detail:"Auction House lowest BIN · "+(selected ? "Included once in total" : "Not included in total"), selected };
+      });
+      const selectedCrystalRows = crystalRows.filter(row => row.selected);
+      const crystalKnown = selectedCrystalRows.every(row => row.price > 0);
+      const crystalTotal = selectedCrystalRows.reduce((sum,row) => sum + (row.price || 0),0);
       document.getElementById("minion-crystal-total").textContent =
-        selectedCrystals.length ? (crystalKnown ? money(crystalTotal) : "Partially priced") : "$0";
-      renderMinionCostLines(document.getElementById("minion-crystal-items"),crystalRows,"No crystals selected");
+        selectedCrystalRows.length ? (crystalKnown ? money(crystalTotal) : "Partially priced") : "$0";
+      renderMinionCostLines(document.getElementById("minion-crystal-items"),crystalRows,"No crystals available");
 
       // Recipe ingredients are not yet available in the minion database.
       document.getElementById("minion-crafting-total").textContent = "Not calculated";
