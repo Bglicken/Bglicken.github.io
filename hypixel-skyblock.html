@@ -589,64 +589,30 @@
   </main>
 
   <script>
-    const MARKET_DATA_ENDPOINT = "./data/hypixel.json";
-    // Set this to the deployed Cloudflare Worker URL ending in /refresh.
-    // Normal dashboard reads use the public JSON file and do not need the Worker.
-    const REFRESH_WORKER_URL = "";
+    const MARKET_DATA_ENDPOINT = "https://script.google.com/macros/s/AKfycby3gMnWh75aYdX7TfStLrl-4G2pr2D_r-3h5VW7PCHeCb0Rn4EqhbipFAQPoigFPe2F/exec";
     let marketDataRequest = null;
     let forceHypixelRefresh = false;
 
-    async function readMarketSnapshot() {
-      const response = await fetch(MARKET_DATA_ENDPOINT + "?t=" + Date.now(), {
-        method: "GET",
-        cache: "no-store"
-      });
-      if (!response.ok) throw new Error("Dashboard data returned HTTP " + response.status);
-      const payload = await response.json();
-      if (payload.success !== true) throw new Error(payload.error || "The data snapshot is invalid.");
-      return payload;
-    }
-
-    // All dashboard sections share one snapshot. A manual refresh asks the
-    // Worker to dispatch GitHub Actions, then waits for the new JSON commit.
+    // All dashboard sections share one response. Manual refresh requests that
+    // the Apps Script backend import fresh data from Hypixel before responding.
     async function fetchMarketData() {
       if (!marketDataRequest) {
         marketDataRequest = (async () => {
-          let payload = await readMarketSnapshot();
-          if (!forceHypixelRefresh) return payload;
-
-          if (!REFRESH_WORKER_URL) {
-            throw new Error("The data importer is ready, but the Cloudflare refresh Worker URL has not been configured yet.");
-          }
-
-          const previousSnapshot = payload.servedAt;
-          const dispatch = await fetch(REFRESH_WORKER_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: "{}"
+          const endpoint = forceHypixelRefresh
+            ? MARKET_DATA_ENDPOINT + "?action=refresh"
+            : MARKET_DATA_ENDPOINT;
+          const response = await fetch(endpoint, {
+            method: "GET",
+            cache: "no-store",
+            redirect: "follow"
           });
-          if (dispatch.status === 429) {
-            const retryAfter = dispatch.headers.get("Retry-After") || "90";
-            throw new Error("The refresh service is cooling down. Try again in " + retryAfter + " seconds.");
+          if (!response.ok) throw new Error("Endpoint returned HTTP " + response.status);
+          const payload = await response.json();
+          if (payload.success === false) throw new Error(payload.error || "The data endpoint reported an error.");
+          if (forceHypixelRefresh && payload.refreshCompleted !== true) {
+            throw new Error("The Apps Script backend has not been updated to run a full Hypixel refresh yet. The existing cached sheet data was not treated as a successful refresh.");
           }
-          if (!dispatch.ok) {
-            let detail = "HTTP " + dispatch.status;
-            try {
-              const errorPayload = await dispatch.json();
-              if (errorPayload.error) detail = errorPayload.error;
-            } catch (_) {}
-            throw new Error("Could not start the GitHub refresh: " + detail);
-          }
-
-          const deadline = Date.now() + 8 * 60 * 1000;
-          while (Date.now() < deadline) {
-            await new Promise(resolve => setTimeout(resolve, 5000));
-            payload = await readMarketSnapshot();
-            if (payload.servedAt && payload.servedAt !== previousSnapshot && payload.refreshCompleted === true) {
-              return payload;
-            }
-          }
-          throw new Error("The refresh workflow has not published a new data snapshot yet. Check the GitHub Actions run and try again.");
+          return payload;
         })();
       }
 
@@ -1152,7 +1118,7 @@
         status.textContent = "Could not load Auction data";
         status.classList.add("is-error");
         document.getElementById("auction-table-body").innerHTML =
-          '<tr><td colspan="2" class="table-message">Unable to retrieve Auction data. Check that the latest dashboard data snapshot is available, then try again.</td></tr>';
+          '<tr><td colspan="2" class="table-message">Unable to retrieve Auction data. Check the Apps Script deployment permissions and try again.</td></tr>';
         document.getElementById("auction-updated").textContent = error.message;
       }
     }
@@ -1186,7 +1152,7 @@
         status.textContent = "Could not load skin data";
         status.classList.add("is-error");
         document.getElementById("skins-table-body").innerHTML =
-          '<tr><td colspan="4" class="table-message">Unable to retrieve skin data. Check that the latest dashboard data snapshot is available, then try again.</td></tr>';
+          '<tr><td colspan="4" class="table-message">Unable to retrieve skin data. Check the Apps Script deployment permissions and try again.</td></tr>';
         document.getElementById("skins-updated").textContent = error.message;
       }
     }
@@ -1229,7 +1195,7 @@
         status.textContent = "Could not load Bazaar data";
         status.classList.add("is-error");
         document.getElementById("bazaar-table-body").innerHTML =
-          '<tr><td colspan="6" class="table-message">Unable to retrieve Bazaar data. Check that the latest dashboard data snapshot is available, then try again.</td></tr>';
+          '<tr><td colspan="6" class="table-message">Unable to retrieve Bazaar data. Check the Apps Script deployment permissions and browser CORS access, then try again.</td></tr>';
         document.getElementById("bazaar-updated").textContent = error.message;
       }
     }
@@ -1308,7 +1274,7 @@
       label.textContent = "Refreshing…";
       button.disabled = true;
       button.setAttribute("aria-label", "Refreshing all market data");
-      setRefreshProgress("running", "Starting the GitHub Actions refresh and requesting fresh Hypixel data…", 8);
+      setRefreshProgress("running", "Contacting Apps Script and requesting fresh Hypixel data…", 8);
 
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({type:"REFRESH_CACHED_ICON_IMAGES"});
