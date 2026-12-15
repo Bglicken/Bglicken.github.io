@@ -1214,18 +1214,20 @@
       {name:"Potato Spreading",market:"bazaar",ids:["POTATO_SPREADING"],profileUnique:true,effect:"5% chance per harvested item to generate a Potato."},
       {name:"Sleepy Hollow",market:"bazaar",ids:["SLEEPY_HOLLOW"],profileUnique:true,effect:"0.015% chance per harvested item to generate Purple Candy."},
       {name:"Krampus Helmet",market:"auction",ids:["KRAMPUS_HELMET"],profileUnique:true,effect:"0.0045% chance per harvested item to generate a Red Gift."},
-      {name:"Lesser Soulflow Engine",market:"bazaar",ids:["LESSER_SOULFLOW_ENGINE"],effect:"Generates Raw Soulflow every 180s (185s offline); reduces output by 50%."},
-      {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. In Voidling Minions, Raw Soulflow output increases by 3% per minion tier."},
+      {name:"Lesser Soulflow Engine",market:"bazaar",ids:["LESSER_SOULFLOW_ENGINE"],maxPerMinion:1,effect:"Generates Raw Soulflow every 180s (185s offline); reduces output by 50%."},
+      {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],maxPerMinion:1,effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. In Voidling Minions, Raw Soulflow output increases by 3% per minion tier."},
       {name:"Berberis Fuel Injector",market:"bazaar",ids:["BERBERIS_FUEL_INJECTOR"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],speedBonus:0.15,effect:"Generates Lush Berberis every 5 minutes and grants +15% speed."},
       {name:"Super Jacob Entertainment System",market:"auction",ids:["SUPER_JACOB_SYSTEM"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],profileUnique:true,effect:"Generates a Jacob's Ticket every 3 hours; limited to one Farming Minion per profile."},
       {name:"Compactor",market:"bazaar",ids:["COMPACTOR"],allowedMinions:["Glowstone","Clay","Ice","Snow","Coal","Iron","Gold","Diamond","Lapis","Redstone","Emerald","Quartz","Melon","Mushroom","Slime"],excludedMinions:["Revenant","Voidling","Inferno","Tarantula"],effect:"Compacts eligible drops into block forms."},
       {name:"Super Compactor 3000",market:"bazaar",ids:["SUPER_COMPACTOR_3000"],effect:"Compacts eligible drops into enchanted forms."},
-      {name:"Dwarven Super Compactor",market:"bazaar",ids:["DWARVEN_SUPER_COMPACTOR"],effect:"Combines Auto Smelter and Super Compactor 3000."},
+      {name:"Dwarven Super Compactor",market:"bazaar",ids:["DWARVEN_COMPACTOR"],effect:"Combines Auto Smelter and Super Compactor 3000."},
       {name:"Minion Expander",market:"bazaar",ids:["MINION_EXPANDER"],speedBonus:0.05,maxPerMinion:2,effect:"+5% speed and +1 block range per item; two stack to +10%."},
-      {name:"Flycatcher",market:"bazaar",ids:["FLYCATCHER"],speedBonus:0.20,effect:"+20% minion speed."},
+      {name:"Flycatcher",market:"bazaar",ids:["FLYCATCHER_UPGRADE"],speedBonus:0.20,effect:"+20% minion speed; two can stack for +40%."},
       {name:"Enchanted Egg",market:"bazaar",ids:["ENCHANTED_EGG"],allowedMinions:["Chicken"],effect:"Chicken Minions produce an Egg when chickens spawn and when harvested."},
       {name:"Corrupt Soil",market:"bazaar",ids:["CORRUPT_SOIL"],allowedMinions:["Zombie","Revenant","Voidling","Inferno","Vampire","Skeleton","Creeper","Spider","Tarantula","Cave Spider","Blaze","Magma Cube","Enderman","Ghast","Slime","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Spawns Corrupted Mobs, adding Sulphur and Corrupted Fragments."},
-      {name:"Enchanted Shears",market:"bazaar",ids:["ENCHANTED_SHEARS"],allowedMinions:["Sheep"],effect:"Shears sheep after spawning for an average of 2 Wool."},
+      {name:"Enchanted Shears",market:"auction",ids:["ENCHANTED_SHEARS"],allowedMinions:["Sheep"],effect:"Shears sheep after spawning for an average of 2 Wool."},
+      {name:"Slayer Promotion",market:"bazaar",ids:["SLAYER_PROMOTION"],allowedMinions:["Revenant","Tarantula","Wolf","Sven","Voidling","Inferno"],effect:"Adds a 1% chance per harvest for the corresponding Slayer token (2% for Voidling)."},
+      {name:"Lazulian Brain",market:"bazaar",ids:["LAZULIAN_BRAIN"],effect:"Removes 50% of base drops and replaces them with 2× the corresponding Skill XP in Experience Bottles."},
     ];
     const MINION_UPGRADE_NAMES = MINION_UPGRADES.map(item => item.name);
     const minionItemCatalog = {
@@ -1286,9 +1288,17 @@
       if (upgrade.excludedMinions && upgrade.excludedMinions.includes(minionName)) return false;
       return true;
     }
+    function isMinionUpgradeAtLimit(upgrade,activeSlot) {
+      if (!upgrade || !upgrade.maxPerMinion) return false;
+      const count = Object.entries(minionSlotSelections).filter(([slot,name]) =>
+        slot.startsWith("Minion Upgrade") && slot !== activeSlot && name === upgrade.name
+      ).length;
+      return count >= upgrade.maxPerMinion;
+    }
     function getMinionUpgradeRestriction(upgrade) {
       if (!upgrade) return "";
       if (upgrade.profileUnique) return "Coming Soon · Limited to one minion per profile";
+      if (upgrade.maxPerMinion === 1) return "One per minion";
       if (upgrade.allowedMinions) return upgrade.allowedMinions.join(", ")+" Minion only";
       if (upgrade.allowedTypes) return upgrade.allowedTypes.join(", ")+" Minions only";
       if (upgrade.excludedMinions) return "Not compatible with "+upgrade.excludedMinions.join(", ")+" Minions";
@@ -1600,8 +1610,9 @@
         : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
-            const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? !isMinionUpgradeCompatible(upgrade,selectedMinion) : false;
-            const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? getMinionUpgradeRestriction(upgrade) : "";
+            const upgradeAtLimit = upgrade ? isMinionUpgradeAtLimit(upgrade,activeMinionPicker) : false;
+            const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? (!isMinionUpgradeCompatible(upgrade,selectedMinion) || upgradeAtLimit) : false;
+            const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? "One per minion" : getMinionUpgradeRestriction(upgrade)) : "";
             const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
@@ -1633,8 +1644,22 @@
           fuelSlot.title = "Fuel Upgrade";
           fuelSlot.setAttribute("aria-label","Fuel Upgrade: choose fuel");
         }
+        Object.entries(minionSlotSelections).forEach(([slotName,itemName]) => {
+          if (!slotName.startsWith("Minion Upgrade")) return;
+          const upgrade = getMinionUpgrade(itemName);
+          if (upgrade && !isMinionUpgradeCompatible(upgrade,selectedMinion)) {
+            delete minionSlotSelections[slotName];
+            const upgradeSlot = document.querySelector('[data-picker="'+slotName+'"]');
+            if (upgradeSlot) {
+              upgradeSlot.replaceChildren();
+              upgradeSlot.classList.remove("filled");
+              upgradeSlot.title = slotName;
+              upgradeSlot.setAttribute("aria-label",slotName+": choose item");
+            }
+          }
+        });
         renderMinionHeader();
-    updateMinionCost();
+        updateMinionCost();
       } else {
         const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
         if (activeMinionPicker === "Fuel Upgrade") {
@@ -1643,7 +1668,7 @@
         }
         if (activeMinionPicker.startsWith("Minion Upgrade")) {
           const upgrade = getMinionUpgrade(name);
-          if (upgrade && !isMinionUpgradeCompatible(upgrade,selectedMinion)) return;
+          if (upgrade && (!isMinionUpgradeCompatible(upgrade,selectedMinion) || isMinionUpgradeAtLimit(upgrade,activeMinionPicker))) return;
         }
         if (name === "None") {
           delete minionSlotSelections[activeMinionPicker];
