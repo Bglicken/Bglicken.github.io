@@ -1175,8 +1175,11 @@
       const options = activeMinionPicker === "minion"
         ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1]}))
         : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => ({name,texture:minionItemTexture(name)}));
+      if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
+        options.unshift({name:"None",texture:null});
+      }
       minionPickerResults.innerHTML = options.length ? options.map(item =>
-        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"><img src="'+minionTexture(item.texture)+'" alt="">'+escapeHtml(item.name)+'</button>'
+        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'">'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+'</button>'
       ).join("") : '<div class="minion-picker-empty">No matching options.</div>';
     }
     document.getElementById("minion-select").addEventListener("click", () => openMinionPicker("minion"));
@@ -1193,12 +1196,20 @@
         selectedMinionTier = 1;
         renderMinionHeader();
       } else {
-        minionSlotSelections[activeMinionPicker] = name;
         const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
-        slot.replaceChildren(makeTextureImage(minionItemTexture(name), name, "minion-item-texture"));
-        slot.classList.add("filled");
-        slot.title = activeMinionPicker + ": " + name;
-        slot.setAttribute("aria-label",slot.title+". Click to change.");
+        if (name === "None") {
+          delete minionSlotSelections[activeMinionPicker];
+          slot.replaceChildren();
+          slot.classList.remove("filled");
+          slot.title = activeMinionPicker;
+          slot.setAttribute("aria-label",activeMinionPicker+": choose item");
+        } else {
+          minionSlotSelections[activeMinionPicker] = name;
+          slot.replaceChildren(makeTextureImage(minionItemTexture(name), name, "minion-item-texture"));
+          slot.classList.add("filled");
+          slot.title = activeMinionPicker + ": " + name;
+          slot.setAttribute("aria-label",slot.title+". Click to change.");
+        }
       }
       minionPicker.hidden = true;
     });
