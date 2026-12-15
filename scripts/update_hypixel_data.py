@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hypixel SkyBlock data importer. Writes the former Apps Script JSON contract atomically."""
 import argparse, json, logging, os, re, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html import unescape
 from pathlib import Path
@@ -63,35 +64,84 @@ def auction_page(page):
     raise RuntimeError("Auction page " + str(page) + " failed: " + str(error))
 
 def fetch_auctions():
+    """
+    Fetch one complete Hypixel auction snapshot.
+
+    Pages are requested concurrently so the full snapshot is much less likely
+    to overlap Hypixel's roughly once-per-minute auction refresh. Every page
+    must agree on the snapshot metadata, and the combined raw listing count
+    must match totalAuctions before any grouped data is returned.
+    """
     last = None
-    for snapshot in range(1, 4):
+    for snapshot in range(1, 6):
         try:
             first = auction_page(0)
-            ts, pages = first["lastUpdated"], int(first["totalPages"])
+            ts = first["lastUpdated"]
+            pages = int(first["totalPages"])
+            total = int(first.get("totalAuctions", -1))
+            if pages < 1 or total < 1:
+                raise RuntimeError("Invalid auction snapshot totals.")
+
+            results = [None] * pages
+            results[0] = first
+            if pages > 1:
+                # A modest worker count keeps the import fast without flooding
+                # the public API or creating unnecessary rate-limit pressure.
+                with ThreadPoolExecutor(max_workers=8) as pool:
+                    futures = {pool.submit(auction_page, p): p for p in range(1, pages)}
+                    for future, page_number in futures.items():
+                        results[page_number] = future.result()
+
+            raw_count = 0
             by_name = {}
-            def consume(rows):
-                for a in rows:
-                    if not isinstance(a,dict) or not a.get("bin"): continue
-                    name = str(a.get("item_name") or "").strip()
-                    try: price = float(a.get("starting_bid"))
-                    except (TypeError,ValueError): continue
-                    if not name or price <= 0: continue
-                    item = by_name.setdefault(name,{"name":name,"lowestBin":price,"auctionCount":0})
-                    item["lowestBin"] = min(item["lowestBin"],price)
+            for page_number, page_data in enumerate(results):
+                if not isinstance(page_data, dict):
+                    raise RuntimeError("Auction page %s was not retrieved." % page_number)
+                if int(page_data.get("page", -1)) != page_number:
+                    raise RuntimeError("Auction page index mismatch at page %s." % page_number)
+                if page_data.get("lastUpdated") != ts:
+                    raise RuntimeError("Auction snapshot changed during retrieval.")
+                if int(page_data.get("totalPages", 0)) != pages:
+                    raise RuntimeError("Auction page count changed during retrieval.")
+                if int(page_data.get("totalAuctions", -1)) != total:
+                    raise RuntimeError("Auction listing total changed during retrieval.")
+
+                rows = page_data.get("auctions")
+                if not isinstance(rows, list):
+                    raise RuntimeError("Auction page %s has no listing array." % page_number)
+                raw_count += len(rows)
+                for auction in rows:
+                    if not isinstance(auction, dict) or not auction.get("bin"):
+                        continue
+                    name = str(auction.get("item_name") or "").strip()
+                    try:
+                        price = float(auction.get("starting_bid"))
+                    except (TypeError, ValueError):
+                        continue
+                    if not name or price <= 0:
+                        continue
+                    item = by_name.setdefault(name, {"name": name, "lowestBin": price, "auctionCount": 0})
+                    item["lowestBin"] = min(item["lowestBin"], price)
                     item["auctionCount"] += 1
-            consume(first["auctions"])
-            for p in range(1,pages):
-                time.sleep(.1)
-                d = auction_page(p)
-                if d["lastUpdated"] != ts or int(d["totalPages"]) != pages: raise RuntimeError("Auction snapshot changed during retrieval.")
-                consume(d["auctions"])
-            if not by_name: raise RuntimeError("No BIN listings found.")
-            return sorted(by_name.values(),key=lambda x:x["name"].casefold())
+
+            if raw_count != total:
+                raise RuntimeError(
+                    "Incomplete auction snapshot: received %s of %s listings."
+                    % (raw_count, total)
+                )
+            if not by_name:
+                raise RuntimeError("No BIN listings found.")
+            logging.info(
+                "Validated auction snapshot %s: %s pages, %s listings, %s BIN item names.",
+                ts, pages, raw_count, len(by_name)
+            )
+            return sorted(by_name.values(), key=lambda x: x["name"].casefold())
         except Exception as e:
-            last=e
-            logging.warning("Snapshot %s/3 failed: %s",snapshot,e)
-            if snapshot < 3: time.sleep(1)
-    raise RuntimeError("All auction snapshot attempts failed; previous data preserved: "+str(last))
+            last = e
+            logging.warning("Snapshot %s/5 failed: %s", snapshot, e)
+            if snapshot < 5:
+                time.sleep(min(snapshot * 2, 8))
+    raise RuntimeError("All auction snapshot attempts failed; previous data preserved: " + str(last))
 
 def fetch_bazaar():
     d=get_json(BAZAAR); products=d.get("products")
