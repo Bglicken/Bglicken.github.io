@@ -1959,7 +1959,7 @@
           if (!storage) return;
           minionSlotSelections["Minion Storage"] = name;
           const storageSlot = document.querySelector('[data-picker="Minion Storage"]');
-          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("assets/minion/chest.svg")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
+          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png")+'" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
           storageSlot.classList.add("filled");
           storageSlot.title = "Minion Storage: "+name+" · "+storage.slots+" slots";
           storageSlot.setAttribute("aria-label",storageSlot.title+". Click to change.");
