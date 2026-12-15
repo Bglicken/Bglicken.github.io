@@ -1205,7 +1205,7 @@
       return image;
     }
     const minionItemCatalog = {
-      "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch"],
+      "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch","Jacob's Participation Medal"],
       "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
       "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
       "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
@@ -1232,7 +1232,8 @@
       {name:"Hyper Catalyst",durationHours:6,multiplier:4,market:"bazaar",ids:["HYPER_CATALYST"],texture:minionWikiTexture("Hyper_Catalyst")},
       {name:"Thorny Vines",durationHours:null,boost:0.20,market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],texture:minionWikiTexture("Enchanted_Vines","59fc5"),allowedMinions:["Flower"],note:"Only usable on Flower Minions; changes their output to Wild Roses."},
       {name:"Dayswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
-      {name:"Nightswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."}
+      {name:"Nightswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
+      {name:"Jacob's Participation Medal",durationHours:72,boost:0,market:"none",ids:["JACOB_PARTICIPATION_MEDAL"],texture:minionWikiTexture("Jacobs_Participation_Medal"),allowedTypes:["Farming"],specialEffect:"Occasionally generates Jacob's Tickets",note:"Legacy fuel; no Bazaar or Auction House price is available."}
     ];
     function minionItemTexture(name) {
       const key = name.toLowerCase();
@@ -1255,12 +1256,15 @@
       const duration = fuel.durationHours === null ? "Infinite" :
         fuel.durationHours < 1 ? (fuel.durationHours*60)+"m" :
         fuel.durationHours % 24 === 0 ? (fuel.durationHours/24)+"d" : fuel.durationHours+"h";
-      const effect = fuel.multiplier ? "×"+fuel.multiplier+" production" :
-        "+"+Math.round((fuel.boost||0)*100)+"% speed"+(fuel.combatBoost ? " (+5% Combat)" : "");
+      const effect = fuel.specialEffect || (fuel.multiplier ? "×"+fuel.multiplier+" production" :
+        "+"+Math.round((fuel.boost||0)*100)+"% speed"+(fuel.combatBoost ? " (+5% Combat)" : ""));
       return duration+" · "+effect;
     }
     function isMinionFuelCompatible(fuel, minionName) {
-      return !fuel || !fuel.allowedMinions || fuel.allowedMinions.includes(minionName);
+      if (!fuel) return true;
+      if (fuel.allowedMinions && !fuel.allowedMinions.includes(minionName)) return false;
+      if (fuel.allowedTypes && !fuel.allowedTypes.includes(minionTypesByName[minionName])) return false;
+      return true;
     }
     function getMinionFuelSpeedBonus() {
       const fuel = getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
@@ -1352,6 +1356,7 @@
     }
     function getMinionFuelMarketPrice(fuel) {
       if (!fuel) return {price:null,source:""};
+      if (fuel.market === "none") return {price:null,source:"No Bazaar or Auction House listing"};
       const price = fuel.market === "auction"
         ? findTimeSackPrice(fuel.name,fuel.ids,"auction","buy")
         : findTimeSackPrice(fuel.name,fuel.ids,"bazaar","buy");
@@ -1532,7 +1537,7 @@
         : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const disabled = fuel ? !isMinionFuelCompatible(fuel,selectedMinion) : false;
-            return {name,texture:minionItemTexture(name),disabled,requirement:fuel && fuel.allowedMinions ? fuel.allowedMinions[0]+" Minion only" : "",display:fuel ? getMinionFuelDisplay(fuel) : ""};
+            return {name,texture:minionItemTexture(name),disabled,requirement:fuel && fuel.allowedMinions ? fuel.allowedMinions[0]+" Minion only" : fuel && fuel.allowedTypes ? fuel.allowedTypes[0]+" Minions only" : "",display:fuel ? getMinionFuelDisplay(fuel) : ""};
           });
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
         options.unshift({name:"None",texture:null});
