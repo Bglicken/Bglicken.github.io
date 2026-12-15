@@ -1212,7 +1212,7 @@
       {name:"Hunter Knife",market:"auction",ids:["HUNTER_KNIFE"],allowedMinions:["Potato"],effect:"Converts Potato drops into French Fries."},
       {name:"Diamond Spreading",market:"bazaar",ids:["DIAMOND_SPREADING"],effect:"10% chance per harvested item to generate a Diamond."},
       {name:"Potato Spreading",market:"bazaar",ids:["POTATO_SPREADING"],profileUnique:true,effect:"5% chance per harvested item to generate a Potato."},
-      {name:"Sleepy Hollow",market:"auction",ids:["SLEEPY_HOLLOW"],profileUnique:true,effect:"0.015% chance per harvested item to generate Purple Candy."},
+      {name:"Sleepy Hollow",market:"bazaar",ids:["SLEEPY_HOLLOW"],profileUnique:true,effect:"0.015% chance per harvested item to generate Purple Candy."},
       {name:"Krampus Helmet",market:"auction",ids:["KRAMPUS_HELMET"],profileUnique:true,effect:"0.0045% chance per harvested item to generate a Red Gift."},
       {name:"Lesser Soulflow Engine",market:"bazaar",ids:["LESSER_SOULFLOW_ENGINE"],effect:"Generates Raw Soulflow every 180s (185s offline); reduces output by 50%."},
       {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. Voidling output gains 3% per tier."},
@@ -1600,7 +1600,7 @@
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? !isMinionUpgradeCompatible(upgrade,selectedMinion) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? getMinionUpgradeRestriction(upgrade) : "";
-            const display = fuel ? (fuel.comingSoon ? "Coming Soon" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
+            const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.market === "bazaar" ? "Bazaar · " : "Auction House · ")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
