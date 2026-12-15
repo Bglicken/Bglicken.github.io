@@ -641,8 +641,14 @@ h1 span { color: var(--accent); }
 }
 @media (max-width: 520px) {
   .dashboard-tabs {
+    display: flex;
+    flex-wrap: nowrap;
     gap: 2px;
     overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
   }
   .dashboard-tab {
     flex: 0 0 auto;
