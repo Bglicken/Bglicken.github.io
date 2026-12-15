@@ -71,6 +71,10 @@
     .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-3 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
     .minion-cell.upgrade-slot-4 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
+    .minion-cell.storage-slot { background:#e2bd36; border-color:#fff09a #8a6a12 #8a6a12 #fff09a; color:#302300; text-shadow:1px 1px #f7df76; }
+    .minion-storage-icon-wrap { position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
+    .minion-storage-icon-wrap img { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; }
+    .minion-storage-tier { position:absolute; top:-3px; right:-3px; min-width:11px; height:11px; padding:0 2px; border:1px solid #4b3900; border-radius:2px; background:#fff2a6; color:#302300; font:bold 8px/11px Arial,sans-serif; text-align:center; text-shadow:none; }
     .minion-cell.calculate { background:#303030; color:#f2f2f2; font-family:Monaco, "Lucida Console", monospace; font-size:25px; font-weight:700; line-height:1; text-shadow:1px 1px #111; }
     .minion-cell.calculate::before { display:none; }
     .minion-cell.calculate img { display:none; }
@@ -407,7 +411,7 @@
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:2"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:2"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:3"></div>
-          <button class="minion-cell empty selectable fuel-slot" type="button" data-picker="Fuel Upgrade" aria-label="Fuel Upgrade: choose fuel" title="Fuel Upgrade" style="grid-column:2;grid-row:3"></button>
+          <button class="minion-cell empty selectable fuel-slot" type="button" data-picker="Fuel Upgrade" aria-label="Fuel Upgrade: choose fuel" title="Fuel Upgrade" style="grid-column:2;grid-row:2"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:3"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:4;grid-row:3"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:5;grid-row:3"></div>
@@ -416,7 +420,7 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:3"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:3"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:4"></div>
-          <button class="minion-cell empty selectable shipping-slot" type="button" data-picker="Automated Shipping" aria-label="Automated Shipping: choose hopper" title="Automated Shipping" style="grid-column:2;grid-row:4"></button>
+          <button class="minion-cell empty selectable shipping-slot" type="button" data-picker="Automated Shipping" aria-label="Automated Shipping: choose hopper" title="Automated Shipping" style="grid-column:2;grid-row:3"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:4"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:4;grid-row:4"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:5;grid-row:4"></div>
@@ -425,7 +429,7 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:4"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:4"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:5"></div>
-          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-1" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:5"></button>
+          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-1" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:4"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:5"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:4;grid-row:5"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:5;grid-row:5"></div>
@@ -434,10 +438,10 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:5"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:5"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:6"></div>
-          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-2" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:6"></button>
+          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-2" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:5"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:6"></div>
-          <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:6"></div>
+          <button class="minion-cell storage-slot selectable" type="button" data-picker="Minion Storage" aria-label="Minion Storage: choose storage chest" title="Minion Storage" style="grid-column:5;grid-row:6"><span class="minion-storage-icon-wrap"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png" alt=""><span class="minion-storage-tier">I</span></span></button>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:6"></div>
@@ -1277,7 +1281,8 @@
       "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch","Jacob's Participation Medal","Inferno Minion Fuel"],
       "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
       "Minion Upgrade I":MINION_UPGRADE_NAMES,
-      "Minion Upgrade II":MINION_UPGRADE_NAMES
+      "Minion Upgrade II":MINION_UPGRADE_NAMES,
+      "Minion Storage":["Small Storage","Medium Storage","Large Storage","X-Large Storage","XX-Large Storage"]
     };
     function minionWikiTexture(file) {
       return "https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/"+file+".png";
@@ -1305,8 +1310,17 @@
       {name:"Jacob's Participation Medal",durationHours:72,boost:0,market:"none",ids:["JACOB_PARTICIPATION_MEDAL"],texture:minionWikiTexture("Jacob%27s_Participation_Medal"),allowedTypes:["Farming"],specialEffect:"Occasionally generates Jacob's Tickets",note:"Legacy fuel; no Bazaar or Auction House price is available."},
       {name:"Inferno Minion Fuel",durationHours:null,boost:0,market:"none",ids:["INFERNO_FUEL"],texture:minionWikiTexture("Inferno_Minion_Fuel"),allowedMinions:["Inferno"],comingSoon:true,note:"Coming Soon — Inferno fuel calculations are not implemented yet."}
     ];
+    const MINION_STORAGES = [
+      {name:"Small Storage",slots:3,tier:"I",market:"bazaar",ids:["SMALL_ENCHANTED_CHEST"],requirement:"Oak Log Collection IV"},
+      {name:"Medium Storage",slots:9,tier:"II",market:"bazaar",ids:["MEDIUM_ENCHANTED_CHEST"],requirement:"Oak Log Collection VI"},
+      {name:"Large Storage",slots:15,tier:"III",market:"bazaar",ids:["LARGE_ENCHANTED_CHEST"],requirement:"Oak Log Collection IX"},
+      {name:"X-Large Storage",slots:21,tier:"IV",market:"bazaar",ids:["XLARGE_ENCHANTED_CHEST"],requirement:"Minion Storage X-pender"},
+      {name:"XX-Large Storage",slots:27,tier:"V",market:"bazaar",ids:["XXLARGE_ENCHANTED_CHEST"],requirement:"Minion Storage X-pender"}
+    ];
+    function getMinionStorage(name) { return MINION_STORAGES.find(item => item.name === name) || null; }
     function minionItemTexture(name) {
       const key = name.toLowerCase();
+      if (getMinionStorage(name)) return "item/chest.png";
       const fuel = MINION_FUELS.find(item => item.name.toLowerCase() === key);
       if (fuel) return fuel.texture;
       const upgrade = MINION_UPGRADES.find(item => item.name.toLowerCase() === key);
@@ -1539,8 +1553,9 @@
     }
     function getMinionMarketPrice(name) {
       const upgrade = getMinionUpgrade(name);
-      const market = upgrade ? upgrade.market : (name === "Budget Hopper" || name === "Enchanted Hopper") ? "bazaar" : "auction";
-      const ids = upgrade ? upgrade.ids : name === "Budget Hopper" ? ["BUDGET_HOPPER"] : name === "Enchanted Hopper" ? ["ENCHANTED_HOPPER"] : [];
+      const storage = getMinionStorage(name);
+      const market = upgrade ? upgrade.market : storage ? storage.market : (name === "Budget Hopper" || name === "Enchanted Hopper") ? "bazaar" : "auction";
+      const ids = upgrade ? upgrade.ids : storage ? storage.ids : name === "Budget Hopper" ? ["BUDGET_HOPPER"] : name === "Enchanted Hopper" ? ["ENCHANTED_HOPPER"] : [];
       if (upgrade && upgrade.fixedPrice) return {price:upgrade.fixedPrice,source:upgrade.priceSource || "NPC price"};
       if (market === "none") return {price:null,source:"No Bazaar or Auction House listing"};
       const price = market === "bazaar"
@@ -1750,17 +1765,18 @@
     }
     function renderMinionPickerResults() {
       minionPickerResults.classList.toggle("fuel-picker-results", activeMinionPicker === "Fuel Upgrade");
-      minionPickerResults.classList.toggle("upgrade-picker-results", activeMinionPicker.startsWith("Minion Upgrade"));
+      minionPickerResults.classList.toggle("upgrade-picker-results", activeMinionPicker.startsWith("Minion Upgrade") || activeMinionPicker === "Minion Storage");
       const query = minionPickerSearch.value.trim().toLowerCase();
       const options = activeMinionPicker === "minion"
         ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || ""}))
         : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
+            const storage = activeMinionPicker === "Minion Storage" ? getMinionStorage(name) : null;
             const upgradeAtLimit = upgrade ? isMinionUpgradeAtLimit(upgrade,activeMinionPicker) : false;
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? (!isMinionUpgradeCompatible(upgrade,selectedMinion) || upgradeAtLimit) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? (COMPACTOR_UPGRADE_NAMES.has(upgrade.name) ? getMinionUpgradeRestriction(upgrade) : "One per minion") : getMinionUpgradeRestriction(upgrade)) : "";
-            const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
+            const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : storage ? storage.slots+" storage slots · "+storage.requirement+" · Bazaar" : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
       if (activeMinionPicker.startsWith("Minion Upgrade")) {
@@ -1832,7 +1848,16 @@
           const fuel = getMinionFuel(name);
           if (fuel && (fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion))) return;
         }
-        if (activeMinionPicker.startsWith("Minion Upgrade")) {
+        if (activeMinionPicker === "Minion Storage") {
+          const storage = getMinionStorage(name);
+          if (!storage) return;
+          minionSlotSelections["Minion Storage"] = name;
+          const storageSlot = document.querySelector('[data-picker="Minion Storage"]');
+          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("item/chest.png")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
+          storageSlot.classList.add("filled");
+          storageSlot.title = "Minion Storage: "+name+" · "+storage.slots+" slots";
+          storageSlot.setAttribute("aria-label",storageSlot.title+". Click to change.");
+        } else if (activeMinionPicker.startsWith("Minion Upgrade")) {
           const upgrade = getMinionUpgrade(name);
           if (upgrade && (!isMinionUpgradeCompatible(upgrade,selectedMinion) || isMinionUpgradeAtLimit(upgrade,activeMinionPicker))) return;
         }
@@ -1840,6 +1865,7 @@
           delete minionSlotSelections[activeMinionPicker];
           slot.replaceChildren();
           slot.classList.remove("filled");
+          if (activeMinionPicker === "Minion Storage") slot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("item/chest.png")+'" alt=""><span class="minion-storage-tier">I</span></span>';
           slot.title = activeMinionPicker;
           slot.setAttribute("aria-label",activeMinionPicker+": choose item");
         } else {
