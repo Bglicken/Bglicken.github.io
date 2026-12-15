@@ -32,7 +32,11 @@
     .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.center-empty { background:#999; border-color:#aaa #777 #777 #aaa; }
-    .minion-cell.minion-active-pane { background:#82a85d; border-color:#b4d18f #496638 #496638 #b4d18f; }
+    .minion-cell.minion-active-pane { background:#555; border-color:#aaa #383838 #383838 #aaa; }
+    .minion-cell.fuel-slot { background:#a65b9e; border-color:#d99bd1 #63365f #63365f #d99bd1; }
+    .minion-cell.shipping-slot { background:#6569b7; border-color:#a4a7e8 #3e4079 #3e4079 #a4a7e8; }
+    .minion-cell.upgrade-slot-1 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
+    .minion-cell.upgrade-slot-2 { background:#8060c1; border-color:#bba2ee #49366f #49366f #bba2ee; }
     .minion-cell.upgrade-slot-1 { background:#a65b9e; border-color:#d99bd1 #63365f #63365f #d99bd1; }
     .minion-cell.upgrade-slot-2 { background:#6569b7; border-color:#a4a7e8 #3e4079 #3e4079 #a4a7e8; }
     .minion-cell.upgrade-slot-3 { background:#a95d9d; border-color:#d99bd1 #63365f #63365f #d99bd1; }
@@ -328,7 +332,7 @@
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:2"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:2"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:3"></div>
-          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-1" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:3"></button>
+          <button class="minion-cell empty selectable fuel-slot" type="button" data-picker="Fuel Upgrade" aria-label="Fuel Upgrade: choose fuel" title="Fuel Upgrade" style="grid-column:2;grid-row:3"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:3"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:4;grid-row:3"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:5;grid-row:3"></div>
@@ -337,7 +341,7 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:3"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:3"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:4"></div>
-          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-2" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:4"></button>
+          <button class="minion-cell empty selectable shipping-slot" type="button" data-picker="Automated Shipping" aria-label="Automated Shipping: choose hopper" title="Automated Shipping" style="grid-column:2;grid-row:4"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:4"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:4;grid-row:4"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:5;grid-row:4"></div>
@@ -346,7 +350,7 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:4"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:4"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:5"></div>
-          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-3" type="button" data-picker="Minion Upgrade III" aria-label="Minion Upgrade III: choose item" title="Minion Upgrade III" style="grid-column:2;grid-row:5"></button>
+          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-1" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:5"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:5"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:4;grid-row:5"></div>
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:5;grid-row:5"></div>
@@ -355,7 +359,7 @@
           <div class="minion-cell empty center-empty " aria-hidden="true" style="grid-column:8;grid-row:5"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:9;grid-row:5"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:6"></div>
-          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-4" type="button" data-picker="Minion Upgrade IV" aria-label="Minion Upgrade IV: choose item" title="Minion Upgrade IV" style="grid-column:2;grid-row:6"></button>
+          <button class="minion-cell empty selectable upgrade-slot upgrade-slot-2" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:6"></button>
           <div class="minion-cell empty dark-column" aria-hidden="true" style="grid-column:3;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:4;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:5;grid-row:6"></div>
@@ -1122,10 +1126,10 @@
       return image;
     }
     const minionItemCatalog = {
+      "Fuel Upgrade":["Coal","Enchanted Coal","Enchanted Charcoal","Hamster Wheel","Foul Flesh","Catalyst","Hyper Catalyst","Tasty Cheese","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket"],
+      "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
       "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
-      "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
-      "Minion Upgrade III":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
-      "Minion Upgrade IV":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
+      "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
     };
     function minionItemTexture(name) {
       const key = name.toLowerCase();
