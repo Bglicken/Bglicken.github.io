@@ -1224,7 +1224,7 @@
     document.addEventListener("error", event => {
       const image = event.target;
       if (!(image instanceof HTMLImageElement)) return;
-      const failedSource = image.currentSrc || image.src || "";
+      const failedSource = image.src || image.currentSrc || "";
       if (image.dataset.textureFallbackStage === "1") {
         image.dataset.textureFallbackStage = "2";
         image.src = MC_TEXTURE_BASE + "item/barrier.png";
@@ -1759,7 +1759,7 @@
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
             const upgradeAtLimit = upgrade ? isMinionUpgradeAtLimit(upgrade,activeMinionPicker) : false;
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? (!isMinionUpgradeCompatible(upgrade,selectedMinion) || upgradeAtLimit) : false;
-            const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? "One per minion" : getMinionUpgradeRestriction(upgrade)) : "";
+            const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? (COMPACTOR_UPGRADE_NAMES.has(upgrade.name) ? getMinionUpgradeRestriction(upgrade) : "One per minion") : getMinionUpgradeRestriction(upgrade)) : "";
             const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
