@@ -99,12 +99,21 @@ def fetch_auctions():
                     raise RuntimeError("Auction page %s was not retrieved." % page_number)
                 if int(page_data.get("page", -1)) != page_number:
                     raise RuntimeError("Auction page index mismatch at page %s." % page_number)
-                if page_data.get("lastUpdated") != ts:
-                    raise RuntimeError("Auction snapshot changed during retrieval.")
+                # Hypixel can serve page responses from different cache generations:
+                # lastUpdated is not reliable as a per-page equality check. Validate
+                # structural metadata for every page, then compare page 0 before and
+                # after the scan to ensure the overall snapshot window stayed stable.
                 if int(page_data.get("totalPages", 0)) != pages:
-                    raise RuntimeError("Auction page count changed during retrieval.")
-                if int(page_data.get("totalAuctions", -1)) != total:
-                    raise RuntimeError("Auction listing total changed during retrieval.")
+                    raise RuntimeError(
+                        "Auction page count changed at page %s: expected %s, got %s."
+                        % (page_number, pages, page_data.get("totalPages"))
+                    )
+                page_total = page_data.get("totalAuctions")
+                if page_total is not None and total >= 0 and int(page_total) != total:
+                    raise RuntimeError(
+                        "Auction listing total changed at page %s: expected %s, got %s."
+                        % (page_number, total, page_total)
+                    )
 
                 rows = page_data.get("auctions")
                 if not isinstance(rows, list):
@@ -124,7 +133,21 @@ def fetch_auctions():
                     item["lowestBin"] = min(item["lowestBin"], price)
                     item["auctionCount"] += 1
 
-            if raw_count != total:
+            # Re-read page 0 after all pages have been collected. Comparing the
+            # same page's generation avoids false failures from page-specific cache
+            # metadata while still detecting a refresh during the import.
+            final_first = auction_page(0)
+            if final_first.get("lastUpdated") != ts:
+                raise RuntimeError(
+                    "Auction snapshot changed during retrieval: page 0 changed from %s to %s."
+                    % (ts, final_first.get("lastUpdated"))
+                )
+            if int(final_first.get("totalPages", 0)) != pages:
+                raise RuntimeError("Auction page count changed during retrieval.")
+            final_total = final_first.get("totalAuctions")
+            if total >= 0 and final_total is not None and int(final_total) != total:
+                raise RuntimeError("Auction listing total changed during retrieval.")
+            if total >= 0 and raw_count != total:
                 raise RuntimeError(
                     "Incomplete auction snapshot: received %s of %s listings."
                     % (raw_count, total)
