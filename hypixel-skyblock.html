@@ -11,7 +11,26 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
-</head>
+
+  <style>
+    .minion-gui { background: linear-gradient(145deg, #20232b, #171a21); border: 1px solid #3b414e; border-radius: 14px; padding: clamp(16px, 3vw, 26px); color: #e8ebf2; box-shadow: 0 18px 45px rgba(0,0,0,.2); }
+    .minion-gui-top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:18px; }
+    .minion-gui-top h3 { margin:0; color:#f5f6fa; font:700 1rem Manrope,sans-serif; letter-spacing:.06em; text-transform:uppercase; }
+    .minion-gui-tag { color:#aeb7c8; font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; }
+    .minion-equipment { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; max-width:760px; margin:0 auto 24px; }
+    .minion-slot { min-width:0; min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; padding:10px 6px; border:1px solid #555e6d; border-radius:8px; background:linear-gradient(145deg,#343a46,#292e38); box-shadow:inset 0 1px rgba(255,255,255,.08),0 3px 0 #101218; text-align:center; }
+    .minion-slot.primary { background:linear-gradient(145deg,#39465c,#2b3547); border-color:#7389aa; }
+    .minion-slot-icon { font-size:clamp(1.5rem,4vw,2.2rem); line-height:1.2; filter:drop-shadow(0 2px 2px rgba(0,0,0,.4)); }
+    .minion-slot-name { color:#f1f3f8; font-size:.76rem; font-weight:700; }
+    .minion-slot-type { color:#aeb7c8; font-size:.64rem; line-height:1.3; }
+    .minion-inventory-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 10px; color:#cbd2df; font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .minion-inventory { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:6px; padding:10px; border:1px solid #424956; border-radius:9px; background:#11141a; }
+    .minion-inventory-slot { aspect-ratio:1; min-width:0; display:flex; align-items:center; justify-content:center; border:1px solid #3c4350; border-radius:5px; background:linear-gradient(145deg,#292e38,#20242c); box-shadow:inset 0 1px rgba(255,255,255,.05); color:#727c8d; font-size:clamp(.65rem,2vw,.95rem); }
+    .minion-inventory-slot.filled { border-color:#59677e; color:#d9e0ec; background:linear-gradient(145deg,#343d4d,#252d3a); }
+    .minion-gui-note { margin:14px 2px 0; color:#aeb7c8; font-size:.78rem; line-height:1.55; }
+    @media(max-width:560px) { .minion-equipment { grid-template-columns:repeat(3,minmax(0,1fr)); } .minion-inventory { gap:4px; padding:6px; } .minion-slot { min-height:94px; } }
+  </style>
+\n</head>
 <body>
   <header class="site-header">
     <a class="wordmark" href="index.html" aria-label="Ben Glicken home">BG<span>.</span></a>
@@ -266,6 +285,24 @@
           <span class="data-status" id="minions-status" role="status">Minion data will be connected later.</span>
         </div>
       </div>
+      <section class="minion-gui" aria-label="Minion setup interface preview">
+        <div class="minion-gui-top">
+          <h3>Minion Setup</h3>
+          <span class="minion-gui-tag">Configuration preview</span>
+        </div>
+        <div class="minion-equipment" aria-label="Minion equipment slots">
+          <div class="minion-slot"><span class="minion-slot-icon">🔥</span><span class="minion-slot-name">Fuel</span><span class="minion-slot-type">Empty slot</span></div>
+          <div class="minion-slot"><span class="minion-slot-icon">⚙️</span><span class="minion-slot-name">Upgrade I</span><span class="minion-slot-type">Empty slot</span></div>
+          <div class="minion-slot primary"><span class="minion-slot-icon">⛏️</span><span class="minion-slot-name">Minion</span><span class="minion-slot-type">Select minion later</span></div>
+          <div class="minion-slot"><span class="minion-slot-icon">⚙️</span><span class="minion-slot-name">Upgrade II</span><span class="minion-slot-type">Empty slot</span></div>
+          <div class="minion-slot"><span class="minion-slot-icon">📦</span><span class="minion-slot-name">Storage</span><span class="minion-slot-type">Empty slot</span></div>
+        </div>
+        <div class="minion-inventory-heading"><span>Inventory</span><span>27 slots</span></div>
+        <div class="minion-inventory" aria-label="Empty 27-slot inventory preview">
+          <div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true">✦</div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div><div class="minion-inventory-slot" aria-hidden="true"></div>
+        </div>
+        <p class="minion-gui-note">This is a visual layout preview. Minion selection, item placement, tier controls, and all production calculations will be added in a later step.</p>
+      </section>
       <div class="market-summary">
         <article class="market-stat">
           <span class="stat-label">Unique minions tracked</span>
