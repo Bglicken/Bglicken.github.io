@@ -1146,7 +1146,7 @@
     }
     const minionItemCatalog = {
       "Fuel Upgrade":["Coal","Enchanted Coal","Enchanted Charcoal","Hamster Wheel","Foul Flesh","Catalyst","Hyper Catalyst","Tasty Cheese","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket"],
-      "Automated Shipping":["Golden Hopper","Enchanted Golden Hopper"],
+      "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
       "Minion Upgrade I":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"],
       "Minion Upgrade II":["Compactor","Super Compactor 3000","Diamond Spreading","Minion Expander","Flycatcher","Mithril Infusion","Corrupt Soil","Berberis Fuel Injector"]
     };
@@ -1175,7 +1175,7 @@
     function getMinionShippingCost() {
       const name = minionSlotSelections["Automated Shipping"];
       if (!name) return null;
-      const ids = name === "Golden Hopper" ? ["GOLDEN_HOPPER"] : ["ENCHANTED_GOLDEN_HOPPER"];
+      const ids = name === "Budget Hopper" ? ["BUDGET_HOPPER"] : ["ENCHANTED_HOPPER"];
       const price = findTimeSackPrice(name, ids, "bazaar", "buy");
       return { name, price };
     }
