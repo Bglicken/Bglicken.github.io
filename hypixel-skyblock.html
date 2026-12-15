@@ -1300,13 +1300,13 @@
       const image = event.target;
       if (!(image instanceof HTMLImageElement)) return;
       const failedSource = image.src || image.currentSrc || "";
+      if (navigator.serviceWorker && navigator.serviceWorker.controller && failedSource) {
+        navigator.serviceWorker.controller.postMessage({type:"PURGE_IMAGE",url:failedSource});
+      }
       if (image.dataset.fallbackSrc && image.dataset.textureFallbackStage !== "fallback") {
         image.dataset.textureFallbackStage = "fallback";
         image.src = image.dataset.fallbackSrc;
         return;
-      }
-      if (navigator.serviceWorker && navigator.serviceWorker.controller && failedSource) {
-        navigator.serviceWorker.controller.postMessage({type:"PURGE_IMAGE",url:failedSource});
       }
       if (image.dataset.textureFallbackStage === "1") {
         image.dataset.textureFallbackStage = "2";
