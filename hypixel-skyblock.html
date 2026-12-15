@@ -1411,7 +1411,7 @@
     }
     function getMinionMarketPrice(name) {
       const upgrade = getMinionUpgrade(name);
-      const market = upgrade ? upgrade.market : "auction";
+      const market = upgrade ? upgrade.market : (name === "Budget Hopper" || name === "Enchanted Hopper") ? "bazaar" : "auction";
       const ids = upgrade ? upgrade.ids : name === "Budget Hopper" ? ["BUDGET_HOPPER"] : name === "Enchanted Hopper" ? ["ENCHANTED_HOPPER"] : [];
       if (upgrade && upgrade.fixedPrice) return {price:upgrade.fixedPrice,source:upgrade.priceSource || "NPC price"};
       if (market === "none") return {price:null,source:"No Bazaar or Auction House listing"};
@@ -1455,7 +1455,7 @@
       const crystalTotal = selectedCrystalRows.reduce((sum,row) => sum + (row.price || 0),0);
       document.getElementById("minion-crystal-total").textContent =
         selectedCrystalRows.length ? (crystalKnown ? money(crystalTotal) : "Partially priced") : "$0";
-      renderMinionCostLines(document.getElementById("minion-crystal-items"),crystalRows,"No crystals available");
+      renderMinionCostLines(document.getElementById("minion-crystal-items"),selectedCrystalRows,"No crystals selected");
 
       document.getElementById("minion-crafting-total").textContent = "Not calculated";
       document.getElementById("minion-crafting-items").innerHTML =
@@ -1617,6 +1617,10 @@
             const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : "";
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
+      if (activeMinionPicker.startsWith("Minion Upgrade")) {
+        // Keep usable upgrades first while retaining the catalog order within each group.
+        options.sort((a,b) => Number(!!a.disabled) - Number(!!b.disabled));
+      }
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
         options.unshift({name:"None",texture:null});
       }
