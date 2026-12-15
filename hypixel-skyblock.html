@@ -374,7 +374,7 @@
           <label for="minion-count-input">Total Minions</label>
           <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
         </div>
-        <div class="minion-count-control minion-days-control">
+        <div class="minion-count-control minion-days-control" id="unique-farming-minions-control" hidden>
           <label for="unique-farming-minions-input">Unique Farming Minions</label>
           <input id="unique-farming-minions-input" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
         </div>
@@ -477,8 +477,7 @@
             <thead>
               <tr><th>Minion</th><th>Type</th><th>Tier I speed</th><th>Maximum tier</th><th>Maximum-tier speed</th></tr>
             </thead>
-            <tbody id="minions-table-body">
-              <tr><td colspan="5" class="table-message">Waiting for MinionData from Apps Script…</td></tr>
+            <tbody id="minions-table-body">              <tr><td colspan="5" class="table-message">Waiting for MinionData from Apps Script…</td></tr>
             </tbody>
           </table>
         </div>
@@ -957,8 +956,7 @@
 
       if (!filtered.length) {
         body.innerHTML = '<tr><td colspan="4" class="table-message">No skins match these filters.</td></tr>';
-        return;
-      }
+        return;      }
 
       body.innerHTML = filtered.map(item => `
         <tr>
@@ -1220,6 +1218,28 @@
     const minionCatalog = Object.keys(MINION_DROP_TEXTURES).map(name => [name, minionDropTexture(name)]);
     const MC_TEXTURE_BASE = "https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/";
     function minionTexture(path) { return path.startsWith("https://") || path.startsWith("http://") ? path : MC_TEXTURE_BASE + path; }
+    // Wiki file redirects can intermittently fail or return missing textures. Retry
+    // with the matching vanilla item texture, then a guaranteed barrier placeholder.
+    document.addEventListener("error", event => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      const failedSource = image.currentSrc || image.src || "";
+      if (image.dataset.textureFallbackStage === "1") {
+        image.dataset.textureFallbackStage = "2";
+        image.src = MC_TEXTURE_BASE + "item/barrier.png";
+      } else if (image.dataset.textureFallbackStage === "2") {
+        image.dataset.textureFallbackStage = "3";
+        image.hidden = true;
+      } else if (failedSource.includes("Special:FilePath/")) {
+        const fileName = decodeURIComponent(failedSource.split("Special:FilePath/")[1].split(/[?#]/)[0])
+          .replace(/\\.png$/i, "").replace(/[^a-z0-9_]/gi, "_").toLowerCase();
+        image.dataset.textureFallbackStage = "1";
+        image.src = MC_TEXTURE_BASE + "item/" + fileName + ".png";
+      } else if (failedSource.includes("assets.mcasset.cloud/")) {
+        image.dataset.textureFallbackStage = "2";
+        image.src = MC_TEXTURE_BASE + "item/barrier.png";
+      }
+    }, true);
     function makeTextureImage(path, alt, className) {
       const image = document.createElement("img");
       image.className = className || "minion-item-texture";
@@ -1310,8 +1330,15 @@
       if (upgrade.excludedMinions && upgrade.excludedMinions.includes(minionName)) return false;
       return true;
     }
+    const COMPACTOR_UPGRADE_NAMES = new Set(["Compactor","Super Compactor 3000","Dwarven Super Compactor"]);
     function isMinionUpgradeAtLimit(upgrade,activeSlot) {
-      if (!upgrade || !upgrade.maxPerMinion) return false;
+      if (!upgrade) return false;
+      if (COMPACTOR_UPGRADE_NAMES.has(upgrade.name)) {
+        return Object.entries(minionSlotSelections).some(([slot,name]) =>
+          slot.startsWith("Minion Upgrade") && slot !== activeSlot && COMPACTOR_UPGRADE_NAMES.has(name)
+        );
+      }
+      if (!upgrade.maxPerMinion) return false;
       const count = Object.entries(minionSlotSelections).filter(([slot,name]) =>
         slot.startsWith("Minion Upgrade") && slot !== activeSlot && name === upgrade.name
       ).length;
@@ -1319,6 +1346,7 @@
     }
     function getMinionUpgradeRestriction(upgrade) {
       if (!upgrade) return "";
+      if (COMPACTOR_UPGRADE_NAMES.has(upgrade.name)) return "Only one compactor upgrade can be equipped";
       if (upgrade.profileUnique) return "Coming Soon · Limited to one minion per profile";
       if (upgrade.maxPerMinion === 1) return "One per minion";
       if (upgrade.allowedMinions) return upgrade.allowedMinions.join(", ")+" Minion only";
@@ -1437,8 +1465,7 @@
       const nextTypes = {...minionTypesByName};
       const nextCatalog = [];
       records.forEach(record => {
-        const name = String(record.name || record.minionName || "").trim();
-        if (!name) return;
+        const name = String(record.name || record.minionName || "").trim();        if (!name) return;
         const normalized = {name, type:String(record.type || record.minionType || "").trim()};
         for (let tier = 1; tier <= 12; tier++) {
           const key = "t" + tier + "Speed";
@@ -1464,7 +1491,14 @@
       renderMinionPickerResults();
       updateMinionCost();
     }
+    function updateUniqueFarmingMinionsVisibility() {
+      const control = document.getElementById("unique-farming-minions-control");
+      const cornucopiaSelected = !!document.querySelector('input[name="minion-crystal"][value="cornucopia-crystal"]:checked');
+      const isFarmingMinion = minionTypesByName[selectedMinion] === "Farming";
+      if (control) control.hidden = !(cornucopiaSelected && isFarmingMinion);
+    }
     function updateMinionSpeed() {
+      updateUniqueFarmingMinionsVisibility();
       const tile = document.getElementById("minion-speed");
       if (!tile) return;
       const baseSeconds = Number.isFinite(selectedMinionSpeedSeconds) && selectedMinionSpeedSeconds > 0
@@ -1729,8 +1763,22 @@
             return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
           });
       if (activeMinionPicker.startsWith("Minion Upgrade")) {
-        // Keep usable upgrades first while retaining the catalog order within each group.
-        options.sort((a,b) => Number(!!a.disabled) - Number(!!b.disabled));
+        const compactorSelected = Object.entries(minionSlotSelections).some(([slot,name]) =>
+          slot.startsWith("Minion Upgrade") && COMPACTOR_UPGRADE_NAMES.has(name)
+        );
+        const preferredCompactors = ["Super Compactor 3000","Dwarven Super Compactor"];
+        // Keep usable upgrades first. Until a compactor is equipped, show the
+        // two requested compactor choices at the very top of the picker.
+        options.sort((a,b) => {
+          const disabledOrder = Number(!!a.disabled) - Number(!!b.disabled);
+          if (disabledOrder) return disabledOrder;
+          if (!compactorSelected) {
+            const aRank = preferredCompactors.indexOf(a.name);
+            const bRank = preferredCompactors.indexOf(b.name);
+            if (aRank !== bRank) return (aRank < 0 ? 2 : aRank) - (bRank < 0 ? 2 : bRank);
+          }
+          return MINION_UPGRADE_NAMES.indexOf(a.name) - MINION_UPGRADE_NAMES.indexOf(b.name);
+        });
       }
       if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
         options.unshift({name:"None",texture:null});
