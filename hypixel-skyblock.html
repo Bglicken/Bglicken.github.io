@@ -22,6 +22,12 @@
     .minion-cost-line { display:flex; justify-content:space-between; gap:12px; padding:5px 0; }
     .minion-cost-line + .minion-cost-line { border-top:1px solid var(--border-color,rgba(128,128,128,.2)); }
     .minion-cost-note { margin:7px 0 0; font-size:11px; color:var(--text-secondary,inherit); }
+    .minion-cost-category { border-top:1px solid var(--border-color,rgba(128,128,128,.2)); }
+    .minion-cost-category > summary { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 2px; cursor:pointer; font-size:12px; font-weight:700; list-style-position:inside; }
+    .minion-cost-category > summary strong { white-space:nowrap; font-size:12px; }
+    .minion-cost-category-items { padding:0 4px 8px 17px; }
+    .minion-cost-line small { display:block; color:var(--text-secondary,inherit); font-size:10px; margin-top:2px; }
+    .minion-cost-line strong { text-align:right; white-space:nowrap; }
     .minion-gui { width:355px; max-width:100%; box-sizing:border-box; margin:0 auto 26px; padding:3px; border:2px solid #555; outline:1px solid #333; background:#bcbcbc; color:#222; font-family:Arial,sans-serif; box-shadow:inset 0 0 0 2px #eee; }
     .minion-gui-title { height:27px; box-sizing:border-box; padding:3px 5px 4px; color:#242424; font:16px/19px Arial,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px #eee; }
     .minion-inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:repeat(6,34px); gap:2px; width:330px; max-width:100%; box-sizing:border-box; margin:0 auto; padding:2px; border:2px solid #555; background:#777; }
@@ -331,13 +337,24 @@
           <span class="data-status" id="minions-status" role="status">Minion data will be connected later.</span>
         </div>
       </div>
-      <section class="minion-cost" aria-label="Minion cost">
+      <section class="minion-cost" aria-label="Total minion cost">
         <button class="minion-cost-toggle" id="minion-cost-toggle" type="button" aria-expanded="false" aria-controls="minion-cost-breakdown">
-          <span>MINION COST</span><strong id="minion-cost-total">—</strong>
+          <span>TOTAL COST</span><strong id="minion-cost-total">—</strong>
         </button>
         <div class="minion-cost-breakdown" id="minion-cost-breakdown" hidden>
-          <div id="minion-cost-items"><div class="minion-cost-line"><span>No priced items selected</span><strong>—</strong></div></div>
-          <p class="minion-cost-note" id="minion-cost-note">Costs use Bazaar instant-buy prices. Market data must be loaded to show current prices.</p>
+          <details class="minion-cost-category" open>
+            <summary><span>Total One-Time Costs (Crystals)</span><strong id="minion-crystal-total">—</strong></summary>
+            <div class="minion-cost-category-items" id="minion-crystal-items"></div>
+          </details>
+          <details class="minion-cost-category">
+            <summary><span>Total Minion Crafting Costs</span><strong id="minion-crafting-total">Not calculated</strong></summary>
+            <div class="minion-cost-category-items" id="minion-crafting-items"><div class="minion-cost-line"><span>Minion recipe data</span><strong>Not connected yet</strong></div></div>
+          </details>
+          <details class="minion-cost-category">
+            <summary><span>Total Upgrades Costs</span><strong id="minion-upgrades-total">—</strong></summary>
+            <div class="minion-cost-category-items" id="minion-upgrades-items"></div>
+          </details>
+          <p class="minion-cost-note" id="minion-cost-note">Crystal prices use Auction House lowest BIN. Upgrade prices use the best available current market source.</p>
         </div>
       </section>
       <section class="minion-count-section" aria-labelledby="minion-count-heading">
@@ -1253,36 +1270,72 @@
     const minionPickerSearch = document.getElementById("minion-picker-search");
     const minionPickerResults = document.getElementById("minion-picker-results");
     const minionSlotSelections = {};
-    function getMinionShippingCost() {
-      const name = minionSlotSelections["Automated Shipping"];
-      if (!name) return null;
-      const ids = name === "Budget Hopper" ? ["BUDGET_HOPPER"] : ["ENCHANTED_HOPPER"];
-      const price = findTimeSackPrice(name, ids, "bazaar", "buy");
-      return { name, price };
+    const MINION_CRYSTAL_AH_ITEMS = [
+      { id:"farm-crystal", name:"Farm Crystal", aliases:["Farm Crystal"] },
+      { id:"woodcutting-crystal", name:"Woodcutting Crystal", aliases:["Woodcutting Crystal"] },
+      { id:"mithril-crystal", name:"Mithril Crystal", aliases:["Mithril Crystal"] },
+      { id:"winter-crystal", name:"Winter Crystal", aliases:["Winter Crystal"] },
+      { id:"cornucopia-crystal", name:"Cornucopia Crystal", aliases:["Cornucopia Crystal"] },
+      { id:"postcard", name:"Postcard", aliases:["Postcard"] }
+    ];
+    function findMinionAuctionPrice(names) {
+      const aliases = names.map(normalizeMarketName);
+      const match = auctionItems.find(item => {
+        const candidates = [item.name,item.id,item.productId,item.product_id].filter(Boolean).map(normalizeMarketName);
+        return aliases.some(alias => candidates.includes(alias));
+      });
+      const price = Number(match && match.lowestBin);
+      return Number.isFinite(price) && price > 0 ? price : null;
+    }
+    function getMinionMarketPrice(name) {
+      const auctionPrice = findMinionAuctionPrice([name]);
+      if (auctionPrice) return { price:auctionPrice, source:"Auction House lowest BIN" };
+      const ids = name === "Budget Hopper" ? ["BUDGET_HOPPER"] : name === "Enchanted Hopper" ? ["ENCHANTED_HOPPER"] : [];
+      const bazaarPrice = ids.length ? findTimeSackPrice(name, ids, "bazaar", "buy") : 0;
+      return bazaarPrice > 0 ? { price:bazaarPrice, source:"Bazaar instant-buy" } : { price:null, source:"" };
+    }
+    function renderMinionCostLines(target, rows, emptyText) {
+      target.innerHTML = rows.length ? rows.map(row =>
+        '<div class="minion-cost-line"><span>'+escapeHtml(row.label)+(row.detail ? '<small>'+escapeHtml(row.detail)+'</small>' : '')+'</span><strong>'+(row.price > 0 ? money(row.price) : 'Price unavailable')+'</strong></div>'
+      ).join("") : '<div class="minion-cost-line"><span>'+escapeHtml(emptyText)+'</span><strong>$0</strong></div>';
     }
     function updateMinionCost() {
       const total = document.getElementById("minion-cost-total");
-      const items = document.getElementById("minion-cost-items");
-      const note = document.getElementById("minion-cost-note");
-      const shipping = getMinionShippingCost();
       const countInput = document.getElementById("minion-count-input");
       const minionCount = Math.min(99, Math.max(1, Math.floor(Number(countInput && countInput.value) || 1)));
-      if (!shipping) {
-        total.textContent = "$0";
-        items.innerHTML = '<div class="minion-cost-line"><span>No priced items selected</span><strong>$0</strong></div><div class="minion-cost-line"><span>Configured minions</span><strong>'+minionCount+'</strong></div>';
-        note.textContent = bazaarDataLoaded ? "No automated shipping item selected. Other minion costs will be added later." : "Waiting for Bazaar data. Other minion costs will be added later.";
-        return;
-      }
-      if (!(shipping.price > 0)) {
-        total.textContent = "—";
-        items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+' · per minion</span><strong>Price unavailable</strong></div><div class="minion-cost-line"><span>Configured minions</span><strong>'+minionCount+'</strong></div>';
-        note.textContent = "Could not find a current Bazaar instant-buy price for this item; total cost cannot be calculated.";
-        return;
-      }
-      const totalCost = shipping.price * minionCount;
-      total.textContent = money(totalCost);
-      items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+' · per minion</span><strong>'+money(shipping.price)+'</strong></div><div class="minion-cost-line"><span>Configured minions</span><strong>'+minionCount+'</strong></div><div class="minion-cost-line"><span>Total</span><strong>'+money(totalCost)+'</strong></div>';
-      note.textContent = "Bazaar instant-buy price · "+minionCount+" item"+(minionCount === 1 ? "" : "s")+". Other minion costs will be added later.";
+      const selectedCrystals = Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked'))
+        .map(input => MINION_CRYSTAL_AH_ITEMS.find(crystal => crystal.id === input.value)).filter(Boolean);
+      const crystalRows = selectedCrystals.map(crystal => ({
+        label:crystal.name, price:findMinionAuctionPrice(crystal.aliases), detail:"One-time purchase · Auction House lowest BIN"
+      }));
+      const crystalKnown = crystalRows.every(row => row.price > 0);
+      const crystalTotal = crystalRows.reduce((sum,row) => sum + (row.price || 0),0);
+      document.getElementById("minion-crystal-total").textContent =
+        selectedCrystals.length ? (crystalKnown ? money(crystalTotal) : "Partially priced") : "$0";
+      renderMinionCostLines(document.getElementById("minion-crystal-items"),crystalRows,"No crystals selected");
+
+      // Recipe ingredients are not yet available in the minion database.
+      document.getElementById("minion-crafting-total").textContent = "Not calculated";
+      document.getElementById("minion-crafting-items").innerHTML =
+        '<div class="minion-cost-line"><span>Selected minion crafting recipe<small>Recipe ingredient and quantity data has not been connected yet.</small></span><strong>Not calculated</strong></div>';
+
+      const upgradeRows = Object.entries(minionSlotSelections).map(([slot,name]) => {
+        const market = getMinionMarketPrice(name);
+        const perMinion = market.price;
+        return { label:name+" · "+slot, price:perMinion ? perMinion * minionCount : null,
+          detail:(perMinion ? money(perMinion)+" each · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+market.source : "Market price unavailable") };
+      });
+      const upgradesKnown = upgradeRows.every(row => row.price > 0);
+      const upgradesTotal = upgradeRows.reduce((sum,row) => sum + (row.price || 0),0);
+      document.getElementById("minion-upgrades-total").textContent =
+        upgradeRows.length ? (upgradesKnown ? money(upgradesTotal) : "Partially priced") : "$0";
+      renderMinionCostLines(document.getElementById("minion-upgrades-items"),upgradeRows,"No upgrades selected");
+
+      const knownTotal = crystalTotal + upgradesTotal;
+      const allPriced = crystalKnown && upgradeRows.every(row => row.price > 0);
+      total.textContent = allPriced ? money(knownTotal) : (knownTotal > 0 ? money(knownTotal)+"+" : "—");
+      document.getElementById("minion-cost-note").textContent =
+        "The total includes priced crystals and selected equipment. Crystals are counted once; upgrades are counted per configured minion ("+minionCount+"). Minion crafting costs remain unavailable until recipe data is connected. A + indicates unpriced items are excluded.";
     }
     document.getElementById("minion-cost-toggle").addEventListener("click", () => {
       const button = document.getElementById("minion-cost-toggle");
@@ -1323,9 +1376,11 @@
           if (otherCheckbox) otherCheckbox.checked = false;
         }
         updateMinionSpeed();
+        updateMinionCost();
       });
     });
     updateMinionSpeed();
+    updateMinionCost();
     function openMinionPicker(type) {
       activeMinionPicker = type;
       document.getElementById("minion-picker-title").textContent = type === "minion" ? "Choose a minion" : "Choose " + type;
