@@ -1124,6 +1124,7 @@
       activeMinionPicker = type;
       document.getElementById("minion-picker-title").textContent = type === "minion" ? "Choose a minion" : "Choose " + type;
       minionPicker.hidden = false;
+      minionPickerSearch.hidden = false;
       minionPickerSearch.value = "";
       renderMinionPickerResults();
       minionPickerSearch.focus();
