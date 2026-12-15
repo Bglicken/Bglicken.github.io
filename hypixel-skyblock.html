@@ -1394,14 +1394,14 @@
     function getMinionStorage(name) { return MINION_STORAGES.find(item => item.name === name) || null; }
     function minionItemTexture(name) {
       const key = name.toLowerCase();
-      if (getMinionStorage(name)) return "https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png";
+      if (getMinionStorage(name)) return "https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png";
       const fuel = MINION_FUELS.find(item => item.name.toLowerCase() === key);
       if (fuel) return fuel.texture;
       const upgrade = MINION_UPGRADES.find(item => item.name.toLowerCase() === key);
       if (upgrade) return minionWikiTexture(upgrade.name.replace(/ /g,"_"));
       const known = {
         "golden hopper":minionWikiTexture("Golden_Hopper"),"enchanted golden hopper":minionWikiTexture("Enchanted_Golden_Hopper"),"budget hopper":minionWikiTexture("Golden_Hopper"),"enchanted hopper":minionWikiTexture("Enchanted_Golden_Hopper"),"perfect hopper":"item/hopper.png",
-        "small storage":"https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png","medium storage":"https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png","large storage":"https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png","xxl storage":"https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/chest.png"
+        "small storage":"https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png","medium storage":"https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png","large storage":"https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png","xxl storage":"https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png"
       };
       return known[key] || "item/chest.png";
     }
