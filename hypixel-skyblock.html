@@ -136,8 +136,8 @@
       cursor:pointer; z-index:2;
     }
     .minion-crystal-toggle { width:28px; height:32px; flex:0 0 28px; display:flex; align-items:center; justify-content:center; opacity:.42; filter:grayscale(.45); transition:opacity .15s,filter .15s,transform .15s; }
-    .minion-crystal-toggle img { width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }
-    .minion-crystal-option input:checked + .minion-crystal-toggle { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.7)); transform:translateY(-1px); }
+    .minion-crystal-toggle img { width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }\n    .minion-crystal-toggle .torch-on { display:none; }\n    .minion-crystal-option input:checked + .minion-crystal-toggle .torch-off { display:none; }\n    .minion-crystal-option input:checked + .minion-crystal-toggle .torch-on { display:block; }\n    .minion-crystal-option input:not(:checked) + .minion-crystal-toggle .torch-off { display:block; }
+    .minion-crystal-option input:checked + .minion-crystal-toggle { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.7)); transform:translateY(-1px); }\n    .minion-cell.calculate { padding:0; }\n    .minion-cell.calculate img { display:block; width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }\n    .minion-cell.calculate .calculate-torch-on { display:none; }\n    .minion-cell.calculate.is-lit .calculate-torch-off { display:none; }\n    .minion-cell.calculate.is-lit .calculate-torch-on { display:block; }
     .minion-crystal-option input:focus-visible + .minion-crystal-toggle { outline:2px solid var(--accent-color,#3978d4); outline-offset:2px; }
   </style>
 \n</head>
@@ -499,7 +499,7 @@
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:6;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:7;grid-row:6"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:8;grid-row:6"></div>
-          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6">✓</button>
+          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6"><img class="calculate-torch-off" src="assets/minion/redstone-torch-off.svg" alt=""><img class="calculate-torch-on" src="assets/minion/redstone-torch-on.svg" alt=""></button>
         </div>
         <div class="minion-picker" id="minion-picker" hidden>
           <div class="minion-picker-heading"><span id="minion-picker-title">Select an option</span><button class="minion-picker-close" id="minion-picker-close" type="button" aria-label="Close picker">×</button></div>
@@ -510,7 +510,7 @@
       <details class="minion-crystals">
         <summary>Minion Crystals</summary>
         <div class="minion-crystal-options" aria-label="Available minion crystals">
-          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="farm-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
+          <label class="minion-crystal-option"><span>Farm Crystal (+10% Speed - Farming)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="farm-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="assets/minion/redstone-torch-off.svg" alt=""><img class="torch-on" src="assets/minion/redstone-torch-on.svg" alt=""></span></label>
           <label class="minion-crystal-option"><span>Woodcutting Crystal (+10% Speed - Foraging)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="woodcutting-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
           <label class="minion-crystal-option"><span>Mithril Crystal (+10% Speed - Mining)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="mithril-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
           <label class="minion-crystal-option"><span>Winter Crystal (+5% Speed - Snow and Ice)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="winter-crystal"><span class="minion-crystal-toggle" aria-hidden="true"><img src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
@@ -1275,7 +1275,7 @@
       "Sugar Cane":"Sugar_Cane","Nether Wart":"Nether_Wart","Cocoa Beans":"Cocoa_Beans","Chicken":"Raw_Chicken","Cow":"Raw_Beef","Pig":"Raw_Porkchop","Sheep":"Mutton","Rabbit":"Raw_Rabbit",
       "Lily Pad":"Lily_Pad","Flower":"Flower","Sunflower":"Sunflower",
       "Fishing":"Raw_Fish","Clay":"Clay","Snow":"Snow_Block","Ice":"Ice","Coal":"Coal","Iron":"Iron_Ingot","Gold":"Gold_Ingot","Diamond":"Diamond","Emerald":"Emerald","Redstone":"Redstone","Lapis":"Lapis_Lazuli","Quartz":"Nether_Quartz","Obsidian":"Obsidian","Gravel":"Gravel","Sand":"Sand","End Stone":"End_Stone","Mycelium":"Mycelium","Red Sand":"Red_Sand","Hard Stone":"Hard_Stone","Glowstone":"Glowstone_Dust",
-      "Enderman":"Ender_Pearl","Spider":"Spider_Eye","Cave Spider":"Spider_Eye","Slime":"Slimeball","Blaze":"Blaze_Rod","Magma Cube":"Magma_Cream","Ghast":"Ghast_Tear","Zombie":"Rotten_Flesh","Skeleton":"Bone","Revenant":"Revenant_Flesh","Tarantula":"Tarantula_Web","Voidling":"Null_Sphere","Inferno":"Inferno_Vertex","Vampire":"Riftstalker_Blood",
+      "Enderman":"Ender_Pearl","Spider":"Spider_Eye","Cave Spider":"Spider_Eye","Slime":"Slimeball","Blaze":"Blaze_Rod","Magma Cube":"Magma_Cream","Ghast":"Ghast_Tear","Zombie":"Rotten_Flesh","Skeleton":"Bone","Revenant":"Revenant_Flesh","Tarantula":"Tarantula_Web","Voidling":"Null_Sphere","Inferno":"Inferno_Vertex","Vampire":"assets/minion/riftstalker-blood.svg",
       "Mithril":"Mithril","Gemstone":"Rough_Ruby_Gemstone","Mutton":"Mutton"
     };
     function minionDropTexture(name) {
@@ -1945,7 +1945,7 @@
           if (!storage) return;
           minionSlotSelections["Minion Storage"] = name;
           const storageSlot = document.querySelector('[data-picker="Minion Storage"]');
-          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("item/chest.png")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
+          storageSlot.innerHTML = '<span class="minion-storage-icon-wrap"><img src="'+minionTexture("assets/minion/chest.svg")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';
           storageSlot.classList.add("filled");
           storageSlot.title = "Minion Storage: "+name+" · "+storage.slots+" slots";
           storageSlot.setAttribute("aria-label",storageSlot.title+". Click to change.");
