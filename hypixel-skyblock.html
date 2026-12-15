@@ -43,8 +43,11 @@
     .minion-cell.arrow { overflow:hidden; }
     .minion-cell.arrow img { display:block; width:27px; height:27px; object-fit:contain; image-rendering:pixelated; transform:rotate(45deg); filter:drop-shadow(1px 1px 0 #222); }
     .minion-cell.arrow.arrow-left img { transform:scaleX(-1) rotate(45deg); }
-    :root[data-theme="dark"] .minion-count-control input { color:#f1f5f9; }
-    @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .minion-count-control input { color:#f1f5f9; } }
+    :root[data-theme="dark"] .minion-count-control input,
+    @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .minion-count-control input { color:#182332 !important; -webkit-text-fill-color:#182332 !important; opacity:1 !important; } }
+    :root[data-theme="dark"] .minion-count-control input { color:#182332 !important; -webkit-text-fill-color:#182332 !important; opacity:1 !important; }
+    :root[data-theme="dark"] .minion-count-control input:-webkit-autofill,
+    @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) .minion-count-control input:-webkit-autofill { -webkit-text-fill-color:#182332 !important; } }
     .minion-cell.minion-icon-cell { cursor:pointer; }
     .minion-item-texture { width:25px; height:25px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(1px 1px 0 #222); }
     .minion-picker-option { display:flex; align-items:center; gap:7px; }
