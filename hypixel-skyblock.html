@@ -22,7 +22,7 @@
     .minion-cell.selectable:hover, .minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.18); }
     .minion-cell.arrow { background:#777; font-size:clamp(21px,4vw,31px); color:#e6e6e6; }
     .minion-cell.minion-icon-cell { background:#777; }
-    .minion-cell.minion-icon-cell span { display:block; padding:2px; background:#b6b6b6; border:2px solid #eee #555 #555 #eee; font-size:clamp(22px,4.5vw,36px); }
+    .minion-cell.minion-icon-cell span { display:block; padding:2px; background:#b6b6b6; border:2px solid; border-color:#eee #555 #555 #eee; font-size:clamp(22px,4.5vw,36px); }
     .minion-cell.upgrade-slot { grid-column:2; background:#777; font-size:clamp(17px,3vw,24px); }
     .minion-cell.calculate { grid-column:9; grid-row:6; background:#303030; color:#ddd; font-size:clamp(18px,3vw,25px); }
     .minion-cell.calculate::after { content:""; position:absolute; inset:3px; border:1px solid #666; pointer-events:none; }
@@ -297,15 +297,60 @@
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
         <div class="minion-inventory-grid" aria-label="Minion configuration inventory">
-          <button class="minion-cell empty" type="button" aria-label="Fuel slot: choose fuel" title="Fuel" data-picker="Fuel" style="grid-column:2;grid-row:1"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:1"> </button>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Fuel" aria-label="Fuel: choose item" title="Fuel" style="grid-column:2;grid-row:1"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:1"> </button>
           <button class="minion-cell arrow" id="minion-tier-down" type="button" aria-label="Decrease minion tier" title="Decrease tier" style="grid-column:4;grid-row:1">◀</button>
           <button class="minion-cell minion-icon-cell selectable" id="minion-select" type="button" aria-label="Select minion" title="Choose minion" style="grid-column:5;grid-row:1"><span id="minion-icon">🪨</span></button>
           <button class="minion-cell arrow" id="minion-tier-up" type="button" aria-label="Increase minion tier" title="Increase tier" style="grid-column:6;grid-row:1">▶</button>
-          <button class="minion-cell empty" type="button" aria-label="Minion upgrade slot one" title="Minion Upgrade I" data-picker="Minion Upgrade I" style="grid-column:2;grid-row:2"> </button>
-          <button class="minion-cell empty" type="button" aria-label="Minion upgrade slot two" title="Minion Upgrade II" data-picker="Minion Upgrade II" style="grid-column:2;grid-row:3"> </button>
-          <button class="minion-cell empty" type="button" aria-label="Automated shipping slot" title="Automated Shipping" data-picker="Automated Shipping" style="grid-column:2;grid-row:4"> </button>
-          <button class="minion-cell empty" type="button" aria-label="Minion storage slot" title="Storage" data-picker="Storage" style="grid-column:2;grid-row:5"> </button>
-          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate">▧</button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:1"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:1"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:1"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:2"> </button>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade I" aria-label="Minion Upgrade I: choose item" title="Minion Upgrade I" style="grid-column:2;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:2"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:3"> </button>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Minion Upgrade II" aria-label="Minion Upgrade II: choose item" title="Minion Upgrade II" style="grid-column:2;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:3"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:4"> </button>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Automated Shipping" aria-label="Automated Shipping: choose item" title="Automated Shipping" style="grid-column:2;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:4"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:5"> </button>
+          <button class="minion-cell empty selectable upgrade-slot" type="button" data-picker="Storage" aria-label="Storage: choose item" title="Storage" style="grid-column:2;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:9;grid-row:5"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:1;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:2;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:3;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:4;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:5;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:6;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:7;grid-row:6"> </button>
+          <button class="minion-cell empty" type="button" disabled aria-hidden="true" style="grid-column:8;grid-row:6"> </button>
+          <button class="minion-cell calculate" id="minion-calculate" type="button" aria-label="Calculate minion setup" title="Calculate" style="grid-column:9;grid-row:6">▧</button>
         </div>
         <div class="minion-picker" id="minion-picker" hidden>
           <div class="minion-picker-heading"><span id="minion-picker-title">Select an option</span><button class="minion-picker-close" id="minion-picker-close" type="button" aria-label="Close picker">×</button></div>
@@ -1108,7 +1153,7 @@
       } else {
         minionSlotSelections[activeMinionPicker] = name;
         const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
-        slot.textContent = name;
+        slot.textContent = "📦";
         slot.classList.add("filled");
         slot.title = activeMinionPicker + ": " + name;
         slot.setAttribute("aria-label",slot.title+". Click to change.");
