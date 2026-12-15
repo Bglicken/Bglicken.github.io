@@ -41,6 +41,11 @@
     .minion-picker-option img { width:22px; height:22px; object-fit:contain; image-rendering:pixelated; flex:0 0 22px; }
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 13px Arial,sans-serif; text-shadow:1px 1px #005500; }
+    .minion-count-section { width:355px; max-width:100%; margin:0 auto 14px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-radius:8px; background:var(--card-bg,rgba(128,128,128,.05)); box-sizing:border-box; }
+    .minion-count-label { display:block; margin-bottom:9px; font-size:11px; font-weight:800; letter-spacing:.08em; }
+    .minion-count-control { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; }
+    .minion-count-control input { width:88px; padding:7px 9px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:5px; background:var(--input-bg,var(--card-bg,#fff)); color:var(--text-primary,inherit); font:inherit; text-align:right; }
+    .minion-count-help { margin:8px 0 0; color:var(--text-secondary,inherit); font-size:10px; line-height:1.45; }
     .minion-crystals { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
     .minion-crystals summary { cursor:pointer; padding:10px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); font-size:13px; font-weight:700; }
     .minion-crystal-options { display:grid; gap:0; padding:5px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-top:0; background:var(--card-bg,rgba(128,128,128,.04)); }
@@ -334,6 +339,14 @@
           <div id="minion-cost-items"><div class="minion-cost-line"><span>No priced items selected</span><strong>—</strong></div></div>
           <p class="minion-cost-note" id="minion-cost-note">Costs use Bazaar instant-buy prices. Market data must be loaded to show current prices.</p>
         </div>
+      </section>
+      <section class="minion-count-section" aria-labelledby="minion-count-heading">
+        <label class="minion-count-label" id="minion-count-heading" for="minion-count-input">NUMBER OF MINIONS</label>
+        <div class="minion-count-control">
+          <span>Unique Farming Minions</span>
+          <input id="minion-count-input" type="number" min="0" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
+        </div>
+        <p class="minion-count-help" id="minion-count-help">Enter the number of unique Farming Minion types placed on your island. This count is used for the Cornucopia Crystal bonus.</p>
       </section>
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
@@ -1212,7 +1225,13 @@
         .reduce((total, checkbox) => {
           const crystal = MINION_CRYSTAL_BONUSES[checkbox.value];
           if (!crystal) return total;
-          return total + ((crystal.type === "All" || crystal.type === type) ? crystal.bonus : 0);
+          if (crystal.type !== "All" && crystal.type !== type) return total;
+          if (checkbox.value === "cornucopia-crystal") {
+            const countInput = document.getElementById("minion-count-input");
+            const uniqueFarmingMinions = Math.max(0, Math.floor(Number(countInput && countInput.value) || 0));
+            return total + crystal.bonus + (uniqueFarmingMinions * 0.01);
+          }
+          return total + crystal.bonus;
         }, 0);
     }
     function updateMinionSpeed() {
@@ -1279,6 +1298,8 @@
       document.getElementById("minion-select").setAttribute("aria-label","Selected minion: "+selectedMinion+". Click to change.");
       updateMinionSpeed();
     }
+    const minionCountInput = document.getElementById("minion-count-input");
+    if (minionCountInput) minionCountInput.addEventListener("input", updateMinionSpeed);
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
       checkbox.addEventListener("change", () => {
         // Farm Crystal and Cornucopia Crystal are mutually exclusive.
