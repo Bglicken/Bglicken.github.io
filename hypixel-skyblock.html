@@ -1280,7 +1280,15 @@
       updateMinionSpeed();
     }
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
-      checkbox.addEventListener("change", updateMinionSpeed);
+      checkbox.addEventListener("change", () => {
+        // Farm Crystal and Cornucopia Crystal are mutually exclusive.
+        if (checkbox.checked && (checkbox.value === "farm-crystal" || checkbox.value === "cornucopia-crystal")) {
+          const otherValue = checkbox.value === "farm-crystal" ? "cornucopia-crystal" : "farm-crystal";
+          const otherCheckbox = document.querySelector('input[name="minion-crystal"][value="' + otherValue + '"]');
+          if (otherCheckbox) otherCheckbox.checked = false;
+        }
+        updateMinionSpeed();
+      });
     });
     updateMinionSpeed();
     function openMinionPicker(type) {
