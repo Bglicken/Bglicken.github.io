@@ -1,0 +1,250 @@
+/**
+ * Hypixel market-data collector.
+ * Runs once per minute via Cloudflare Cron Triggers.
+ * The browser never calls Hypixel; this Worker publishes snapshots to GitHub.
+ */
+const API = "https://api.hypixel.net/v2/skyblock";
+const GH_API = "https://api.github.com/repos";
+
+export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runCollection(env));
+  },
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/health") {
+      return Response.json({ ok: true, service: "hypixel-market-collector", schedule: "every minute" });
+    }
+    if (url.pathname === "/run" && request.method === "POST") {
+      const supplied = request.headers.get("Authorization");
+      if (!env.RUN_SECRET || supplied !== "Bearer " + env.RUN_SECRET) {
+        return new Response("Unauthorized", { status: 401 });
+      }
+      await runCollection(env);
+      return Response.json({ ok: true, completedAt: new Date().toISOString() });
+    }
+    return new Response("Not found", { status: 404 });
+  }
+};
+
+async function runCollection(env) {
+  validateEnv(env);
+  const started = new Date().toISOString();
+  console.log("Starting market collection", started);
+  const results = await Promise.allSettled([
+    updateAuction(env),
+    updateBazaar(env)
+  ]);
+  const errors = results.filter(x => x.status === "rejected").map(x => String(x.reason));
+  if (errors.length) {
+    console.error("One or more market feeds failed", errors);
+    throw new Error(errors.join(" | "));
+  }
+  console.log("Market collection completed", new Date().toISOString());
+}
+
+function validateEnv(env) {
+  for (const key of ["GH_TOKEN", "GH_OWNER", "GH_REPO", "GH_BRANCH", "STATE"]) {
+    if (!env[key]) throw new Error("Missing Worker configuration: " + key);
+  }
+}
+
+async function hypixelJson(url) {
+  let last;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": "BglickenHypixelDashboard/2.0", "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error("Hypixel HTTP " + response.status);
+      const data = await response.json();
+      if (data.success !== true) throw new Error("Hypixel API returned success=false");
+      return data;
+    } catch (error) {
+      last = error;
+      if (attempt < 4) await sleep(attempt * 750);
+    }
+  }
+  throw last;
+}
+
+async function updateAuction(env) {
+  const first = await hypixelJson(API + "/auctions?page=0");
+  const generation = String(first.lastUpdated || "");
+  const pageCount = Number(first.totalPages);
+  const totalAuctions = Number(first.totalAuctions);
+  if (!generation || !Number.isInteger(pageCount) || pageCount < 1 || !Number.isFinite(totalAuctions)) {
+    throw new Error("Auction page 0 metadata was invalid");
+  }
+
+  const previousGeneration = await env.STATE.get("auction-generation");
+  if (previousGeneration === generation) {
+    console.log("Auction generation unchanged; skipping full snapshot", generation);
+    return;
+  }
+
+  const pages = new Array(pageCount);
+  pages[0] = first;
+  const concurrency = 8;
+  for (let start = 1; start < pageCount; start += concurrency) {
+    const batch = [];
+    for (let page = start; page < Math.min(start + concurrency, pageCount); page++) {
+      batch.push((async () => {
+        const data = await hypixelJson(API + "/auctions?page=" + page);
+        if (Number(data.page) !== page || Number(data.totalPages) !== pageCount) {
+          throw new Error("Auction page metadata mismatch on page " + page);
+        }
+        if (data.totalAuctions != null && Number(data.totalAuctions) !== totalAuctions) {
+          throw new Error("Auction listing total mismatch on page " + page);
+        }
+        pages[page] = data;
+      })());
+    }
+    await Promise.all(batch);
+  }
+
+  let rawCount = 0;
+  const grouped = new Map();
+  for (let page = 0; page < pages.length; page++) {
+    const data = pages[page];
+    if (!data || !Array.isArray(data.auctions)) throw new Error("Missing auction page " + page);
+    rawCount += data.auctions.length;
+    for (const listing of data.auctions) {
+      if (!listing || listing.bin !== true) continue;
+      const name = String(listing.item_name || "").trim();
+      const price = Number(listing.starting_bid);
+      if (!name || !Number.isFinite(price) || price <= 0) continue;
+      const current = grouped.get(name) || { name, lowestBin: price, auctionCount: 0 };
+      current.lowestBin = Math.min(current.lowestBin, price);
+      current.auctionCount++;
+      grouped.set(name, current);
+    }
+  }
+
+  const finalFirst = await hypixelJson(API + "/auctions?page=0");
+  if (String(finalFirst.lastUpdated) !== generation ||
+      Number(finalFirst.totalPages) !== pageCount ||
+      Number(finalFirst.totalAuctions) !== totalAuctions) {
+    throw new Error("Auction generation changed while collecting; snapshot discarded");
+  }
+  if (rawCount !== totalAuctions) {
+    throw new Error("Incomplete auction snapshot: collected " + rawCount + " of " + totalAuctions);
+  }
+  if (!grouped.size) throw new Error("Auction snapshot contained no BIN listings");
+
+  const collectedAt = new Date().toISOString();
+  const payload = {
+    success: true,
+    auction: [...grouped.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    count: grouped.size,
+    lastAuctionUpdate: collectedAt,
+    hypixelLastUpdated: Number(generation),
+    source: "Hypixel SkyBlock Auction House"
+  };
+  await publishJson(env, "data/auction.json", payload, "auction");
+  await env.STATE.put("auction-generation", generation);
+  console.log("Published auction snapshot", { generation, pageCount, rawCount, uniqueItems: grouped.size });
+}
+
+async function updateBazaar(env) {
+  const data = await hypixelJson(API + "/bazaar");
+  if (!data.products || typeof data.products !== "object" || !Object.keys(data.products).length) {
+    throw new Error("Bazaar response was empty or invalid");
+  }
+  const products = [];
+  for (const [id, product] of Object.entries(data.products)) {
+    const q = product && product.quick_status;
+    if (!q) throw new Error("Bazaar quick_status missing for " + id);
+    const buyPrice = Number(q.buyPrice);
+    const sellPrice = Number(q.sellPrice);
+    const sellMovingWeek = Number(q.sellMovingWeek);
+    const buyMovingWeek = Number(q.buyMovingWeek);
+    if (![buyPrice, sellPrice, sellMovingWeek, buyMovingWeek].every(Number.isFinite)) {
+      throw new Error("Invalid Bazaar values for " + id);
+    }
+    products.push({
+      name: id.replaceAll("_", " "),
+      productId: id,
+      buyPrice,
+      sellPrice,
+      spread: buyPrice - sellPrice,
+      sellMovingWeek,
+      buyMovingWeek
+    });
+  }
+  products.sort((a, b) => a.name.localeCompare(b.name));
+  const payload = {
+    success: true,
+    products,
+    count: products.length,
+    lastBazaarUpdate: new Date().toISOString(),
+    source: "Hypixel SkyBlock Bazaar"
+  };
+  await publishJson(env, "data/bazaar.json", payload, "bazaar");
+  console.log("Published Bazaar snapshot", products.length);
+}
+
+async function publishJson(env, path, payload, key) {
+  const body = JSON.stringify(payload) + "\n";
+  const digest = await sha256(body);
+  if (await env.STATE.get(key + "-digest") === digest) {
+    console.log(path + " unchanged; GitHub commit skipped");
+    return;
+  }
+
+  const apiUrl = GH_API + "/" + env.GH_OWNER + "/" + env.GH_REPO + "/contents/" + path;
+  const headers = githubHeaders(env);
+  let sha = await env.STATE.get(key + "-blob-sha");
+  if (!sha) {
+    const existing = await fetch(apiUrl + "?ref=" + encodeURIComponent(env.GH_BRANCH), { headers });
+    if (existing.status === 200) {
+      const file = await existing.json();
+      sha = file.sha;
+    } else if (existing.status !== 404) {
+      throw new Error("GitHub read failed for " + path + ": HTTP " + existing.status + " " + await existing.text());
+    }
+  }
+
+  const content = bytesToBase64(new TextEncoder().encode(body));
+  const response = await fetch(apiUrl, {
+    method: "PUT",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: "Update Hypixel " + (key === "auction" ? "Auction House" : "Bazaar") + " data",
+      content,
+      branch: env.GH_BRANCH,
+      ...(sha ? { sha } : {})
+    })
+  });
+  if (!response.ok) {
+    throw new Error("GitHub publish failed for " + path + ": HTTP " + response.status + " " + await response.text());
+  }
+  const result = await response.json();
+  if (!result.content || !result.content.sha) throw new Error("GitHub did not return a content SHA for " + path);
+  await env.STATE.put(key + "-blob-sha", result.content.sha);
+  await env.STATE.put(key + "-digest", digest);
+  await env.STATE.put(key + "-published-at", new Date().toISOString());
+  console.log("Published", path, "commit", result.commit && result.commit.sha);
+}
+
+function githubHeaders(env) {
+  return {
+    "Authorization": "Bearer " + env.GH_TOKEN,
+    "Accept": "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "Bglicken-Hypixel-Collector"
+  };
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+function bytesToBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
