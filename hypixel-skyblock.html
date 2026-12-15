@@ -78,7 +78,9 @@
     .minion-picker-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:6px; font-size:12px; font-weight:700; }
     .minion-picker-close { border:1px solid #555; background:#777; color:#fff; font-size:16px; cursor:pointer; }
     .minion-picker-search { width:100%; box-sizing:border-box; padding:7px 8px; border:2px solid; border-color:#555 #eee #eee #555; border-radius:0; background:#fff; color:#222; font:12px Arial,sans-serif; }
-    .minion-picker-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; max-height:160px; overflow:auto; margin-top:7px; }
+    .minion-picker-results { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; max-height:160px; overflow-y:auto; overflow-x:hidden; margin-top:7px; min-width:0; }
+    .minion-picker-results.fuel-picker-results { grid-template-columns:minmax(0,1fr); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
+    .minion-picker-results .minion-picker-option { min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; }
     .minion-picker-option { padding:6px 7px; border:2px solid; border-color:#eee #555 #555 #eee; border-radius:0; background:#777; color:#fff; text-align:left; cursor:pointer; font:11px Arial,sans-serif; }
     .minion-picker-option:hover { background:#555; }
     .minion-picker-option:disabled { opacity:.45; cursor:not-allowed; }
@@ -1218,7 +1220,7 @@
       {name:"Charcoal",durationHours:0.5,boost:0.05,market:"auction",ids:["CHARCOAL"],texture:minionWikiTexture("Charcoal","aa973")},
       {name:"Block of Coal",durationHours:5,boost:0.05,market:"auction",ids:["COAL_BLOCK","BLOCK_OF_COAL"],texture:minionWikiTexture("Block_of_Coal","eaa75")},
       {name:"Enchanted Bread",durationHours:12,boost:0.05,market:"bazaar",ids:["ENCHANTED_BREAD"],texture:minionWikiTexture("Enchanted_Bread","f9561")},
-      {name:"Enchanted Coal",durationHours:24,boost:0.10,market:"bazaar",ids:["ENCHANTED_COAL"],texture:minionWikiTexture("Enchanted_Coal")},
+      {name:"Enchanted Coal",durationHours:24,boost:0.10,market:"bazaar",ids:["ENCHANTED_COAL"],texture:minionWikiTexture("Enchanted_Coal","b9481")},
       {name:"Enchanted Charcoal",durationHours:36,boost:0.20,market:"bazaar",ids:["ENCHANTED_CHARCOAL"],texture:minionWikiTexture("Enchanted_Charcoal","fa68a")},
       {name:"Solar Panel",durationHours:null,boost:0.25,market:"bazaar",ids:["SOLAR_PANEL"],texture:minionWikiTexture("Enchanted_Daylight_Detector","0c1b1"),note:"Only works during daytime while your island is loaded."},
       {name:"Enchanted Lava Bucket",durationHours:null,boost:0.25,market:"bazaar",ids:["ENCHANTED_LAVA_BUCKET"],texture:minionWikiTexture("Enchanted_Lava_Bucket","e5c9c")},
@@ -1533,6 +1535,7 @@
       minionPickerSearch.focus();
     }
     function renderMinionPickerResults() {
+      minionPickerResults.classList.toggle("fuel-picker-results", activeMinionPicker === "Fuel Upgrade");
       const query = minionPickerSearch.value.trim().toLowerCase();
       const options = activeMinionPicker === "minion"
         ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1]}))
