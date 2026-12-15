@@ -259,8 +259,38 @@
     </section>
 
     <section class="dashboard-view" id="view-minions" hidden>
-      <div class="dashboard-section-heading"><div><p class="eyebrow">MINION TRACKER</p><h2>Minions</h2></div></div>
-      <div class="dashboard-placeholder"><h3>Minion tracker coming soon</h3><p>This section will provide a place to compare minion setups, resource production, and estimated earnings.</p></div>
+      <div class="dashboard-section-heading">
+        <div>
+          <p class="eyebrow">MINION DATABASE</p>
+          <h2>Minions</h2>
+          <span class="data-status" id="minions-status" role="status">Minion data will be connected later.</span>
+        </div>
+      </div>
+      <div class="market-summary">
+        <article class="market-stat">
+          <span class="stat-label">Unique minions tracked</span>
+          <strong id="minions-count">—</strong>
+        </article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="market-table-heading">
+          <div>
+            <h3>SkyBlock minions</h3>
+            <p class="placeholder">A complete list of unique minions and their maximum tiers.</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="market-table">
+            <thead>
+              <tr><th>Minion</th><th>Maximum tier</th></tr>
+            </thead>
+            <tbody id="minions-table-body">
+              <tr><td colspan="2" class="table-message">Minion data will appear here once the Apps Script connection is added.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-footnote">This section is a display shell for now. It does not fetch data or run as part of Refresh All Data.</p>
+      </div>
     </section>
 
     <section class="dashboard-view" id="view-investments" hidden>
