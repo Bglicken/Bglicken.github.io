@@ -891,3 +891,32 @@ h1, h2, h3, h4, h5, h6,
     white-space: nowrap;
   }
 }
+
+
+/* Dashboard overview: pair related tracked counts and AH listing counts. */
+.dashboard-overview-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dashboard-dual-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+.dashboard-dual-values > div { min-width: 0; }
+.dashboard-value-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.dashboard-dual-values strong {
+  display: block;
+  font: 700 clamp(20px, 2.6vw, 29px) "Manrope", sans-serif;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .dashboard-overview-stats { grid-template-columns: 1fr; }
+}
