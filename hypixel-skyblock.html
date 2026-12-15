@@ -136,8 +136,17 @@
       cursor:pointer; z-index:2;
     }
     .minion-crystal-toggle { width:28px; height:32px; flex:0 0 28px; display:flex; align-items:center; justify-content:center; opacity:.42; filter:grayscale(.45); transition:opacity .15s,filter .15s,transform .15s; }
-    .minion-crystal-toggle img { width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }\n    .minion-crystal-toggle .torch-on { display:none; }\n    .minion-crystal-option input:checked + .minion-crystal-toggle .torch-off { display:none; }\n    .minion-crystal-option input:checked + .minion-crystal-toggle .torch-on { display:block; }\n    .minion-crystal-option input:not(:checked) + .minion-crystal-toggle .torch-off { display:block; }
-    .minion-crystal-option input:checked + .minion-crystal-toggle { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.7)); transform:translateY(-1px); }\n    .minion-cell.calculate { padding:0; }\n    .minion-cell.calculate img { display:block; width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }\n    .minion-cell.calculate .calculate-torch-on { display:none; }\n    .minion-cell.calculate.is-lit .calculate-torch-off { display:none; }\n    .minion-cell.calculate.is-lit .calculate-torch-on { display:block; }
+    .minion-crystal-toggle img { width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }
+    .minion-crystal-toggle .torch-on { display:none; }
+    .minion-crystal-option input:checked + .minion-crystal-toggle .torch-off { display:none; }
+    .minion-crystal-option input:checked + .minion-crystal-toggle .torch-on { display:block; }
+    .minion-crystal-option input:not(:checked) + .minion-crystal-toggle .torch-off { display:block; }
+    .minion-crystal-option input:checked + .minion-crystal-toggle { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.7)); transform:translateY(-1px); }
+    .minion-cell.calculate { padding:0; }
+    .minion-cell.calculate img { display:block; width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }
+    .minion-cell.calculate .calculate-torch-on { display:none; }
+    .minion-cell.calculate.is-lit .calculate-torch-off { display:none; }
+    .minion-cell.calculate.is-lit .calculate-torch-on { display:block; }
     .minion-crystal-option input:focus-visible + .minion-crystal-toggle { outline:2px solid var(--accent-color,#3978d4); outline-offset:2px; }
   </style>
 \n</head>
@@ -1981,6 +1990,9 @@
       renderMinionHeader();
     });
     document.getElementById("minion-calculate").addEventListener("click", () => {
+      const calculateTile = document.getElementById("minion-calculate");
+      calculateTile.classList.add("is-lit");
+      window.setTimeout(() => calculateTile.classList.remove("is-lit"), 220);
       document.getElementById("minion-picker-title").textContent = "Calculator coming later";
       minionPicker.hidden = false;
       minionPickerSearch.hidden = true;
