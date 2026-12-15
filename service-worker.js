@@ -23,7 +23,7 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET" || request.destination !== "image") return;
   const url = new URL(request.url);
-  if (url.protocol !== "https:" && url.origin !== self.location.origin) return;
+  if (url.protocol !== "https:") return;
 
   event.respondWith((async () => {
     const cache = await caches.open(IMAGE_CACHE);
