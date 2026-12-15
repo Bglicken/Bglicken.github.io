@@ -1265,21 +1265,24 @@
       const items = document.getElementById("minion-cost-items");
       const note = document.getElementById("minion-cost-note");
       const shipping = getMinionShippingCost();
+      const countInput = document.getElementById("minion-count-input");
+      const minionCount = Math.min(99, Math.max(1, Math.floor(Number(countInput && countInput.value) || 1)));
       if (!shipping) {
         total.textContent = "$0";
-        items.innerHTML = '<div class="minion-cost-line"><span>No priced items selected</span><strong>$0</strong></div>';
+        items.innerHTML = '<div class="minion-cost-line"><span>No priced items selected</span><strong>$0</strong></div><div class="minion-cost-line"><span>Configured minions</span><strong>'+minionCount+'</strong></div>';
         note.textContent = bazaarDataLoaded ? "No automated shipping item selected. Other minion costs will be added later." : "Waiting for Bazaar data. Other minion costs will be added later.";
         return;
       }
       if (!(shipping.price > 0)) {
         total.textContent = "—";
-        items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+'</span><strong>Price unavailable</strong></div>';
-        note.textContent = "Could not find a current Bazaar instant-buy price for this item.";
+        items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+' · per minion</span><strong>Price unavailable</strong></div><div class="minion-cost-line"><span>Configured minions</span><strong>'+minionCount+'</strong></div>';
+        note.textContent = "Could not find a current Bazaar instant-buy price for this item; total cost cannot be calculated.";
         return;
       }
-      total.textContent = money(shipping.price);
-      items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+'</span><strong>'+money(shipping.price)+'</strong></div><div class="minion-cost-line"><span>Total</span><strong>'+money(shipping.price)+'</strong></div>';
-      note.textContent = "Bazaar instant-buy price · 1 item. Other minion costs will be added later.";
+      const totalCost = shipping.price * minionCount;
+      total.textContent = money(totalCost);
+      items.innerHTML = '<div class="minion-cost-line"><span>'+escapeHtml(shipping.name)+' · per minion</span><strong>'+money(shipping.price)+'</strong></div><div class="minion-cost-line"><span>Configured minions</span><strong>'+minionCount+'</strong></div><div class="minion-cost-line"><span>Total</span><strong>'+money(totalCost)+'</strong></div>';
+      note.textContent = "Bazaar instant-buy price · "+minionCount+" item"+(minionCount === 1 ? "" : "s")+". Other minion costs will be added later.";
     }
     document.getElementById("minion-cost-toggle").addEventListener("click", () => {
       const button = document.getElementById("minion-cost-toggle");
@@ -1300,11 +1303,15 @@
     }
     const minionCountInput = document.getElementById("minion-count-input");
     if (minionCountInput) {
-      minionCountInput.addEventListener("input", updateMinionSpeed);
+      minionCountInput.addEventListener("input", () => {
+        updateMinionSpeed();
+        updateMinionCost();
+      });
       minionCountInput.addEventListener("change", () => {
         const value = Math.min(99, Math.max(1, Math.floor(Number(minionCountInput.value) || 1)));
         minionCountInput.value = String(value);
         updateMinionSpeed();
+        updateMinionCost();
       });
     }
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
