@@ -1233,7 +1233,7 @@
         image.hidden = true;
       } else if (failedSource.includes("Special:FilePath/")) {
         const fileName = decodeURIComponent(failedSource.split("Special:FilePath/")[1].split(/[?#]/)[0])
-          .replace(/\\.png$/i, "").replace(/[^a-z0-9_]/gi, "_").toLowerCase();
+          .replace(/\.png$/i, "").replace(/[^a-z0-9_]/gi, "_").toLowerCase();
         image.dataset.textureFallbackStage = "1";
         image.src = MC_TEXTURE_BASE + "item/" + fileName + ".png";
       } else if (failedSource.includes("assets.mcasset.cloud/")) {
