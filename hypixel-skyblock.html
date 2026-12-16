@@ -617,6 +617,7 @@
     let skinItems = [];
     let bazaarProducts = [];
     let auctionItems = [];
+    let auctionLastUpdate = null;
     let auctionSort = {key:"name",direction:"asc"};
     let bazaarDataLoaded = false;
     let auctionDataLoaded = false;
@@ -1071,6 +1072,7 @@
           throw new Error("The published Auction House snapshot is missing or empty.");
         }
         auctionItems = payload.auction;
+        auctionLastUpdate = payload.lastAuctionUpdate || null;
         auctionDataLoaded = true;
         auctionDataError = null;
         updateBitsStatus();
@@ -1123,8 +1125,24 @@
       status.classList.remove("is-error");
 
       try {
-        const payload = await fetchPublishedJson("skins.json");
-        if (!Array.isArray(payload.skins) || !payload.skins.length) throw new Error("The published skin snapshot is missing or empty.");
+        let payload = null;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          payload = await fetchPublishedJson("skins.json");
+          if (!Array.isArray(payload.skins) || !payload.skins.length) {
+            throw new Error("The published skin snapshot is missing or empty.");
+          }
+          const skinAuctionTime = Date.parse(payload.lastAuctionPriceUpdate || "");
+          const currentAuctionTime = Date.parse(auctionLastUpdate || "");
+          if (!currentAuctionTime || !skinAuctionTime || skinAuctionTime >= currentAuctionTime || attempt === 3) break;
+          // The Worker publishes auction.json first, then synchronizes skins.json.
+          // Briefly retry so a manual refresh doesn't display mismatched snapshots.
+          await new Promise(resolve => setTimeout(resolve, 700));
+        }
+        const skinAuctionTime = Date.parse(payload.lastAuctionPriceUpdate || "");
+        const currentAuctionTime = Date.parse(auctionLastUpdate || "");
+        if (currentAuctionTime && skinAuctionTime && skinAuctionTime < currentAuctionTime) {
+          throw new Error("Skin prices are still catching up to the latest Auction House snapshot. Please refresh again in a moment.");
+        }
 
         skinItems = payload.skins;
         document.getElementById("skins-count").textContent = quantity(skinItems.length);
