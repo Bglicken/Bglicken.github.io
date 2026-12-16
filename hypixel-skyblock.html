@@ -51,8 +51,20 @@
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 11px Arial,sans-serif; text-shadow:1px 1px #005500; }
     .minion-tracking-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .minion-count-section { width:355px; max-width:100%; margin:0 auto 14px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-radius:8px; background:var(--card-bg,rgba(128,128,128,.05)); box-sizing:border-box; }
-    .minion-count-label { display:block; margin-bottom:9px; font-size:11px; font-weight:800; letter-spacing:.08em; }
+    .minion-count-section { width:355px; max-width:100%; margin:0 auto 14px; padding:0; border:0; box-sizing:border-box; }
+    .minion-count-section .minion-cost-toggle { border-radius:0; }
+    .minion-count-breakdown { margin-top:6px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.05)); }
+    .minion-count-breakdown[hidden] { display:none; }
+    .minion-beacon { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
+    .minion-beacon h3 { margin:0 0 8px; font-size:13px; font-weight:700; }
+    .beacon-inventory-grid { display:grid; grid-template-columns:repeat(5,48px); grid-template-rows:repeat(3,48px); justify-content:center; gap:2px; width:max-content; max-width:100%; box-sizing:border-box; margin:0 auto; padding:3px; border:2px solid #555; background:#777; }
+    .beacon-cell { width:48px; height:48px; min-width:0; box-sizing:border-box; display:flex; align-items:center; justify-content:center; padding:0; border:2px solid; border-color:#aaa #383838 #383838 #aaa; border-radius:0; background:#555; color:#fff; }
+    button.beacon-cell { cursor:pointer; }
+    button.beacon-cell:hover,button.beacon-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.13); z-index:1; }
+    .beacon-tier-slot { background:#285fba; border-color:#78a8f2 #17366d #17366d #78a8f2; }
+    .beacon-fuel-slot { background:#c46b2c; border-color:#f4ae72 #743b18 #743b18 #f4ae72; }
+    .beacon-cell img { width:34px; height:34px; object-fit:contain; image-rendering:pixelated; filter:drop-shadow(1px 1px 0 #222); }
+    @media(max-width:380px) { .beacon-inventory-grid { grid-template-columns:repeat(5,min(13vw,48px)); grid-template-rows:repeat(3,min(13vw,48px)); } .beacon-cell { width:min(13vw,48px); height:min(13vw,48px); } }
     .minion-count-control { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; font-weight:600; }
     .minion-count-control input { width:88px; padding:7px 9px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:5px; background:var(--input-bg,var(--card-bg,#fff)); color:var(--text-primary,inherit); font:inherit; text-align:right; }
     .minion-count-control label { font:inherit; }
@@ -451,21 +463,25 @@
           <p class="minion-cost-note" id="minion-cost-note">Crystal prices use Auction House lowest BIN. Upgrade prices use the best available current market source.</p>
         </div>
       </section>
-      <section class="minion-count-section" aria-labelledby="minion-count-heading">
-        <label class="minion-count-label" id="minion-count-heading" for="minion-count-input">NUMBER OF MINIONS</label>
-        <div class="minion-count-control">
-          <label for="minion-count-input">Total Minions</label>
-          <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
+      <section class="minion-count-section" aria-label="Minion quantity and time settings">
+        <button class="minion-cost-toggle" id="minion-count-toggle" type="button" aria-expanded="false" aria-controls="minion-count-breakdown">
+          <span>MINION QUANTITY &amp; TIME:</span><strong id="minion-count-summary">1 minion · 1 day</strong>
+        </button>
+        <div class="minion-count-breakdown" id="minion-count-breakdown" hidden>
+          <div class="minion-count-control">
+            <label for="minion-count-input">Total Minions</label>
+            <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
+          </div>
+          <div class="minion-count-control minion-days-control" id="unique-farming-minions-control" hidden>
+            <label for="unique-farming-minions-input">Unique Farming Minions</label>
+            <input id="unique-farming-minions-input" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
+          </div>
+          <div class="minion-count-control minion-days-control">
+            <label for="minion-days-input">Number of Days</label>
+            <input id="minion-days-input" type="number" min="1" max="3650" step="1" value="1" inputmode="numeric">
+          </div>
+          <p class="minion-count-help" id="minion-count-help">Set how many minions you are configuring and the fuel-cost projection period. Unique Farming Minions is the number of distinct Farming minion types you have placed; each adds 1% to Cornucopia Crystal for Farming minions.</p>
         </div>
-        <div class="minion-count-control minion-days-control" id="unique-farming-minions-control" hidden>
-          <label for="unique-farming-minions-input">Unique Farming Minions</label>
-          <input id="unique-farming-minions-input" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
-        </div>
-        <div class="minion-count-control minion-days-control">
-          <label for="minion-days-input">Number of Days</label>
-          <input id="minion-days-input" type="number" min="1" max="3650" step="1" value="1" inputmode="numeric">
-        </div>
-        <p class="minion-count-help" id="minion-count-help">Total Minions scales crafting and recurring fuel costs. Unique Farming Minions is the number of distinct Farming minion types you have placed; each adds 1% to Cornucopia Crystal for Farming minions.</p>
       </section>
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
@@ -555,6 +571,27 @@
           <label class="minion-crystal-option"><span>Postcard (+5% Speed - All Minions)</span><input type="checkbox" name="minion-crystal" autocomplete="off" value="postcard"><span class="minion-crystal-toggle" aria-hidden="true"><img class="torch-off" src="https://minecraft.wiki/wiki/Special:FilePath/Unlit_Redstone_Torch_JE4.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""><img class="torch-on" src="https://minecraft.wiki/wiki/Special:FilePath/Redstone_Torch_JE5.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/redstone_torch.png" alt=""></span></label>
         </div>
       </details>
+      <section class="minion-beacon" aria-label="Beacon configuration">
+        <h3>Beacon</h3>
+        <div class="beacon-inventory-grid" aria-label="Beacon inventory">
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <button class="beacon-cell beacon-tier-slot" id="beacon-tier-slot" type="button" data-picker="Beacon Tier" aria-label="Beacon tier: None. Choose beacon tier" title="Beacon Tier: None"></button>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <button class="beacon-cell beacon-fuel-slot" id="beacon-fuel-slot" type="button" data-picker="Beacon Fuel" aria-label="Beacon fuel: None. Choose fuel" title="Beacon Fuel: None"></button>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+        </div>
+        <p class="minion-count-help">Beacon tiers grant +2% minion speed per tier while fueled. Scorched Power Crystal adds another +1% speed; either fuel lasts 48 hours.</p>
+      </section>
       <div class="market-summary minion-tracking-summary">
         <article class="market-stat">
           <span class="stat-label">Unique minions tracked</span>
@@ -1770,14 +1807,14 @@
       if (!tile) return;
       const baseSeconds = Number.isFinite(selectedMinionSpeedSeconds) && selectedMinionSpeedSeconds > 0
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
-      const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
+      const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getSelectedBeaconSpeedBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
       const seconds = baseSeconds / (1 + bonus);
       const displayedSeconds = seconds.toFixed(1);
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
       const type = minionTypesByName[selectedMinion] || "Unknown type";
-      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, special upgrade, fuel, and minion upgrade speed bonus");
-      tile.title = "Base " + baseSeconds.toFixed(2) + "s · " + type + " · +" + percent + "% from compatible crystals, Mithril Infusion, Free Will, fuel, and upgrades";
+      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, beacon, special upgrade, fuel, and minion upgrade speed bonus");
+      tile.title = "Base " + baseSeconds.toFixed(2) + "s · " + type + " · +" + percent + "% from compatible crystals, Beacon, Mithril Infusion, Free Will, fuel, and upgrades";
     }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
@@ -1786,6 +1823,44 @@
     const minionPickerSearch = document.getElementById("minion-picker-search");
     const minionPickerResults = document.getElementById("minion-picker-results");
     const minionSlotSelections = {};
+    let selectedBeaconTier = "None";
+    let selectedBeaconFuel = "None";
+    const BEACON_TIERS = [
+      {name:"Beacon I",tier:1,boost:0.02,texture:minionWikiTexture("Beacon_I"),aliases:["Beacon I"]},
+      {name:"Beacon II",tier:2,boost:0.04,texture:minionWikiTexture("Beacon_II"),aliases:["Beacon II"]},
+      {name:"Beacon III",tier:3,boost:0.06,texture:minionWikiTexture("Beacon_III"),aliases:["Beacon III"]},
+      {name:"Beacon IV",tier:4,boost:0.08,texture:minionWikiTexture("Beacon_IV"),aliases:["Beacon IV"]},
+      {name:"Beacon V",tier:5,boost:0.10,texture:minionWikiTexture("Beacon_V"),aliases:["Beacon V"]}
+    ];
+    const BEACON_FUELS = [
+      {name:"Power Crystal",ids:["POWER_CRYSTAL"],boost:0,texture:minionWikiTexture("Power_Crystal"),effect:"Powers the Beacon for 48 hours."},
+      {name:"Scorched Power Crystal",ids:["SCORCHED_POWER_CRYSTAL"],boost:0.01,texture:minionWikiTexture("Scorched_Power_Crystal"),effect:"Powers the Beacon for 48 hours and adds +1% minion speed."}
+    ];
+    function getBeaconTier(name) { return BEACON_TIERS.find(item=>item.name===name)||null; }
+    function getBeaconFuel(name) { return BEACON_FUELS.find(item=>item.name===name)||null; }
+    function getBeaconFuelMarketPrice(fuel) {
+      if (!fuel) return {price:null,source:""};
+      const price=findTimeSackPrice(fuel.name,fuel.ids,"bazaar","buy");
+      return price>0 ? {price,source:"Bazaar instant-buy"} : {price:null,source:"Bazaar price unavailable"};
+    }
+    function renderBeaconSlots() {
+      const tier=getBeaconTier(selectedBeaconTier);
+      const fuel=getBeaconFuel(selectedBeaconFuel);
+      const tierSlot=document.getElementById("beacon-tier-slot");
+      const fuelSlot=document.getElementById("beacon-fuel-slot");
+      [[tierSlot,tier,"Beacon Tier"],[fuelSlot,fuel,"Beacon Fuel"]].forEach(([slot,item,label])=>{
+        if (!slot) return;
+        slot.replaceChildren();
+        if (item) slot.appendChild(makeTextureImage(item.texture,item.name,""));
+        slot.title=label+": "+(item?item.name:"None");
+        slot.setAttribute("aria-label",slot.title+". Click to change.");
+      });
+    }
+    function getSelectedBeaconSpeedBonus() {
+      const tier=getBeaconTier(selectedBeaconTier);
+      const fuel=getBeaconFuel(selectedBeaconFuel);
+      return tier && fuel ? tier.boost + fuel.boost : 0;
+    }
     const MINION_CRYSTAL_AH_ITEMS = [
       { id:"farm-crystal", name:"Farm Crystal", aliases:["Farm Crystal"] },
       { id:"woodcutting-crystal", name:"Woodcutting Crystal", aliases:["Woodcutting Crystal"] },
@@ -1971,7 +2046,17 @@
           detail:"Auction House lowest BIN · "+(selected ? "Included once in total" : "Not included in total"), selected };
       });
       const selectedCrystalRows = crystalRows.filter(row => row.selected);
-      const crystalKnown = selectedCrystalRows.every(row => row.price > 0);
+      const beaconTier = getBeaconTier(selectedBeaconTier);
+      const beaconTierPrice = beaconTier ? findMinionAuctionPrice(beaconTier.aliases) : null;
+      const beaconFuel = getBeaconFuel(selectedBeaconFuel);
+      const beaconFuelMarket = beaconFuel ? getBeaconFuelMarketPrice(beaconFuel) : null;
+      if (beaconTier) selectedCrystalRows.push({
+        label:beaconTier.name+" · Beacon",
+        price:beaconTierPrice,
+        detail:"Auction House lowest BIN · "+Math.round(beaconTier.boost*100)+"% minion speed · One-time purchase",
+        selected:true
+      });
+      const crystalKnown = selectedCrystalRows.every(row => row.price !== null && row.price > 0);
       const crystalTotal = selectedCrystalRows.reduce((sum,row) => sum + (row.price || 0),0);
       document.getElementById("minion-crystal-total").textContent =
         selectedCrystalRows.length ? (crystalKnown ? money(crystalTotal) : "Partially priced") : "$0";
@@ -2036,6 +2121,16 @@
       let dailyTotal = 0;
       let dailyKnown = true;
       const dailyRows = [];
+      if (beaconFuel) {
+        const beaconDailyCost = beaconFuelMarket.price ? beaconFuelMarket.price / 2 : null;
+        if (beaconDailyCost === null) dailyKnown = false;
+        else dailyTotal += beaconDailyCost;
+        dailyRows.push({
+          label:beaconFuel.name+" · Beacon Fuel",
+          price:beaconDailyCost,
+          detail:beaconFuel.effect+" "+(beaconFuelMarket.price ? money(beaconFuelMarket.price)+" each · "+beaconFuelMarket.source+" · 48-hour duration" : beaconFuelMarket.source)
+        });
+      }
       if (selectedFuel && selectedFuel.durationHours !== null) {
         const fuelDailyCost = fuelMarket.price
           ? fuelMarket.price * (24 / selectedFuel.durationHours) * minionCount
@@ -2072,7 +2167,20 @@
       const oneTimeText = allOneTimePriced ? money(knownTotal) : (knownTotal > 0 ? money(knownTotal)+"+" : "—");
       total.textContent = oneTimeText+" + "+(dailyKnown ? money(dailyTotal) : "—")+"/Day";
       document.getElementById("minion-cost-note").textContent =
-        "Crafting cost expands all previous minion tiers into raw ingredients and uses Bazaar instant-buy prices. Items without a valid Bazaar price are marked unavailable. The first amount is one-time costs; the second is recurring fuel cost per day. Limited fuels are calculated from their real-time duration and configured minion count ("+minionCount+"), with a projection for "+dayCount+" day"+(dayCount === 1 ? "" : "s")+". Permanent fuels are included in upgrade costs. Market prices use Bazaar instant-buy or Auction House lowest BIN as appropriate. A + indicates unpriced one-time items are excluded.";
+        "Crafting cost expands all previous minion tiers into raw ingredients and uses Bazaar instant-buy prices. Beacon tier and minion crystal costs use Auction House lowest BIN. The first amount is one-time costs; the second is recurring fuel cost per day. Beacon Power Crystals last 48 hours and are projected at half an item per day. Limited minion fuels are calculated from their duration and configured minion count ("+minionCount+"), with a projection for "+dayCount+" day"+(dayCount === 1 ? "" : "s")+". Permanent fuels are included in upgrade costs. Market prices use Bazaar instant-buy or Auction House lowest BIN as appropriate. A + indicates unpriced one-time items are excluded.";
+    }
+    document.getElementById("minion-count-toggle").addEventListener("click", () => {
+      const button=document.getElementById("minion-count-toggle");
+      const breakdown=document.getElementById("minion-count-breakdown");
+      const expanded=button.getAttribute("aria-expanded")==="true";
+      button.setAttribute("aria-expanded",String(!expanded));
+      breakdown.hidden=expanded;
+    });
+    function updateMinionCountSummary() {
+      const count=Math.min(99,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1)));
+      const days=Math.min(3650,Math.max(1,Math.floor(Number(document.getElementById("minion-days-input")?.value)||1)));
+      const summary=document.getElementById("minion-count-summary");
+      if(summary) summary.textContent=count+" minion"+(count===1?"":"s")+" · "+days+" day"+(days===1?"":"s");
     }
     document.getElementById("minion-cost-toggle").addEventListener("click", () => {
       const button = document.getElementById("minion-cost-toggle");
@@ -2113,6 +2221,7 @@
         minionCountInput.value = String(value);
         updateMinionSpeed();
         updateMinionCost();
+        updateMinionCountSummary();
       });
     }
     const uniqueFarmingMinionsInput = document.getElementById("unique-farming-minions-input");
@@ -2129,6 +2238,7 @@
       minionDaysInput.addEventListener("change", () => {
         minionDaysInput.value = String(Math.min(3650, Math.max(1, Math.floor(Number(minionDaysInput.value) || 1))));
         updateMinionCost();
+        updateMinionCountSummary();
       });
     }
     // Crystal selections are session-only: browsers can restore checkbox state on reload
@@ -2175,9 +2285,16 @@
       minionPickerResults.classList.toggle("fuel-picker-results", activeMinionPicker === "Fuel Upgrade");
       minionPickerResults.classList.toggle("upgrade-picker-results", activeMinionPicker.startsWith("Minion Upgrade") || activeMinionPicker === "Minion Storage");
       const query = minionPickerSearch.value.trim().toLowerCase();
-      const options = activeMinionPicker === "minion"
-        ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || ""}))
-        : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
+      const beaconOptions = activeMinionPicker === "Beacon Tier"
+        ? [{name:"None",texture:null,display:"No beacon selected"}].concat(BEACON_TIERS.map(item=>({name:item.name,texture:item.texture,display:"+"+Math.round(item.boost*100)+"% minion speed · Auction House"})))
+        : activeMinionPicker === "Beacon Fuel"
+          ? [{name:"None",texture:null,display:"Beacon unpowered"}].concat(BEACON_FUELS.map(item=>({name:item.name,texture:item.texture,display:item.effect+" · Bazaar"})))
+          : null;
+      const options = beaconOptions
+        ? beaconOptions.filter(item=>item.name.toLowerCase().includes(query))
+        : activeMinionPicker === "minion"
+          ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || ""}))
+          : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
             const storage = activeMinionPicker === "Minion Storage" ? getMinionStorage(name) : null;
@@ -2205,7 +2322,7 @@
           return MINION_UPGRADE_NAMES.indexOf(a.name) - MINION_UPGRADE_NAMES.indexOf(b.name);
         });
       }
-      if (activeMinionPicker !== "minion" && "None".toLowerCase().includes(query)) {
+      if (activeMinionPicker !== "minion" && !beaconOptions && "None".toLowerCase().includes(query)) {
         options.unshift({name:"None",texture:null});
       }
       minionPickerResults.innerHTML = options.length ? options.map(item =>
@@ -2249,6 +2366,12 @@
         });
         renderMinionHeader();
         updateMinionCost();
+      } else if (activeMinionPicker === "Beacon Tier") {
+        selectedBeaconTier=name;
+        renderBeaconSlots();
+      } else if (activeMinionPicker === "Beacon Fuel") {
+        selectedBeaconFuel=name;
+        renderBeaconSlots();
       } else {
         const slot = document.querySelector('[data-picker="'+activeMinionPicker+'"]');
         if (activeMinionPicker === "Fuel Upgrade") {
@@ -2306,6 +2429,8 @@
     });
     minionPickerSearch.addEventListener("focus", () => { minionPickerSearch.hidden = false; });
     renderMinionHeader();
+    renderBeaconSlots();
+    updateMinionCountSummary();
 
     // Save every dashboard checkbox so filters remain consistent after a reload.
     const DASHBOARD_TOGGLE_STORAGE_PREFIX = "bglicken-hypixel-toggle-";
