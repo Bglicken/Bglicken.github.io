@@ -25,7 +25,7 @@ FAMILIES = {
  "Combat":["Blaze","Cave Spider","Creeper","Enderman","Ghast","Magma Cube","Skeleton","Slime","Spider","Zombie"],
  "Slayer":["Inferno","Revenant","Tarantula","Vampire","Voidling","Sven"],
  "Foraging":["Acacia","Birch","Dark Oak","Flower","Jungle","Oak","Spruce"],
- "Fishing":["Clay","Fishing","Lily Pad","Cod","Salmon","Pufferfish","Tropical Fish","Sponge","Squid"]
+ "Fishing":["Clay","Lily Pad","Cod","Salmon","Pufferfish","Tropical Fish","Sponge","Squid"]
 }
 
 def stamp():
@@ -581,8 +581,10 @@ def fetch_minions():
     index = get_wikitext("Minions")
     # "Fishing" is a category label, not an obtainable minion.
     # Exclude the false-positive page so it cannot inflate the tier total.
-    names = [name for name in minion_names(index)
-             if norm(re.sub(r"\\s+Minion$", "", name, flags=re.I)) != norm("Fishing")]
+    names = [
+        name for name in minion_names(index)
+        if norm(re.sub(r"\s+Minion$", "", name, flags=re.I)) != norm("Fishing")
+    ]
     if len(names) < 40:
         raise RuntimeError("Wiki index returned fewer than 40 minions; refusing to publish an incomplete list.")
 
