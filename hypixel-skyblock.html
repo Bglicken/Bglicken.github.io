@@ -1310,7 +1310,7 @@
         updateRefreshCooldown();
         refreshCooldownInterval = setInterval(updateRefreshCooldown, 250);
         setTimeout(() => {
-          Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData()]);
+          Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes()]);
         }, 5000);
         return true;
       }
@@ -2337,7 +2337,7 @@
     // and automatically load the latest published snapshots after 5 seconds.
     const marketDataCoolingDown = initializeRefreshCooldown();
     if (!marketDataCoolingDown) {
-      Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData()]);
+      Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes()]);
     }
     updateBitsCookieInfo();
     renderBitsTable();
