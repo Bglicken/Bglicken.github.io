@@ -43,6 +43,8 @@ jobs:
         run: |
           if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             echo "mode=${{ inputs.mode }}" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ github.event_name }}" == "push" && "${{ github.event.head_commit.message }}" == *"[full-skin-backfill]"* ]]; then
+            echo "mode=skins" >> "$GITHUB_OUTPUT"
           elif [[ "${{ github.event_name }}" == "push" ]]; then
             echo "mode=maintenance" >> "$GITHUB_OUTPUT"
           elif [[ "${{ github.event.schedule }}" == "0 7 1 * *" ]]; then
