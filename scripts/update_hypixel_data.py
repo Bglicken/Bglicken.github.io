@@ -298,16 +298,20 @@ def fetch_bazaar():
         if not isinstance(q,dict): raise RuntimeError("Missing quick_status: "+key)
         try: buy,sell,sv,bv=[float(q[k]) for k in ("buyPrice","sellPrice","sellMovingWeek","buyMovingWeek")]
         except (KeyError,TypeError,ValueError): raise RuntimeError("Invalid Bazaar values: "+key)
+        # Hypixel's Bazaar summary names are from the order creator's side:
+        # buy_summary contains sell offers (asks), while sell_summary contains
+        # buy orders (bids). An instant buy consumes the cheapest ask; an
+        # instant sell consumes the highest bid.
         sell_summary=p.get("sell_summary") if isinstance(p.get("sell_summary"),list) else []
         buy_summary=p.get("buy_summary") if isinstance(p.get("buy_summary"),list) else []
-        insta_buy=float(sell_summary[0].get("pricePerUnit",0)) if sell_summary else 0
-        insta_sell=float(buy_summary[0].get("pricePerUnit",0)) if buy_summary else 0
+        insta_buy=float(buy_summary[0].get("pricePerUnit",0)) if buy_summary else 0
+        insta_sell=float(sell_summary[0].get("pricePerUnit",0)) if sell_summary else 0
         if not all(__import__("math").isfinite(v) for v in (buy,sell,sv,bv,insta_buy,insta_sell)):
             raise RuntimeError("Non-finite Bazaar values: "+key)
         out.append({
             "name":key.replace("_"," "),"productId":key,
             "instaBuyPrice":insta_buy,"instaSellPrice":insta_sell,
-            "sellOrderPrice":sell,"buyOrderPrice":buy,
+            "sellOrderPrice":buy,"buyOrderPrice":sell,
             "weeklySellVolume":sv,"weeklyBuyVolume":bv,
             "buyPrice":buy,"sellPrice":sell,"spread":buy-sell,
             "sellMovingWeek":sv,"buyMovingWeek":bv
