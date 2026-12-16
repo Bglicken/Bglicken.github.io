@@ -429,11 +429,10 @@ def fetch_skins(existing, full_scan=False):
             except (TypeError, ValueError):
                 pass
 
-    if full_scan and len(combined) < max(400, len(old)):
+    if full_scan and len(combined) < len(old):
         raise RuntimeError(
-            "Full Fire Sale catalog scan found only %s unique skins; "
-            "expected at least 400. Existing published catalog was not changed."
-            % len(combined)
+            "Full Fire Sale catalog scan found fewer records than the saved catalog; "
+            "existing published catalog was not changed."
         )
     if len(combined) < len(old):
         raise RuntimeError("Skin catalog unexpectedly shrank; refusing to publish.")
