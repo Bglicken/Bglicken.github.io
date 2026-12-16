@@ -234,63 +234,135 @@ def fetch_skins(existing):
     return sorted(combined.values(),key=lambda x:x["name"].casefold())
 
 def minion_names(md):
-    pattern=re.compile(r"\[([^\]]+? Minion)\]\(https?://hypixelskyblock\.minecraft\.wiki/w/([^\s)#]+)[^)]*\)",re.I)
-    names=set()
-    for title,slug in pattern.findall(md):
-        title=clean(title); slug=urllib.parse.unquote(slug.split("#")[0])
-        if title.lower().endswith(" minion") and "/" not in title: names.add(title)
-        elif re.fullmatch(r"[A-Za-z0-9_%'-]+_Minion",slug,re.I): names.add(slug.replace("_"," ").replace("%27","'"))
-    return sorted(names,key=str.casefold)
+    """
+    Discover every minion page linked from the wiki's Minions index.
+    Accept both absolute and relative wiki links, and use the page slug when
+    the displayed link text is not the canonical minion name.
+    """
+    names = set()
+    link_pattern = re.compile(
+        r"\\[([^\\]]*)\\]\\((?:(?:https?://hypixelskyblock\\.minecraft\\.wiki)?/?w/)?([^\\s)#]+)(?:#[^)]*)?\\)",
+        re.I
+    )
+    for title, raw_slug in link_pattern.findall(md):
+        slug = urllib.parse.unquote(raw_slug.split("#")[0].rstrip("/"))
+        slug = slug.rsplit("/", 1)[-1]
+        if not re.search(r"(?:^|_)Minion$", slug, re.I):
+            continue
+        title = clean(title)
+        if title.lower().endswith(" minion") and "/" not in title:
+            name = title
+        else:
+            name = slug.replace("_", " ")
+        if name.lower().endswith(" minion"):
+            names.add(name)
+    if not names:
+        # Fallback for rendered wiki indexes whose links are emitted as HTML.
+        html_links = re.compile(
+            r'<a[^>]+href=["\\'](?:https?://hypixelskyblock\\.minecraft\\.wiki)?/?w/([^"?#]+)[^>]*>(.*?)</a>',
+            re.I | re.S
+        )
+        for raw_slug, raw_title in html_links.findall(md):
+            slug = urllib.parse.unquote(raw_slug.rsplit("/", 1)[-1])
+            if re.search(r"(?:^|_)Minion$", slug, re.I):
+                title = clean(re.sub(r"<[^>]+>", " ", raw_title))
+                name = title if title.lower().endswith(" minion") else slug.replace("_", " ")
+                if name.lower().endswith(" minion"):
+                    names.add(name)
+    return sorted(names, key=str.casefold)
+
 
 def minion_family(name):
-    base=re.sub(r"\s+Minion$","",name,flags=re.I).casefold()
-    for family,names in FAMILIES.items():
-        if any(n.casefold()==base for n in names): return family
+    base = re.sub(r"\\s+Minion$", "", name, flags=re.I).casefold()
+    for family, names in FAMILIES.items():
+        if any(n.casefold() == base for n in names):
+            return family
     return None
 
-def parse_minion(name,md):
-    md=unescape(md.replace("\r",""))
-    m=re.search(r"\b(Combat|Farming|Fishing|Foraging|Mining|Slayer)\s+Minions\b",md,re.I)
-    family=m.group(1) if m else minion_family(name)
-    if not family: raise RuntimeError("Could not identify minion type: "+name)
-    h=re.search(r"^#{1,4}\s*Stats\s*$",md,re.I|re.M)
-    if not h: raise RuntimeError("Stats section missing: "+name)
-    section=md[h.start():]
-    nxt=re.search(r"^#{1,4}\s+(?!Stats\b)",section[1:],re.I|re.M)
-    if nxt: section=section[:nxt.start()+1]
-    speeds={}
+
+def parse_minion(name, md):
+    md = unescape(md.replace("\\r", ""))
+    family_match = re.search(
+        r"\\b(Combat|Farming|Fishing|Foraging|Mining|Slayer)\\s+Minions\\b",
+        md,
+        re.I
+    )
+    family = family_match.group(1).title() if family_match else minion_family(name)
+    if not family:
+        raise RuntimeError("Could not identify minion type: " + name)
+
+    heading = re.search(r"^#{1,4}\\s*Stats\\s*$", md, re.I | re.M)
+    if not heading:
+        raise RuntimeError("Stats section missing: " + name)
+    section = md[heading.start():]
+    next_heading = re.search(r"^#{1,4}\\s+(?!Stats\\b)", section[1:], re.I | re.M)
+    if next_heading:
+        section = section[:next_heading.start() + 1]
+
+    speeds = {}
     for line in section.splitlines():
-        if "|" not in line: continue
-        cells=[c.strip().replace(chr(96),"").upper() for c in line.split("|")]
-        for i,c in enumerate(cells):
-            if c not in ROMAN: continue
-            tier=ROMAN.index(c)+1
-            match=re.search(r"([\d,]+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b"," ".join(cells[i+1:]),re.I)
+        if "|" not in line:
+            continue
+        cells = [cell.strip().replace(chr(96), "").upper() for cell in line.split("|")]
+        for index, cell in enumerate(cells):
+            if cell not in ROMAN:
+                continue
+            tier = ROMAN.index(cell) + 1
+            match = re.search(
+                r"([\\d,]+(?:\\.\\d+)?)\\s*(?:seconds?|secs?|s)\\b",
+                " ".join(cells[index + 1:]),
+                re.I
+            )
             if match:
-                val=float(match.group(1).replace(",",""))
-                if val>0: speeds[tier]=val
+                value = float(match.group(1).replace(",", ""))
+                if value > 0:
+                    speeds[tier] = value
             break
-    for tier in range(1,12):
-        if tier not in speeds: raise RuntimeError("Missing Tier "+ROMAN[tier-1]+" speed: "+name)
-    return {"name":re.sub(r"\s+Minion$","",name,flags=re.I).strip(),"type":family,"maxTier":12 if 12 in speeds else 11,"speeds":speeds}
+
+    # Every known minion page must provide its full standard tier progression.
+    # Tier XII is optional and is represented as "No" for XI-cap minions,
+    # which is the exact marker consumed by the existing Minions UI.
+    missing = [ROMAN[tier - 1] for tier in range(1, 12) if tier not in speeds]
+    if missing:
+        raise RuntimeError("Missing tier speed(s) " + ", ".join(missing) + ": " + name)
+    return {
+        "name": re.sub(r"\\s+Minion$", "", name, flags=re.I).strip(),
+        "type": family,
+        "maxTier": 12 if 12 in speeds else 11,
+        "speeds": speeds
+    }
+
 
 def fetch_minions():
-    names=minion_names(get_text(WIKI+"Minions"))
-    if len(names)<40: raise RuntimeError("Wiki index returned fewer than 40 minions.")
-    records={}
-    for i,name in enumerate(names,1):
-        slug=urllib.parse.quote(name.replace(" ","_"),safe="")
-        rec=parse_minion(name,get_text(WIKI+slug))
-        key=norm(rec["name"])
-        if not key or key in records: raise RuntimeError("Duplicate minion: "+name)
-        records[key]=rec
-        logging.info("Minion %d/%d: %s (%s)",i,len(names),rec["name"],rec["type"])
+    index = get_text(WIKI + "Minions")
+    names = minion_names(index)
+    if len(names) < 40:
+        raise RuntimeError("Wiki index returned fewer than 40 minions; refusing to publish an incomplete list.")
+
+    records = {}
+    for index, name in enumerate(names, 1):
+        slug = urllib.parse.quote(name.replace(" ", "_"), safe="")
+        record = parse_minion(name, get_text(WIKI + slug))
+        key = norm(record["name"])
+        if not key:
+            raise RuntimeError("Minion page produced an empty normalized name: " + name)
+        if key in records:
+            raise RuntimeError("Duplicate minion after normalization: " + name)
+        records[key] = record
+        logging.info("Minion %d/%d: %s (%s, tier %s)", index, len(names),
+                     record["name"], record["type"], record["maxTier"])
         time.sleep(.15)
-    if len(records)!=len(names): raise RuntimeError("Not all minion pages parsed.")
-    output=[]
-    for rec in sorted(records.values(),key=lambda x:x["name"].casefold()):
-        row={"name":rec["name"],"type":rec["type"]}
-        for tier in range(1,13): row["t%dSpeed"%tier]=rec["speeds"].get(tier,"No" if tier==12 and rec["maxTier"]<12 else "")
+
+    if len(records) != len(names):
+        raise RuntimeError("Not all unique minion pages were parsed; refusing to publish.")
+
+    output = []
+    for record in sorted(records.values(), key=lambda item: item["name"].casefold()):
+        row = {"name": record["name"], "type": record["type"]}
+        for tier in range(1, 13):
+            row["t%dSpeed" % tier] = record["speeds"].get(
+                tier, "No" if tier == 12 and record["maxTier"] < 12 else ""
+            )
         output.append(row)
     return output
 
