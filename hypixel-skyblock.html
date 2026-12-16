@@ -1316,6 +1316,9 @@
         document.getElementById("overview-bazaar-count").textContent = quantity(payload.count ?? bazaarProducts.length);
         renderBazaarTable();
         renderTimeSackTable();
+        // Minion crafting prices depend on Bazaar data; recalculate after the
+        // asynchronous snapshot arrives, not only during initial page setup.
+        updateMinionCost();
         updateBitsCookieInfo();
         renderBitsTable();
         updateTopBitsStats();
