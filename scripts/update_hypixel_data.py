@@ -58,6 +58,10 @@ class WikiHTMLParser(HTMLParser):
         self.current_table = None
         self.current_row = None
         self.current_cell = None
+        self.current_cell_attrs = {}
+        self.current_col = 0
+        self.rowspan_cells = {}
+        self.current_rowspan_cells = {}
         self.current_heading = None
         self.current_heading_level = 2
         self.current_anchor = None
@@ -70,11 +74,23 @@ class WikiHTMLParser(HTMLParser):
         elif tag == "table":
             if self.table_depth == 0:
                 self.current_table = []
+                self.rowspan_cells = {}
             self.table_depth += 1
         elif tag == "tr" and self.table_depth:
             self.current_row = []
+            self.current_col = 0
+            self.current_rowspan_cells = {}
+            # Fire Sale tables use rowspan for shared stock values across
+            # grouped cosmetics. Expand those cells into each affected row.
+            for column, (remaining, value) in self.rowspan_cells.items():
+                if remaining > 0:
+                    while len(self.current_row) <= column:
+                        self.current_row.append("")
+                    self.current_row[column] = value
+                    self.current_rowspan_cells[column] = (remaining - 1, value)
         elif tag in ("th", "td") and self.table_depth:
             self.current_cell = []
+            self.current_cell_attrs = attrs
         elif tag == "a":
             self.current_anchor = {"href": attrs.get("href", ""), "text": []}
 
@@ -90,11 +106,26 @@ class WikiHTMLParser(HTMLParser):
         if tag in ("th", "td") and self.current_cell is not None:
             value = " ".join("".join(self.current_cell).split())
             if self.current_row is not None:
-                self.current_row.append(value)
+                while self.current_col < len(self.current_row) and self.current_row[self.current_col] != "":
+                    self.current_col += 1
+                rowspan = max(1, int(self.current_cell_attrs.get("rowspan", 1) or 1))
+                colspan = max(1, int(self.current_cell_attrs.get("colspan", 1) or 1))
+                while len(self.current_row) <= self.current_col:
+                    self.current_row.append("")
+                self.current_row[self.current_col] = value
+                if rowspan > 1:
+                    self.current_rowspan_cells[self.current_col] = (rowspan - 1, value)
+                for offset in range(1, colspan):
+                    while len(self.current_row) <= self.current_col + offset:
+                        self.current_row.append("")
+                    self.current_row[self.current_col + offset] = ""
+                self.current_col += colspan
             self.current_cell = None
+            self.current_cell_attrs = {}
         elif tag == "tr" and self.current_row is not None:
             if self.current_table is not None and self.current_row:
                 self.current_table.append(self.current_row)
+            self.rowspan_cells = self.current_rowspan_cells
             self.current_row = None
         elif tag == "table" and self.table_depth:
             self.table_depth -= 1
@@ -103,6 +134,7 @@ class WikiHTMLParser(HTMLParser):
                     if row:
                         self.lines.append("| " + " | ".join(row) + " |")
                 self.current_table = None
+                self.rowspan_cells = {}
         elif tag in ("h2", "h3", "h4") and self.current_heading is not None:
             heading = " ".join("".join(self.current_heading).split())
             if heading:
@@ -117,10 +149,6 @@ class WikiHTMLParser(HTMLParser):
             if slug.lower().endswith(" minion"):
                 self.lines.append("[[" + slug + "|" + (label or slug) + "]]")
             self.current_anchor = None
-
-    def markdown(self):
-        return "\n".join(self.lines)
-
 
 def get_wikitext(title):
     params = urllib.parse.urlencode({
