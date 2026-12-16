@@ -28,7 +28,8 @@ jobs:
       - name: Commit new market snapshots
         shell: bash
         run: |
-          git add data/auction.json data/bazaar.json data/skins.json
+          git add data/auction.json data/bazaar.json
+          if [ -f data/skins.json ]; then git add data/skins.json; fi
           if git diff --cached --quiet; then
             echo "No market data changes."
             exit 0
