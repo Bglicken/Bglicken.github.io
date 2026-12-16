@@ -386,21 +386,63 @@ def parse_skin_table(md,year):
     logging.info("Fire Sale %s: %d rows examined, %d unique.",year,examined,len(out))
     return out
 
-def fetch_skins(existing):
-    combined={}
-    for year in YEARS:
-        table=parse_skin_table(get_wikitext("Fire Sale/Events/"+year),year)
-        if len(table)<20: raise RuntimeError("Fire Sale "+year+" returned fewer than 20 items.")
-        for k,v in table.items():
-            if k not in combined or v["maxStock"]>combined[k]["maxStock"]: combined[k]=v
-    if len(combined)<100: raise RuntimeError("Fire Sale history returned fewer than 100 unique items.")
-    old={norm(x.get("name")):x for x in existing if x.get("name")}
-    for k,v in old.items():
-        if k not in combined: combined[k]=v
+def fetch_skins(existing, full_scan=False):
+    """
+    Treat the skin catalog as append-only.
+
+    The initial/full rebuild reads the aggregate Fire Sale history plus the
+    individual year pages to recover entries that may be absent from one view.
+    Normal maintenance runs read only the current year's page, then merge those
+    discoveries into the existing catalog. Existing records are never removed,
+    and a previously recorded maximum stock is never reduced.
+    """
+    existing = existing if isinstance(existing, list) else []
+    combined = {}
+    if full_scan or not existing:
+        sources = ["Fire Sale/Events"] + ["Fire Sale/Events/" + year for year in YEARS]
+    else:
+        current_year = str(datetime.now(timezone.utc).year)
+        sources = ["Fire Sale/Events/" + current_year]
+
+    for source in sources:
+        table = parse_skin_table(get_wikitext(source), source)
+        if not table:
+            raise RuntimeError("Fire Sale source returned no skin records: " + source)
+        logging.info("Fire Sale source %s: %s unique records.", source, len(table))
+        for key, value in table.items():
+            if key not in combined or value["maxStock"] > combined[key]["maxStock"]:
+                combined[key] = value
+
+    old = {norm(item.get("name")): item for item in existing if item.get("name")}
+    for key, value in old.items():
+        if key not in combined:
+            combined[key] = {
+                "name": value["name"],
+                "maxStock": int(value.get("maxStock", 0) or 0)
+            }
         else:
-            try: combined[k]["maxStock"]=max(int(v.get("maxStock",0)),int(combined[k]["maxStock"]))
-            except (ValueError,TypeError): pass
-    return sorted(combined.values(),key=lambda x:x["name"].casefold())
+            try:
+                combined[key]["maxStock"] = max(
+                    int(value.get("maxStock", 0) or 0),
+                    int(combined[key]["maxStock"])
+                )
+            except (TypeError, ValueError):
+                pass
+
+    if full_scan and len(combined) < max(400, len(old)):
+        raise RuntimeError(
+            "Full Fire Sale catalog scan found only %s unique skins; "
+            "expected at least 400. Existing published catalog was not changed."
+            % len(combined)
+        )
+    if len(combined) < len(old):
+        raise RuntimeError("Skin catalog unexpectedly shrank; refusing to publish.")
+
+    logging.info(
+        "Merged Fire Sale catalog: %s new total records (%s previously saved).",
+        len(combined), len(old)
+    )
+    return sorted(combined.values(), key=lambda item: item["name"].casefold())
 
 def minion_names(md):
     """
@@ -596,7 +638,7 @@ def main():
         if AUCTION_OUT.exists():
             auction_payload=json.loads(AUCTION_OUT.read_text(encoding="utf-8"))
         auctions=auction_payload.get("auction",[])
-        skins=skin_payload(fetch_skins(existing_skins),auctions)
+        skins=skin_payload(fetch_skins(existing_skins, full_scan=not bool(existing_skins)),auctions)
         skin_output={"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"lastAuctionPriceUpdate":auction_payload.get("lastAuctionUpdate"),"auctionSourceLastUpdated":auction_payload.get("hypixelLastUpdated"),"source":"Hypixel SkyBlock Fire Sale Wiki"}
         SKINS_OUT.parent.mkdir(parents=True,exist_ok=True)
         skin_tmp=SKINS_OUT.with_suffix(".json.tmp")
@@ -655,7 +697,7 @@ def main():
         d["auction"]=fetch_auctions(); d["products"]=fetch_bazaar(); d["count"]=len(d["products"])
         d["lastAuctionUpdate"]=stamp(); d["lastBazaarUpdate"]=stamp()
     if mode in ("skins","all"):
-        d["skins"]=skin_payload(fetch_skins(d.get("skins",[])),d.get("auction",[])); d["lastSkinUpdate"]=stamp()
+        d["skins"]=skin_payload(fetch_skins(d.get("skins",[]), full_scan=True),d.get("auction",[])); d["lastSkinUpdate"]=stamp()
     if mode in ("minions","all"):
         d["minions"]=fetch_minions(); d["lastMinionUpdate"]=stamp()
     if not all(d.get(k) for k in ("auction","products","skins","minions")):
