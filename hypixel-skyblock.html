@@ -1344,24 +1344,22 @@
           loadSkinData(),
           loadMinionData()
         ]);
-        const results = [auctionResult, bazaarResult, skinResult, minionResult];
+        // Loaders report failures through their own status elements and shared
+        // error variables. Do not inspect Promise result.status here: the
+        // Auction/Bazaar loaders intentionally resolve without returning values.
         setRefreshProgress("running", "Recalculating Bits and Time Sack values…", 90);
         const failures = [];
         if (bazaarDataError) failures.push("Bazaar: " + bazaarDataError.message);
         if (auctionDataError) failures.push("Auction: " + auctionDataError.message);
-        if (document.getElementById("skins-status").classList.contains("is-error")) {
-          failures.push("Skins: " + document.getElementById("skins-updated").textContent);
+        const skinStatus = document.getElementById("skins-status");
+        const skinUpdated = document.getElementById("skins-updated");
+        if (skinStatus && skinStatus.classList.contains("is-error")) {
+          failures.push("Skins: " + (skinUpdated ? skinUpdated.textContent : "Could not load skin data."));
         }
-        if (document.getElementById("minions-status").classList.contains("is-error")) {
-          failures.push("Minions: " + document.getElementById("minions-status").textContent);
+        const minionStatus = document.getElementById("minions-status");
+        if (minionStatus && minionStatus.classList.contains("is-error")) {
+          failures.push("Minions: " + minionStatus.textContent);
         }
-        results.forEach((result, index) => {
-          // Auction and Bazaar loaders handle their own errors and resolve to
-          // undefined; only Promise.allSettled results have a status field.
-          if (result && result.status === "rejected") {
-            failures.push(["Auction", "Bazaar", "Skins", "Minions"][index] + ": " + result.reason);
-          }
-        });
 
         if (failures.length) {
           button.disabled = false;
