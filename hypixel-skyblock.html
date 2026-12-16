@@ -63,7 +63,7 @@
     .minion-special-toggle { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:76px; color:var(--text-secondary,inherit); font-size:10px; font-weight:700; text-align:center; cursor:pointer; }
     .minion-special-toggle input { position:absolute; width:1px; height:1px; opacity:0; }
     .minion-special-toggle img { width:42px; height:42px; object-fit:contain; image-rendering:pixelated; opacity:.38; filter:grayscale(1); transition:opacity .15s,filter .15s,transform .15s; }
-    .minion-special-toggle input:checked + img { opacity:1; filter:none drop-shadow(0 0 3px rgba(255,210,80,.45)); transform:translateY(-1px); }
+    .minion-special-toggle input:checked + img { opacity:1; filter:drop-shadow(0 0 3px rgba(255,210,80,.65)); transform:translateY(-1px); }
     .minion-special-toggle input:focus-visible + img { outline:2px solid var(--accent-color,#3978d4); outline-offset:3px; }
     .minion-special-toggle input:checked ~ span { color:var(--text-primary,inherit); }
     .minion-crystals { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
@@ -540,7 +540,7 @@
         </label>
         <label class="minion-special-toggle" title="Include Free Will in minion upgrade costs">
           <input id="minion-free-will" type="checkbox" autocomplete="off" aria-label="Enable Free Will">
-          <img src="https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/Free_Will.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/heart_of_the_sea.png" alt="">
+          <img src="https://hypixelskyblock.minecraft.wiki/images/thumb/Free_Will.png/64px-Free_Will.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/golden_apple.png" alt="Free Will item icon">
           <span>Free Will</span>
         </label>
       </div>
@@ -1642,7 +1642,7 @@
       "cornucopia-crystal": { types:["Farming"], bonus:0.10, perUniqueFarmingMinion:0.01 },
       "postcard": { all:true, bonus:0.05 }
     };
-    function getSelectedMinionCrystalBonus() {
+    function getSelectedMinionSpecialUpgradeBonus() {\n      const mithrilInfusion = document.getElementById("minion-mithril-infusion")?.checked ? 0.10 : 0;\n      const freeWill = document.getElementById("minion-free-will")?.checked ? 0.10 : 0;\n      return mithrilInfusion + freeWill;\n    }\n    function getSelectedMinionCrystalBonus() {
       const type = minionTypesByName[selectedMinion];
       return Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked'))
         .reduce((total, checkbox) => {
@@ -1765,14 +1765,14 @@
       if (!tile) return;
       const baseSeconds = Number.isFinite(selectedMinionSpeedSeconds) && selectedMinionSpeedSeconds > 0
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
-      const bonus = getSelectedMinionCrystalBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
+      const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
       const seconds = baseSeconds / (1 + bonus);
       const displayedSeconds = seconds.toFixed(1);
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
       const type = minionTypesByName[selectedMinion] || "Unknown type";
-      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, fuel, and upgrade speed bonus");
-      tile.title = "Base " + baseSeconds.toFixed(2) + "s · " + type + " · +" + percent + "% from compatible crystals, fuel, and upgrades";
+      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, special upgrade, fuel, and minion upgrade speed bonus");
+      tile.title = "Base " + baseSeconds.toFixed(2) + "s · " + type + " · +" + percent + "% from compatible crystals, Mithril Infusion, Free Will, fuel, and upgrades";
     }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
@@ -2138,7 +2138,7 @@
     }
     ["minion-mithril-infusion","minion-free-will"].forEach(id => {
       const toggle = document.getElementById(id);
-      if (toggle) toggle.addEventListener("change", updateMinionCost);
+      if (toggle) toggle.addEventListener("change", () => { updateMinionSpeed(); updateMinionCost(); });
     });
     resetMinionCrystals();
     window.addEventListener("pageshow", resetMinionCrystals);
