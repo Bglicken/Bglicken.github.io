@@ -241,7 +241,7 @@ def minion_names(md):
     """
     names = set()
     link_pattern = re.compile(
-        r"\\[([^\\]]*)\\]\\((?:(?:https?://hypixelskyblock\\.minecraft\\.wiki)?/?w/)?([^\\s)#]+)(?:#[^)]*)?\\)",
+        r"\[([^\]]*)\]\((?:(?:https?://hypixelskyblock\.minecraft\.wiki)?/?w/)?([^\s)#]+)(?:#[^)]*)?\)",
         re.I
     )
     for title, raw_slug in link_pattern.findall(md):
@@ -259,7 +259,7 @@ def minion_names(md):
     if not names:
         # Fallback for rendered wiki indexes whose links are emitted as HTML.
         html_links = re.compile(
-            r'<a[^>]+href=["\\'](?:https?://hypixelskyblock\\.minecraft\\.wiki)?/?w/([^"?#]+)[^>]*>(.*?)</a>',
+            r"""<a[^>]+href=["'](?:https?://hypixelskyblock\.minecraft\.wiki)?/?w/([^"?#]+)[^>]*>(.*?)</a>""",
             re.I | re.S
         )
         for raw_slug, raw_title in html_links.findall(md):
@@ -273,7 +273,7 @@ def minion_names(md):
 
 
 def minion_family(name):
-    base = re.sub(r"\\s+Minion$", "", name, flags=re.I).casefold()
+    base = re.sub(r"\s+Minion$", "", name, flags=re.I).casefold()
     for family, names in FAMILIES.items():
         if any(n.casefold() == base for n in names):
             return family
@@ -281,9 +281,9 @@ def minion_family(name):
 
 
 def parse_minion(name, md):
-    md = unescape(md.replace("\\r", ""))
+    md = unescape(md.replace("\r", ""))
     family_match = re.search(
-        r"\\b(Combat|Farming|Fishing|Foraging|Mining|Slayer)\\s+Minions\\b",
+        r"\b(Combat|Farming|Fishing|Foraging|Mining|Slayer)\s+Minions\b",
         md,
         re.I
     )
@@ -291,11 +291,11 @@ def parse_minion(name, md):
     if not family:
         raise RuntimeError("Could not identify minion type: " + name)
 
-    heading = re.search(r"^#{1,4}\\s*Stats\\s*$", md, re.I | re.M)
+    heading = re.search(r"^#{1,4}\s*Stats\s*$", md, re.I | re.M)
     if not heading:
         raise RuntimeError("Stats section missing: " + name)
     section = md[heading.start():]
-    next_heading = re.search(r"^#{1,4}\\s+(?!Stats\\b)", section[1:], re.I | re.M)
+    next_heading = re.search(r"^#{1,4}\s+(?!Stats\b)", section[1:], re.I | re.M)
     if next_heading:
         section = section[:next_heading.start() + 1]
 
@@ -309,7 +309,7 @@ def parse_minion(name, md):
                 continue
             tier = ROMAN.index(cell) + 1
             match = re.search(
-                r"([\\d,]+(?:\\.\\d+)?)\\s*(?:seconds?|secs?|s)\\b",
+                r"([\d,]+(?:\.\d+)?)\s*(?:seconds?|secs?|s)\b",
                 " ".join(cells[index + 1:]),
                 re.I
             )
@@ -319,14 +319,14 @@ def parse_minion(name, md):
                     speeds[tier] = value
             break
 
-    # Every known minion page must provide its full standard tier progression.
-    # Tier XII is optional and is represented as "No" for XI-cap minions,
-    # which is the exact marker consumed by the existing Minions UI.
+    # Every minion page must provide its full standard tier progression.
+    # Tier XII is optional and represented as "No" for XI-cap minions,
+    # the exact marker consumed by the existing Minions UI.
     missing = [ROMAN[tier - 1] for tier in range(1, 12) if tier not in speeds]
     if missing:
         raise RuntimeError("Missing tier speed(s) " + ", ".join(missing) + ": " + name)
     return {
-        "name": re.sub(r"\\s+Minion$", "", name, flags=re.I).strip(),
+        "name": re.sub(r"\s+Minion$", "", name, flags=re.I).strip(),
         "type": family,
         "maxTier": 12 if 12 in speeds else 11,
         "speeds": speeds
