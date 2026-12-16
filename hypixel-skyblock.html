@@ -445,7 +445,7 @@
         </button>
         <div class="minion-cost-breakdown" id="minion-cost-breakdown" hidden>
           <details class="minion-cost-category" open>
-            <summary><span>Total One-Time Costs (Crystals)</span><strong id="minion-crystal-total">—</strong></summary>
+            <summary><span>Total One-Time Costs</span><strong id="minion-crystal-total">—</strong></summary>
             <div class="minion-cost-category-items" id="minion-crystal-items"></div>
           </details>
           <details class="minion-cost-category">
@@ -1826,11 +1826,11 @@
     let selectedBeaconTier = "None";
     let selectedBeaconFuel = "None";
     const BEACON_TIERS = [
-      {name:"Beacon I",tier:1,boost:0.02,texture:minionWikiTexture("Beacon_I"),aliases:["Beacon I"]},
-      {name:"Beacon II",tier:2,boost:0.04,texture:minionWikiTexture("Beacon_II"),aliases:["Beacon II"]},
-      {name:"Beacon III",tier:3,boost:0.06,texture:minionWikiTexture("Beacon_III"),aliases:["Beacon III"]},
-      {name:"Beacon IV",tier:4,boost:0.08,texture:minionWikiTexture("Beacon_IV"),aliases:["Beacon IV"]},
-      {name:"Beacon V",tier:5,boost:0.10,texture:minionWikiTexture("Beacon_V"),aliases:["Beacon V"]}
+      {name:"Beacon I",tier:1,boost:0.02,texture:minionWikiTexture("Beacon"),aliases:["Beacon I"]},
+      {name:"Beacon II",tier:2,boost:0.04,texture:minionWikiTexture("Beacon"),aliases:["Beacon II"]},
+      {name:"Beacon III",tier:3,boost:0.06,texture:minionWikiTexture("Beacon"),aliases:["Beacon III"]},
+      {name:"Beacon IV",tier:4,boost:0.08,texture:minionWikiTexture("Beacon"),aliases:["Beacon IV"]},
+      {name:"Beacon V",tier:5,boost:0.10,texture:minionWikiTexture("Beacon"),aliases:["Beacon V"]}
     ];
     const BEACON_FUELS = [
       {name:"Power Crystal",ids:["POWER_CRYSTAL"],boost:0,texture:minionWikiTexture("Power_Crystal"),effect:"Powers the Beacon for 48 hours."},
@@ -2121,7 +2121,7 @@
       let dailyTotal = 0;
       let dailyKnown = true;
       const dailyRows = [];
-      if (beaconFuel) {
+      if (beaconFuel && beaconTier) {
         const beaconDailyCost = beaconFuelMarket.price ? beaconFuelMarket.price / 2 : null;
         if (beaconDailyCost === null) dailyKnown = false;
         else dailyTotal += beaconDailyCost;
@@ -2215,6 +2215,7 @@
       minionCountInput.addEventListener("input", () => {
         updateMinionSpeed();
         updateMinionCost();
+        updateMinionCountSummary();
       });
       minionCountInput.addEventListener("change", () => {
         const value = Math.min(99, Math.max(1, Math.floor(Number(minionCountInput.value) || 1)));
@@ -2234,7 +2235,7 @@
     }
     const minionDaysInput = document.getElementById("minion-days-input");
     if (minionDaysInput) {
-      minionDaysInput.addEventListener("input", updateMinionCost);
+      minionDaysInput.addEventListener("input", () => { updateMinionCost(); updateMinionCountSummary(); });
       minionDaysInput.addEventListener("change", () => {
         minionDaysInput.value = String(Math.min(3650, Math.max(1, Math.floor(Number(minionDaysInput.value) || 1))));
         updateMinionCost();
