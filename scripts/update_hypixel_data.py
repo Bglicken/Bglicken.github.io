@@ -574,7 +574,10 @@ def parse_minion(name, md):
 
 def fetch_minions():
     index = get_wikitext("Minions")
-    names = minion_names(index)
+    # "Fishing" is a category label, not an obtainable minion.
+    # Exclude the false-positive page so it cannot inflate the tier total.
+    names = [name for name in minion_names(index)
+             if norm(re.sub(r"\\s+Minion$", "", name, flags=re.I)) != norm("Fishing")]
     if len(names) < 40:
         raise RuntimeError("Wiki index returned fewer than 40 minions; refusing to publish an incomplete list.")
 
