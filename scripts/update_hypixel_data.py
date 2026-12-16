@@ -14,7 +14,7 @@ SKINS_OUT = ROOT / "data" / "skins.json"
 MINIONS_OUT = ROOT / "data" / "minions.json"
 AUCTION = "https://api.hypixel.net/v2/skyblock/auctions"
 BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar"
-WIKI = "https://r.jina.ai/https://hypixelskyblock.minecraft.wiki/w/"
+WIKI_API = "https://hypixelskyblock.minecraft.wiki/api.php"
 YEARS = ["2026", "2025", "2024", "2023", "2022", "2021", "2020"]
 ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"]
 FAMILIES = {
@@ -47,6 +47,22 @@ def get_json(url):
     value = json.loads(get_text(url))
     if not isinstance(value, dict): raise RuntimeError("Expected JSON object.")
     return value
+
+def get_wikitext(title):
+    params = urllib.parse.urlencode({
+        "action": "parse",
+        "page": title,
+        "prop": "wikitext",
+        "format": "json"
+    })
+    data = get_json(WIKI_API + "?" + params)
+    parsed = data.get("parse") or {}
+    source = parsed.get("wikitext")
+    if isinstance(source, dict):
+        source = source.get("*")
+    if not isinstance(source, str) or not source.strip():
+        raise RuntimeError("MediaWiki API returned no wikitext for " + title)
+    return source
 
 def norm(s):
     return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
@@ -213,6 +229,75 @@ def parse_skin_table(md,year):
         if qty is None: continue
         k=norm(name)
         if k and (k not in out or qty>out[k]["maxStock"]): out[k]={"name":name,"maxStock":qty}
+    if not found:
+        # Parse MediaWiki table syntax returned by action=parse&prop=wikitext.
+        tables = []
+        rows = []
+        row = []
+        in_table = False
+
+        def cell_text(value):
+            value = value.strip()
+            if "|" in value and re.match(r"^(?:style|class|scope|rowspan|colspan|data[-\\w]*)\\s*=", value, re.I):
+                value = value.split("|", 1)[1]
+            return clean(value)
+
+        for raw_line in md.splitlines():
+            line = raw_line.strip()
+            if line.startswith("{|"):
+                in_table = True
+                rows = []
+                row = []
+                continue
+            if not in_table:
+                continue
+            if line.startswith("|}"):
+                if row:
+                    rows.append(row)
+                tables.append(rows)
+                in_table = False
+                continue
+            if line.startswith("|-"):
+                if row:
+                    rows.append(row)
+                row = []
+                continue
+            if line.startswith("!"):
+                row.extend(cell_text(part) for part in re.split(r"!!", line[1:]))
+            elif line.startswith("|") and not line.startswith("|+"):
+                row.extend(cell_text(part) for part in re.split(r"\\|\\|", line[1:]))
+
+        for table_rows in tables:
+            header_index = -1
+            table_name_col = -1
+            table_stock_col = -1
+            for index, cells in enumerate(table_rows):
+                heads = [re.sub("[^a-z]", "", clean(cell).lower()) for cell in cells]
+                ni = next((i for i, h in enumerate(heads) if h in ("name", "cosmetic", "skin", "item")), -1)
+                si = next((i for i, h in enumerate(heads) if h in ("stock", "maximumstock")), -1)
+                if ni >= 0 and si >= 0:
+                    header_index, table_name_col, table_stock_col = index, ni, si
+                    break
+            if header_index < 0:
+                continue
+            for cells in table_rows[header_index + 1:]:
+                if len(cells) <= max(table_name_col, table_stock_col):
+                    continue
+                name = clean(cells[table_name_col])
+                if not name or re.match(r"^total\\b", name, re.I):
+                    continue
+                qty = stock_value(cells[table_stock_col])
+                if qty is None:
+                    qty = next((v for cell in cells[table_stock_col + 1:] if (v := stock_value(cell)) is not None), None)
+                if qty is None:
+                    continue
+                key = norm(name)
+                if key and (key not in out or qty > out[key]["maxStock"]):
+                    out[key] = {"name": name, "maxStock": qty}
+            if out:
+                found = True
+                break
+
     if not found: raise RuntimeError("Fire Sale "+year+": Name/Stock table not found.")
     logging.info("Fire Sale %s: %d rows examined, %d unique.",year,examined,len(out))
     return out
@@ -220,7 +305,7 @@ def parse_skin_table(md,year):
 def fetch_skins(existing):
     combined={}
     for year in YEARS:
-        table=parse_skin_table(get_text(WIKI+"Fire_Sale/Events/"+year+"?action=render"),year)
+        table=parse_skin_table(get_wikitext("Fire Sale/Events/"+year),year)
         if len(table)<20: raise RuntimeError("Fire Sale "+year+" returned fewer than 20 items.")
         for k,v in table.items():
             if k not in combined or v["maxStock"]>combined[k]["maxStock"]: combined[k]=v
@@ -270,6 +355,16 @@ def minion_names(md):
         if title:
             names.add(title if title.lower().endswith(" minion") else title + " Minion")
 
+    # MediaWiki API wikitext uses [[Page title|display text]] links.
+    wiki_links = re.findall(r"\[\[([^|\]]+)(?:\|([^\]]+))?\]\]", md)
+    for target, display in wiki_links:
+        target = clean(target.split("#", 1)[0]).replace("_", " ")
+        title = clean(display or target)
+        if target.lower().endswith(" minion") or title.lower().endswith(" minion"):
+            name = title if title.lower().endswith(" minion") else target
+            if name.lower().endswith(" minion"):
+                names.add(name)
+
     if not names:
         # Fallback for rendered wiki indexes whose links are emitted as HTML.
         html_links = re.compile(
@@ -305,11 +400,15 @@ def parse_minion(name, md):
     if not family:
         raise RuntimeError("Could not identify minion type: " + name)
 
-    heading = re.search(r"^#{1,4}\s*Stats\s*$", md, re.I | re.M)
+    heading = re.search(
+        r"^(?:#{1,4}\s*Stats\s*#*|={2,4}\s*Stats\s*={2,4})\s*$",
+        md,
+        re.I | re.M
+    )
     if not heading:
         raise RuntimeError("Stats section missing: " + name)
     section = md[heading.start():]
-    next_heading = re.search(r"^#{1,4}\s+(?!Stats\b)", section[1:], re.I | re.M)
+    next_heading = re.search(r"^(?:#{1,4}\s+|={2,4}\s*).+$", section[1:], re.I | re.M)
     if next_heading:
         section = section[:next_heading.start() + 1]
 
@@ -348,7 +447,7 @@ def parse_minion(name, md):
 
 
 def fetch_minions():
-    index = get_text(WIKI + "Minions")
+    index = get_wikitext("Minions")
     names = minion_names(index)
     if len(names) < 40:
         raise RuntimeError("Wiki index returned fewer than 40 minions; refusing to publish an incomplete list.")
@@ -356,7 +455,7 @@ def fetch_minions():
     records = {}
     for index, name in enumerate(names, 1):
         slug = urllib.parse.quote(name.replace(" ", "_"), safe="")
-        record = parse_minion(name, get_text(WIKI + slug))
+        record = parse_minion(name, get_wikitext(name.replace(" ", "_")))
         key = norm(record["name"])
         if not key:
             raise RuntimeError("Minion page produced an empty normalized name: " + name)
