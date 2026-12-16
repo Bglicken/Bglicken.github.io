@@ -144,8 +144,52 @@ async function updateAuction(env) {
     source: "Hypixel SkyBlock Auction House"
   };
   await publishJson(env, "data/auction.json", payload, "auction");
+  // Keep skin prices and AH listing counts aligned with this exact auction snapshot.
+  await syncSkinAuctionData(env, payload);
   await env.STATE.put("auction-generation", generation);
   console.log("Published auction snapshot", { generation, pageCount, rawCount, uniqueItems: grouped.size });
+}
+
+async function syncSkinAuctionData(env, auctionPayload) {
+  const path = "data/skins.json";
+  const apiUrl = GH_API + "/" + env.GH_OWNER + "/" + env.GH_REPO +
+    "/contents/" + path + "?ref=" + encodeURIComponent(env.GH_BRANCH);
+  const response = await fetch(apiUrl, { headers: githubHeaders(env) });
+  if (response.status === 404) {
+    console.log("Skin feed does not exist yet; minute-level skin sync will begin after its first maintenance publish");
+    return;
+  }
+  if (!response.ok) {
+    throw new Error("Could not read skin feed for auction sync: HTTP " + response.status + " " + await response.text());
+  }
+  const file = await response.json();
+  if (!file.content || file.encoding !== "base64") {
+    throw new Error("Skin feed did not contain readable base64 JSON");
+  }
+  const decoded = atob(file.content.replace(/\\s/g, ""));
+  const bytes = Uint8Array.from(decoded, character => character.charCodeAt(0));
+  const skinPayload = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(skinPayload.skins) || !skinPayload.skins.length) {
+    throw new Error("Skin feed is missing its skins array");
+  }
+
+  const normalize = value => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const auctionLookup = new Map(
+    (auctionPayload.auction || []).map(item => [normalize(item.name), item])
+  );
+  for (const skin of skinPayload.skins) {
+    const match = auctionLookup.get(normalize(skin.name));
+    skin.lowestBin = match ? Number(match.lowestBin) || 0 : 0;
+    skin.auctionCount = match ? Number(match.auctionCount) || 0 : 0;
+  }
+  // Keep the wiki timestamp intact: this is a price/count sync, not a wiki refresh.
+  skinPayload.lastAuctionPriceUpdate = auctionPayload.lastAuctionUpdate;
+  skinPayload.auctionSourceLastUpdated = auctionPayload.hypixelLastUpdated || null;
+  await publishJson(env, path, skinPayload, "skins");
+  console.log("Synchronized skin prices and AH counts from auction snapshot", {
+    skins: skinPayload.skins.length,
+    auctionTimestamp: auctionPayload.lastAuctionUpdate
+  });
 }
 
 async function updateBazaar(env) {
@@ -234,7 +278,7 @@ async function publishJson(env, path, payload, key) {
     method: "PUT",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({
-      message: "Update Hypixel " + (key === "auction" ? "Auction House" : "Bazaar") + " data",
+      message: "Update Hypixel " + ({ auction: "Auction House", bazaar: "Bazaar", skins: "Skin market data" }[key] || key) + " data",
       content,
       branch: env.GH_BRANCH,
       ...(sha ? { sha } : {})
