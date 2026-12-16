@@ -366,9 +366,10 @@ def parse_skin_table(md, source):
                 (value for cell in cells[stock_col + 1:] if (value := stock_value(cell)) is not None),
                 None
             )
-        # Event-shop / seasonal skins have no limited Fire Sale stock.
-        if qty is None:
-            qty = 0
+        # Only publish skins with a known, positive maximum stock.
+        # Missing and unlimited stock values are not represented as zero.
+        if qty is None or qty <= 0:
+            continue
 
         key = norm(name)
         if key and (key not in out or qty > out[key]["maxStock"]):
@@ -414,7 +415,11 @@ def fetch_skins(existing, full_scan=False):
             if key not in combined or value["maxStock"] > combined[key]["maxStock"]:
                 combined[key] = value
 
-    old = {norm(item.get("name")): item for item in existing if item.get("name")}
+    old = {
+        norm(item.get("name")): item
+        for item in existing
+        if item.get("name") and int(item.get("maxStock", 0) or 0) > 0
+    }
     for key, value in old.items():
         if key not in combined:
             combined[key] = {
@@ -618,7 +623,11 @@ def load_data():
 
 def skin_payload(skins,auctions):
     lookup={norm(x["name"]):x for x in auctions}
-    return [{"name":s["name"],"maxStock":int(s.get("maxStock",0) or 0),"lowestBin":lookup.get(norm(s["name"]),{}).get("lowestBin",0),"auctionCount":lookup.get(norm(s["name"]),{}).get("auctionCount",0)} for s in skins]
+    return [
+        {"name":s["name"],"maxStock":int(s["maxStock"]),"lowestBin":lookup.get(norm(s["name"]),{}).get("lowestBin",0),"auctionCount":lookup.get(norm(s["name"]),{}).get("auctionCount",0)}
+        for s in skins
+        if s.get("name") and str(s.get("maxStock", "")).strip().isdigit() and int(s.get("maxStock", 0)) > 0
+    ]
 
 def write_atomic(d):
     OUT.parent.mkdir(parents=True,exist_ok=True)
