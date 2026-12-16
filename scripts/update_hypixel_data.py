@@ -530,7 +530,10 @@ def fetch_minions():
     records = {}
     for index, name in enumerate(names, 1):
         slug = urllib.parse.quote(name.replace(" ", "_"), safe="")
-        record = parse_minion(name, get_wikitext(name.replace(" ", "_")))
+        page_text = get_wikitext(name.replace(" ", "_"))
+        if index == 1:
+            logging.info("First minion page parser preview: %r", page_text[:5000])
+        record = parse_minion(name, page_text)
         key = norm(record["name"])
         if not key:
             raise RuntimeError("Minion page produced an empty normalized name: " + name)
