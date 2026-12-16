@@ -166,7 +166,7 @@ async function syncSkinAuctionData(env, auctionPayload) {
   if (!file.content || file.encoding !== "base64") {
     throw new Error("Skin feed did not contain readable base64 JSON");
   }
-  const decoded = atob(file.content.replace(/\\s/g, ""));
+  const decoded = atob(file.content.replace(/\s/g, ""));
   const bytes = Uint8Array.from(decoded, character => character.charCodeAt(0));
   const skinPayload = JSON.parse(new TextDecoder().decode(bytes));
   if (!Array.isArray(skinPayload.skins) || !skinPayload.skins.length) {
