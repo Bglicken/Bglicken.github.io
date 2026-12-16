@@ -1824,14 +1824,15 @@
     }
     function calculateSelectedMinionCraftingCost() {
       if (minionRecipeLoadError || !minionRecipesByName.size) return {rows:[],total:0,complete:false};
-      const minion = minionRecipesByName.get(normalizeMarketName(selectedMinion));
-      const tierRecipe = minion && minion.tiers.find(entry => Number(entry.tier) === selectedMinionTier);
-      if (!tierRecipe || tierRecipe.method === "not_in_source") return {rows:[],total:0,complete:false};
+      const selectedName = normalizeMarketName(selectedMinion);
+      const minion = minionRecipesByName.get(selectedName);
+      if (!minion) return {rows:[],total:0,complete:false};
 
       const totals = new Map();
       const visiting = new Set();
       let complete = true;
-      function addIngredient(itemId, amount, unknownAmount) {
+
+      function addRawIngredient(itemId, amount, unknownAmount) {
         if (unknownAmount || !Number.isFinite(Number(amount))) {
           complete = false;
           const key = itemId + "|unknown";
@@ -1840,29 +1841,55 @@
           totals.set(key,current);
           return;
         }
-        const generatorMatch = String(itemId).match(/^(.+)_GENERATOR_(\d+)$/);
-        if (generatorMatch) {
-          const recipeMinion = minionRecipesByName.get(normalizeMarketName(generatorMatch[1]));
-          const recipeTier = recipeMinion && recipeMinion.tiers.find(entry => Number(entry.tier) === Number(generatorMatch[2]));
-          const visitKey = normalizeMarketName(generatorMatch[1]) + ":" + generatorMatch[2];
-          if (!recipeTier || visiting.has(visitKey)) {
-            complete = false;
-            totals.set(itemId + "|unpriced",{itemId,amount:Number(amount),unknown:true});
-            return;
-          }
-          visiting.add(visitKey);
-          recipeTier.ingredients.forEach(ingredient => addIngredient(ingredient.itemId,Number(ingredient.amount)*Number(amount),ingredient.unknownAmount));
-          visiting.delete(visitKey);
-          return;
-        }
         const key = normalizeMarketName(itemId);
         const current = totals.get(key) || {itemId,amount:0,unknown:false};
         current.amount += Number(amount);
         totals.set(key,current);
       }
-      visiting.add(normalizeMarketName(selectedMinion) + ":" + selectedMinionTier);
-      tierRecipe.ingredients.forEach(ingredient => addIngredient(ingredient.itemId,ingredient.amount,ingredient.unknownAmount));
-      visiting.clear();
+
+      // Expand a prerequisite minion all the way down to its raw ingredients.
+      // Its recipe includes the previous tier, so following generator references
+      // recursively preserves the complete cost of that prerequisite.
+      function addPrerequisiteMinion(minionName, tier, multiplier) {
+        const normalizedName = normalizeMarketName(minionName);
+        const visitKey = normalizedName + ":" + tier;
+        const prerequisite = minionRecipesByName.get(normalizedName);
+        const recipe = prerequisite && prerequisite.tiers.find(entry => Number(entry.tier) === Number(tier));
+        if (!recipe || recipe.method === "not_in_source" || visiting.has(visitKey)) {
+          complete = false;
+          totals.set(visitKey + "|unpriced",{itemId:minionName + "_GENERATOR_" + tier,amount:multiplier,unknown:true});
+          return;
+        }
+        visiting.add(visitKey);
+        recipe.ingredients.forEach(ingredient => {
+          const match = String(ingredient.itemId).match(/^(.+)_GENERATOR_(\\d+)$/);
+          if (match) addPrerequisiteMinion(match[1],Number(match[2]),multiplier * Number(ingredient.amount));
+          else addRawIngredient(ingredient.itemId,multiplier * Number(ingredient.amount),ingredient.unknownAmount);
+        });
+        visiting.delete(visitKey);
+      }
+
+      // A selected tier is the sum of every tier's incremental recipe.
+      // The same-minion generator in a tier is only the previous tier, which
+      // has already been included by this loop; other minion prerequisites
+      // (for example Revenant's Zombie Minion) are expanded recursively.
+      for (let tier = 1; tier <= selectedMinionTier; tier++) {
+        const recipe = minion.tiers.find(entry => Number(entry.tier) === tier);
+        if (!recipe || recipe.method === "not_in_source") {
+          if (tier === selectedMinionTier) complete = false;
+          continue;
+        }
+        recipe.ingredients.forEach(ingredient => {
+          const match = String(ingredient.itemId).match(/^(.+)_GENERATOR_(\\d+)$/);
+          if (match) {
+            if (normalizeMarketName(match[1]) !== selectedName) {
+              addPrerequisiteMinion(match[1],Number(match[2]),Number(ingredient.amount));
+            }
+          } else {
+            addRawIngredient(ingredient.itemId,ingredient.amount,ingredient.unknownAmount);
+          }
+        });
+      }
 
       const fixedOneCoinItems = new Set([
         "WOOD_AXE","WOOD_HOE","WOOD_PICKAXE","WOOD_SPADE","WOOD_SWORD","FISHING_ROD","SKYBLOCK_COIN"
@@ -1893,7 +1920,7 @@
               ? "Auction House lowest BIN"
               : product ? "Bazaar instant-buy" : "No Bazaar price";
         return {
-          label:entry.itemId.replace(/_/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase()),
+          label:entry.itemId.replace(/_/g," ").toLowerCase().replace(/\\b\\w/g,char=>char.toUpperCase()),
           price:validPrice === null ? null : validPrice * entry.amount,
           detail:entry.amount.toLocaleString()+" × "+entry.itemId+" · "+(validPrice === null ? source+" unavailable" : source+" "+money(price)+" each")+(entry.unknown ? " / recipe quantity unknown" : "")
         };
