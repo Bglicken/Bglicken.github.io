@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hypixel SkyBlock data importer. Writes the former Apps Script JSON contract atomically; skin catalog is append-only."""
+"""Hypixel SkyBlock data importer. Writes the former Apps Script JSON contract atomically; skin catalog is append-only and includes non-Fire-Sale sources."""
 import argparse, json, logging, os, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
