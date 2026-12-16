@@ -202,13 +202,6 @@ def fetch_auctions():
                         "Auction page count changed at page %s: expected %s, got %s."
                         % (page_number, pages, page_data.get("totalPages"))
                     )
-                page_total = page_data.get("totalAuctions")
-                if page_total is not None and total >= 0 and int(page_total) != total:
-                    raise RuntimeError(
-                        "Auction listing total changed at page %s: expected %s, got %s."
-                        % (page_number, total, page_total)
-                    )
-
                 rows = page_data.get("auctions")
                 if not isinstance(rows, list):
                     raise RuntimeError("Auction page %s has no listing array." % page_number)
