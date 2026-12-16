@@ -2312,6 +2312,7 @@
         localStorage.setItem(storageKey, String(toggle.checked));
       });
     });
+    updateMinionCost(); // Apply any saved Mithril Infusion / Free Will selections.
 
     // Keep the entered player IGN on this browser.
     const DASHBOARD_IGN_STORAGE_KEY = "bglicken-hypixel-dashboard-ign";
