@@ -2369,6 +2369,7 @@
         updateMinionCost();
       } else if (activeMinionPicker === "Beacon Tier") {
         selectedBeaconTier=name;
+        if (name === "None") selectedBeaconFuel="None";
         renderBeaconSlots();
       } else if (activeMinionPicker === "Beacon Fuel") {
         selectedBeaconFuel=name;
