@@ -422,6 +422,14 @@ def fetch_skins(existing, full_scan=False):
             if key not in combined or value["maxStock"] > combined[key]["maxStock"]:
                 combined[key] = value
 
+    # This legacy 2023 Fire Sale rune has a documented finite stock, but
+    # is absent from the migrated wiki page's current table.
+    legacy_stock = {"Meow Music Rune III": 8000}
+    for name, stock in legacy_stock.items():
+        key = norm(name)
+        if key not in combined or stock > combined[key]["maxStock"]:
+            combined[key] = {"name": name, "maxStock": stock}
+
     old = {
         norm(item.get("name")): item
         for item in existing
@@ -710,7 +718,7 @@ def main():
         }
         SKINS_OUT.parent.mkdir(parents=True, exist_ok=True)
         skin_tmp = SKINS_OUT.with_suffix(".json.tmp")
-        skin_tmp.write_text(json.dumps(skin_output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+        skin_tmp.write_text(json.dumps(skin_output, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         os.replace(skin_tmp, SKINS_OUT)
         logging.info("Published %s skins to %s.", len(skins), SKINS_OUT)
         return
