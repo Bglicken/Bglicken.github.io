@@ -17,7 +17,10 @@
     .minion-profit,.minion-income { display:block; width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
     .minion-profit > [hidden],.beacon-picker[hidden] { display:none; }
     .minion-profit-toggle { border-width:2px; }
-    .minion-reset-button { align-self:flex-start; margin-left:auto; padding:7px 14px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--card-bg,rgba(128,128,128,.08)); color:var(--text-primary,inherit); font:700 11px Manrope,sans-serif; cursor:pointer; }
+    .minion-header-controls { display:flex; align-items:center; justify-content:flex-end; gap:10px; margin-left:auto; }
+    .minion-header-count { display:flex; align-items:center; gap:7px; color:var(--text-secondary,inherit); font-size:11px; font-weight:700; white-space:nowrap; }
+    .minion-header-count input { width:66px; min-width:0; padding:7px 8px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--card-bg,rgba(128,128,128,.08)); color:var(--text-primary,inherit); font:600 13px Manrope,sans-serif; }
+    .minion-reset-button { align-self:flex-start; margin-left:0; padding:7px 14px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--card-bg,rgba(128,128,128,.08)); color:var(--text-primary,inherit); font:700 11px Manrope,sans-serif; cursor:pointer; }
     .minion-reset-button:hover { border-color:var(--accent-color,#3978d4); }
     .beacon-picker { margin-top:8px; padding:9px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.06)); }
     .minion-cost-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); color:inherit; text-align:left; cursor:pointer; }
@@ -445,7 +448,10 @@
           <h2>Minions</h2>
           <span class="data-status" id="minions-status" role="status">Waiting for MinionData…</span>
         </div>
-        <button class="minion-reset-button" id="minion-reset" type="button">Reset</button>
+        <div class="minion-header-controls">
+          <label class="minion-header-count" for="minion-count-input"><span>Total Minions</span><input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-label="Total minions"></label>
+          <button class="minion-reset-button" id="minion-reset" type="button">Reset</button>
+        </div>
       </div>
       <section class="minion-profit" aria-label="Total profit calculator">
         <button class="minion-cost-toggle minion-profit-toggle" id="minion-profit-toggle" type="button" aria-expanded="false" aria-controls="minion-profit-content"><strong id="minion-profit-summary">Total Profit: —/Day after — Days to Payoff Setup Costs</strong></button>
@@ -478,7 +484,6 @@
         <button class="minion-cost-toggle" id="minion-income-toggle" type="button" aria-expanded="false" aria-controls="minion-income-breakdown"><span>TOTAL INCOME:</span><strong id="minion-income-summary">Income not calculated</strong></button>
         <div class="minion-cost-breakdown" id="minion-income-breakdown" hidden>
           <div class="minion-cost-line"><span>Income per minion per day</span><strong id="minion-income-base">Not calculated</strong></div>
-          <div class="minion-cost-line"><span>Days</span><strong id="minion-income-days">1</strong></div>
           <div class="minion-cost-line"><span>Number of Minions</span><strong id="minion-income-minions">1</strong></div>
           <div class="minion-cost-line"><span>Production Output Multiplier</span><strong id="minion-income-multiplier">1×</strong></div>
           <div class="minion-cost-line"><span>Calculation</span><strong id="minion-income-formula">Income × 1 × 1 × 1×</strong></div>
@@ -487,26 +492,7 @@
       </section>
         </div>
       </section>
-      <section class="minion-count-section" aria-label="Minion quantity and time settings">
-        <button class="minion-cost-toggle" id="minion-count-toggle" type="button" aria-expanded="false" aria-controls="minion-count-breakdown">
-          <span>MINION QUANTITY &amp; TIME:</span><strong id="minion-count-summary">1 minion · 1 day</strong>
-        </button>
-        <div class="minion-count-breakdown" id="minion-count-breakdown" hidden>
-          <div class="minion-count-control">
-            <label for="minion-count-input">Total Minions</label>
-            <input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-describedby="minion-count-help">
-          </div>
-          <div class="minion-count-control minion-days-control" id="unique-farming-minions-control" hidden>
-            <label for="unique-farming-minions-input">Unique Farming Minions</label>
-            <input id="unique-farming-minions-input" type="number" min="0" max="99" step="1" value="0" inputmode="numeric" aria-describedby="minion-count-help">
-          </div>
-          <div class="minion-count-control minion-days-control">
-            <label for="minion-days-input">Number of Days</label>
-            <input id="minion-days-input" type="number" min="1" max="3650" step="1" value="1" inputmode="numeric">
-          </div>
-          <p class="minion-count-help" id="minion-count-help">Set how many minions you are configuring and the fuel-cost projection period. Unique Farming Minions is the number of distinct Farming minion types you have placed; each adds 1% to Cornucopia Crystal for Farming minions.</p>
-        </div>
-      </section>
+      <div id="unique-farming-minions-control" hidden><input id="unique-farming-minions-input" type="number" min="0" max="99" step="1" value="0"></div>
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
         <div class="minion-inventory-grid" aria-label="Minion configuration inventory">
@@ -1857,7 +1843,7 @@
         const item=getMinionUpgrade(name);
         return {slot,name,effect:item?item.effect:"",speedBonus:item?item.speedBonus||0:0,outputMultiplier:item&&item.outputMultiplier?item.outputMultiplier:((name==="Lesser Soulflow Engine"||name==="Soulflow Engine")?0.5:1)};
       });
-      const config={minion:selectedMinion,tier:selectedMinionTier,minionCount:Number(document.getElementById("minion-count-input").value)||1,days:Number(document.getElementById("minion-days-input").value)||1,
+      const config={minion:selectedMinion,tier:selectedMinionTier,minionCount:Number(document.getElementById("minion-count-input").value)||1,
         storage:{tierSlots:capacity.minionTierSlots,minionTierItemCapacity:capacity.minionTierItemCapacity,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName,tierOneItemCapacity:capacity.tierOneItemCapacity,tierMaxItemCapacity:capacity.tierMaxItemCapacity,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
         production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||"",productionEffect:fuel.multiplier?"Output multiplier ×"+fuel.multiplier:""}:null,upgrades,productionEffects:upgrades.filter(item=>item.effect).map(item=>({source:item.name,effect:item.effect,outputMultiplier:item.outputMultiplier}))},
         beacon:{tier:selectedBeaconTier,fuel:selectedBeaconFuel,speedBonus:getSelectedBeaconSpeedBonus()},
@@ -2144,7 +2130,6 @@
       ).join("") : '<div class="minion-cost-line"><span>'+escapeHtml(emptyText)+'</span><strong>$0</strong></div>';
     }
     function updateMinionIncomeSummary(setupCost=0,dailyCost=0) {
-      const days=Math.min(3650,Math.max(1,Math.floor(Number(document.getElementById("minion-days-input").value)||1)));
       const count=Math.min(99,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1)));
       const multiplier=getSelectedProductionOutputMultiplier();
       const formatted=String(Number(multiplier.toFixed(2)));
@@ -2154,14 +2139,13 @@
       const dailyCostKnown=Number.isFinite(dailyCost);
       const setupCostKnown=Number.isFinite(setupCost);
       const dailyProfit=incomeKnown&&dailyCostKnown?dailyGross-dailyCost:null;
-      const totalIncome=incomeKnown?baseIncome*days*count*multiplier:null;
-      const totalProfit=dailyProfit!==null?dailyProfit*days:null;
+      const totalIncome=incomeKnown?dailyGross:null;
+      const totalProfit=dailyProfit;
       const payoffDays=dailyProfit!==null&&dailyProfit>0&&setupCostKnown?setupCost/dailyProfit:null;
       document.getElementById("minion-income-base").textContent=incomeKnown?money(baseIncome):"Not calculated";
-      document.getElementById("minion-income-days").textContent=String(days);
       document.getElementById("minion-income-minions").textContent=String(count);
       document.getElementById("minion-income-multiplier").textContent=formatted+"×";
-      document.getElementById("minion-income-formula").textContent="Income × "+days+" × "+count+" × "+formatted+"×";
+      document.getElementById("minion-income-formula").textContent="Income × "+count+" × "+formatted+"×";
       document.getElementById("minion-income-summary").textContent=incomeKnown?money(totalIncome):"Income not calculated";
       document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?money(dailyProfit):"—")+"/Day after "+(payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
       return {incomeKnown,dailyGross,dailyProfit,totalIncome,totalProfit,payoffDays,setupCost};
@@ -2169,9 +2153,7 @@
     function updateMinionCost() {
       const total = document.getElementById("minion-cost-total");
       const countInput = document.getElementById("minion-count-input");
-      const daysInput = document.getElementById("minion-days-input");
       const minionCount = Math.min(99, Math.max(1, Math.floor(Number(countInput && countInput.value) || 1)));
-      const dayCount = Math.min(3650, Math.max(1, Math.floor(Number(daysInput && daysInput.value) || 1)));
       const selectedCrystalIds = new Set(Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input => input.value));
       const crystalRows = MINION_CRYSTAL_AH_ITEMS.map(crystal => {
         const selected = selectedCrystalIds.has(crystal.id);
@@ -2287,11 +2269,6 @@
           detail:effectText+durationText+" per item · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+(fuelMarket.price ? money(fuelMarket.price)+" each · "+fuelMarket.source : fuelMarket.source)+(selectedFuel.note ? " · "+selectedFuel.note : "")
         });
       }
-      dailyRows.push({
-        label:"Projected fuel cost for "+dayCount+" day"+(dayCount === 1 ? "" : "s"),
-        price:dailyKnown ? dailyTotal * dayCount : null,
-        detail:"Based on the selected fuel and configured minion count."
-      });
       document.getElementById("minion-daily-total").textContent =
         dailyKnown ? money(dailyTotal)+"/Day" : "Partially priced";
       renderMinionCostLines(document.getElementById("minion-daily-items"),dailyRows,"No recurring fuel selected");
@@ -2301,7 +2278,7 @@
       const oneTimeText = allOneTimePriced ? money(knownTotal) : (knownTotal > 0 ? money(knownTotal)+"+" : "—");
       total.textContent = oneTimeText+" + "+(dailyKnown ? money(dailyTotal) : "—")+"/Day";
       document.getElementById("minion-cost-note").textContent =
-        "Crafting cost expands all previous minion tiers into raw ingredients and uses Bazaar instant-buy prices. Beacon tier and minion crystal costs use Auction House lowest BIN. The first amount is one-time costs; the second is recurring fuel cost per day. Beacon Power Crystals last 48 hours and are projected at half an item per day. Limited minion fuels are calculated from their duration and configured minion count ("+minionCount+"), with a projection for "+dayCount+" day"+(dayCount === 1 ? "" : "s")+". Permanent fuels are included in upgrade costs. Market prices use Bazaar instant-buy or Auction House lowest BIN as appropriate. A + indicates unpriced one-time items are excluded.";
+        "Crafting cost expands all previous minion tiers into raw ingredients and uses Bazaar instant-buy prices. Beacon tier and minion crystal costs use Auction House lowest BIN. The first amount is one-time costs; the second is recurring fuel cost per day. Beacon Power Crystals last 48 hours and are projected at half an item per day. Limited minion fuels are calculated from their duration and configured minion count ("+minionCount+"). Permanent fuels are included in upgrade costs. Market prices use Bazaar instant-buy or Auction House lowest BIN as appropriate. A + indicates unpriced one-time items are excluded.";
       updateMinionIncomeSummary(allOneTimePriced?knownTotal:null,dailyKnown?dailyTotal:null);
       publishMinionProductionConfig();
     }
@@ -2312,18 +2289,9 @@
         button.setAttribute("aria-expanded",String(!expanded));content.hidden=expanded;
       });
     });
-    document.getElementById("minion-count-toggle").addEventListener("click", () => {
-      const button=document.getElementById("minion-count-toggle");
-      const breakdown=document.getElementById("minion-count-breakdown");
-      const expanded=button.getAttribute("aria-expanded")==="true";
-      button.setAttribute("aria-expanded",String(!expanded));
-      breakdown.hidden=expanded;
-    });
     function updateMinionCountSummary() {
       const count=Math.min(99,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1)));
-      const days=Math.min(3650,Math.max(1,Math.floor(Number(document.getElementById("minion-days-input")?.value)||1)));
-      const summary=document.getElementById("minion-count-summary");
-      if(summary) summary.textContent=count+" minion"+(count===1?"":"s")+" · "+days+" day"+(days===1?"":"s");
+
     }
     document.getElementById("minion-cost-toggle").addEventListener("click", () => {
       const button = document.getElementById("minion-cost-toggle");
@@ -2376,19 +2344,9 @@
         updateMinionSpeed();
       });
     }
-    const minionDaysInput = document.getElementById("minion-days-input");
-    if (minionDaysInput) {
-      minionDaysInput.addEventListener("input", () => { updateMinionCost(); updateMinionCountSummary(); saveMinionConfiguration(); });
-      minionDaysInput.addEventListener("change", () => {
-        minionDaysInput.value = String(Math.min(3650, Math.max(1, Math.floor(Number(minionDaysInput.value) || 1))));
-        updateMinionCost();
-        updateMinionCountSummary();
-        saveMinionConfiguration();
-      });
-    }
     const MINION_CONFIG_STORAGE_KEY="bglicken-minion-config-v2";
     function saveMinionConfiguration() {
-      try { localStorage.setItem(MINION_CONFIG_STORAGE_KEY,JSON.stringify({minion:selectedMinion,tier:selectedMinionTier,slots:{...minionSlotSelections},beaconTier:selectedBeaconTier,beaconFuel:selectedBeaconFuel,crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),mithril:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked,minionCount:document.getElementById("minion-count-input").value,uniqueFarmingMinions:document.getElementById("unique-farming-minions-input").value,days:document.getElementById("minion-days-input").value})); } catch(error) {}
+      try { localStorage.setItem(MINION_CONFIG_STORAGE_KEY,JSON.stringify({minion:selectedMinion,tier:selectedMinionTier,slots:{...minionSlotSelections},beaconTier:selectedBeaconTier,beaconFuel:selectedBeaconFuel,crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),mithril:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked,minionCount:document.getElementById("minion-count-input").value,uniqueFarmingMinions:document.getElementById("unique-farming-minions-input").value})); } catch(error) {}
     }
     function restoreMinionConfiguration() {
       document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.checked=false);
@@ -2397,7 +2355,7 @@
         Object.keys(minionSlotSelections).forEach(key=>delete minionSlotSelections[key]);
         Object.entries(state.slots||{}).forEach(([slot,name])=>{const valid=slot==="Fuel Upgrade"?!!getMinionFuel(name):slot==="Automated Shipping"?(minionItemCatalog["Automated Shipping"]||[]).includes(name):slot==="Minion Storage"?!!getMinionStorage(name):slot.startsWith("Minion Upgrade")?!!getMinionUpgrade(name):false;if(valid)minionSlotSelections[slot]=name;});
         selectedBeaconTier=getBeaconTier(state.beaconTier)?state.beaconTier:"None";selectedBeaconFuel=getBeaconFuel(state.beaconFuel)?state.beaconFuel:"None";if(selectedBeaconTier==="None")selectedBeaconFuel="None";
-        document.getElementById("minion-count-input").value=String(Math.min(99,Math.max(1,Number(state.minionCount)||1)));document.getElementById("unique-farming-minions-input").value=String(Math.min(99,Math.max(0,Number(state.uniqueFarmingMinions)||0)));document.getElementById("minion-days-input").value=String(Math.min(3650,Math.max(1,Number(state.days)||1)));
+        document.getElementById("minion-count-input").value=String(Math.min(99,Math.max(1,Number(state.minionCount)||1)));document.getElementById("unique-farming-minions-input").value=String(Math.min(99,Math.max(0,Number(state.uniqueFarmingMinions)||0)));
         document.getElementById("minion-mithril-infusion").checked=!!state.mithril;document.getElementById("minion-free-will").checked=!!state.freeWill;
         document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.checked=(state.crystals||[]).includes(input.value));
         const farm=document.querySelector('input[name="minion-crystal"][value="farm-crystal"]'),corn=document.querySelector('input[name="minion-crystal"][value="cornucopia-crystal"]');if(farm&&corn&&farm.checked&&corn.checked)corn.checked=false;
@@ -2431,7 +2389,7 @@
       try{localStorage.removeItem(MINION_CONFIG_STORAGE_KEY);}catch(error){}
       selectedMinion="Cobblestone";selectedMinionTier=1;selectedBeaconTier="None";selectedBeaconFuel="None";Object.keys(minionSlotSelections).forEach(key=>delete minionSlotSelections[key]);
       document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.checked=false);document.getElementById("minion-mithril-infusion").checked=false;document.getElementById("minion-free-will").checked=false;
-      document.getElementById("minion-count-input").value="1";document.getElementById("unique-farming-minions-input").value="0";document.getElementById("minion-days-input").value="1";
+      document.getElementById("minion-count-input").value="1";document.getElementById("unique-farming-minions-input").value="0";
       document.querySelectorAll("[data-picker]").forEach(slot=>{slot.replaceChildren();slot.classList.remove("filled");slot.title=slot.dataset.picker;slot.setAttribute("aria-label",slot.dataset.picker+": choose item");});
       renderMinionHeader();renderBeaconSlots();updateMinionCountSummary();updateMinionSpeed();updateMinionCost();saveMinionConfiguration();
     });
