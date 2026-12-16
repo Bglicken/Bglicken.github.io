@@ -261,7 +261,7 @@ def minion_names(md):
     # internal links as 【link-id†Display Name】 instead of Markdown URLs.
     # Its List of Minions table labels every entry with "Max Tier: XI/XII".
     rendered_links = re.findall(
-        r"【\\d+†([^】]+)】\\s*Max Tier:\\s*(?:XI|XII)\\b",
+        r"【\d+†([^】]+)】\s*Max Tier:\s*(?:XI|XII)\b",
         md,
         re.I
     )
