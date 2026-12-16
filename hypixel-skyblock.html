@@ -36,7 +36,7 @@
     .minion-cell.center-empty { background:#999; border-color:#aaa #777 #777 #aaa; }
     .minion-cell.selectable { cursor:pointer; }
     .minion-cell.selectable:hover,.minion-cell:focus-visible { outline:2px solid #fff; outline-offset:-4px; filter:brightness(1.13); z-index:1; }
-    .minion-cell.arrow { background:#555; color:#eee; font-size:28px; font-weight:700; line-height:1; }
+    .minion-cell.arrow { background:#555; color:#eee; font-size:28px; font-weight:700; line-height:1; transform:none; }
     .minion-cell.arrow::before { content:""; width:0; height:0; border-top:8px solid transparent; border-bottom:8px solid transparent; filter:drop-shadow(1px 1px #222); }
     .minion-cell.arrow::before { display:none; }
     .minion-cell.arrow { overflow:hidden; }
@@ -79,7 +79,7 @@
     .minion-storage-icon-wrap { position:relative; display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
     .minion-storage-icon-wrap img { width:29px; height:29px; object-fit:contain; image-rendering:pixelated; image-rendering:pixelated; }
     .minion-storage-tier { position:absolute; top:-3px; right:-3px; min-width:11px; height:11px; padding:0 2px; border:1px solid #4b3900; border-radius:2px; background:#fff2a6; color:#302300; font:bold 8px/11px Arial,sans-serif; text-align:center; text-shadow:none; }
-    .minion-cell.calculate { background:#303030; color:#f2f2f2; font-family:Monaco, "Lucida Console", monospace; font-size:25px; font-weight:700; line-height:1; text-shadow:1px 1px #111; }
+    .minion-cell.calculate { background:#555; color:#f2f2f2; font-family:Monaco, "Lucida Console", monospace; font-size:25px; font-weight:700; line-height:1; text-shadow:1px 1px #111; }
     .minion-cell.calculate::before { display:none; }
     .minion-cell.calculate img { display:none; }
     .minion-picker { position:relative; margin:8px 0 0; padding:9px; background:#bcbcbc; border:2px solid #555; color:#222; box-shadow:inset 0 0 0 1px #eee; }
