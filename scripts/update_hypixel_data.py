@@ -118,7 +118,7 @@ class WikiHTMLParser(HTMLParser):
             self.current_anchor = None
 
     def markdown(self):
-        return "\\n".join(self.lines)
+        return "\n".join(self.lines)
 
 
 def get_wikitext(title):
