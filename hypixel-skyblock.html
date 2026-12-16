@@ -1832,9 +1832,15 @@
       if (control) control.hidden = !(cornucopiaSelected && isFarmingMinion);
     }
     function getSelectedMinionStorageCapacity() {
-      const tierSlots=selectedMinionTier<=5?3:selectedMinionTier<=10?6:9;
+      // The public minion reference publishes Tier I and maximum-tier capacities,
+      // not a complete per-tier table. Keep intermediate tiers explicitly unknown
+      // rather than inventing capacities; storage chest slots are exact.
+      const tierOneCapacityByMinion={"Cave Spider":128,"Spider":128,"Gravel":128,"Cow":128,"Mushroom":128,"Chicken":192,"Rabbit":192};
+      const tierOneSlots=tierOneCapacityByMinion[selectedMinion]||64;
+      const maxTier=getMinionMaxTier(selectedMinion);
+      const tierSlots=selectedMinionTier===1?tierOneSlots:selectedMinionTier===maxTier?960:null;
       const storage=getMinionStorage(minionSlotSelections["Minion Storage"]);
-      return {minionTierSlots:tierSlots,storageSlots:storage?storage.slots:0,totalSlots:tierSlots+(storage?storage.slots:0),storageName:storage?storage.name:"None"};
+      return {minionTierSlots:tierSlots,storageSlots:storage?storage.slots:0,totalSlots:tierSlots===null?null:tierSlots+(storage?storage.slots:0),storageName:storage?storage.name:"None",tierOneSlots,tierMaxSlots:960,selectedTier:selectedMinionTier,maxTier};
     }
     function getSelectedProductionOutputMultiplier() {
       const fuel=getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
@@ -1851,14 +1857,14 @@
         return {slot,name,effect:item?item.effect:"",speedBonus:item?item.speedBonus||0:0,outputMultiplier:item&&item.outputMultiplier?item.outputMultiplier:((name==="Lesser Soulflow Engine"||name==="Soulflow Engine")?0.5:1)};
       });
       const config={minion:selectedMinion,tier:selectedMinionTier,minionCount:Number(document.getElementById("minion-count-input").value)||1,days:Number(document.getElementById("minion-days-input").value)||1,
-        storage:{tierSlots:capacity.minionTierSlots,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName},
+        storage:{tierSlots:capacity.minionTierSlots,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName,tierOneSlots:capacity.tierOneSlots,tierMaxSlots:capacity.tierMaxSlots,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
         production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||""}:null,upgrades},
         beacon:{tier:selectedBeaconTier,fuel:selectedBeaconFuel,speedBonus:getSelectedBeaconSpeedBonus()},
         crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),
         mithrilInfusion:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked};
       window.minionProductionConfig=config;
       const note=document.getElementById("minion-storage-capacity");
-      if(note)note.textContent=capacity.totalSlots+" slots ("+capacity.minionTierSlots+" minion + "+capacity.storageSlots+" storage)";
+      if(note)note.textContent=capacity.totalSlots===null?"Tier "+capacity.selectedTier+" capacity pending · "+capacity.storageSlots+" storage slots":"Available: "+capacity.totalSlots+" items ("+capacity.minionTierSlots+" minion + "+capacity.storageSlots+" storage)";
       return config;
     }
     function updateMinionSpeed() {
@@ -2136,7 +2142,7 @@
       const days=Math.min(3650,Math.max(1,Math.floor(Number(document.getElementById("minion-days-input").value)||1)));
       const count=Math.min(99,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1)));
       const multiplier=getSelectedProductionOutputMultiplier();
-      const formatted=multiplier.toFixed(2).replace(/\\.?0+$/,"");
+      const formatted=String(Number(multiplier.toFixed(2)));
       document.getElementById("minion-income-base").textContent="Not calculated";
       document.getElementById("minion-income-days").textContent=String(days);
       document.getElementById("minion-income-minions").textContent=String(count);
@@ -2388,7 +2394,7 @@
     }
     ["minion-mithril-infusion","minion-free-will"].forEach(id=>{const toggle=document.getElementById(id);if(toggle)toggle.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();});});
     document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();}));
-    restoreMinionConfiguration();renderSavedMinionSlots();renderBeaconSlots();
+    restoreMinionConfiguration();renderSavedMinionSlots();renderBeaconSlots();updateMinionCountSummary();
 
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
       checkbox.addEventListener("change", () => {
