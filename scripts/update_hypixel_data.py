@@ -641,7 +641,12 @@ def main():
         if AUCTION_OUT.exists():
             auction_payload=json.loads(AUCTION_OUT.read_text(encoding="utf-8"))
         auctions=auction_payload.get("auction",[])
-        skins=skin_payload(fetch_skins(existing_skins, full_scan=not bool(existing_skins)),auctions)
+        # Re-scan the complete historical catalog during maintenance. The
+        # previous incremental mode checked only the current year, which meant
+        # skins missed by the original bootstrap could never be discovered from
+        # older Fire Sale years. fetch_skins remains append-only and preserves
+        # the highest previously recorded stock value.
+        skins=skin_payload(fetch_skins(existing_skins, full_scan=True),auctions)
         skin_output={"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"lastAuctionPriceUpdate":auction_payload.get("lastAuctionUpdate"),"auctionSourceLastUpdated":auction_payload.get("hypixelLastUpdated"),"source":"Hypixel SkyBlock Fire Sale Wiki"}
         SKINS_OUT.parent.mkdir(parents=True,exist_ok=True)
         skin_tmp=SKINS_OUT.with_suffix(".json.tmp")
