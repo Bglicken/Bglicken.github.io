@@ -2151,21 +2151,23 @@
       const baseIncome=Number(window.minionIncomePerMinionDaily);
       const incomeKnown=Number.isFinite(baseIncome)&&baseIncome>=0;
       const dailyGross=incomeKnown?baseIncome*count*multiplier:null;
-      const dailyProfit=incomeKnown?dailyGross-dailyCost:null;
+      const dailyCostKnown=Number.isFinite(dailyCost);
+      const setupCostKnown=Number.isFinite(setupCost);
+      const dailyProfit=incomeKnown&&dailyCostKnown?dailyGross-dailyCost:null;
       const totalIncome=incomeKnown?baseIncome*days*count*multiplier:null;
-      const totalProfit=incomeKnown?dailyProfit*days:null;
-      const payoffDays=incomeKnown&&dailyProfit>0?setupCost/dailyProfit:null;
+      const totalProfit=dailyProfit!==null?dailyProfit*days:null;
+      const payoffDays=dailyProfit!==null&&dailyProfit>0&&setupCostKnown?setupCost/dailyProfit:null;
       document.getElementById("minion-income-base").textContent=incomeKnown?money(baseIncome):"Not calculated";
       document.getElementById("minion-income-days").textContent=String(days);
       document.getElementById("minion-income-minions").textContent=String(count);
       document.getElementById("minion-income-multiplier").textContent=formatted+"×";
       document.getElementById("minion-income-formula").textContent="Income × "+days+" × "+count+" × "+formatted+"×";
       document.getElementById("minion-income-summary").textContent=incomeKnown?money(totalIncome):"Income not calculated";
-      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(incomeKnown?money(dailyProfit):"—")+"/Day after "+(payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
+      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?money(dailyProfit):"—")+"/Day after "+(payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
       const summary=document.getElementById("minion-income-breakdown");
       let profitLine=document.getElementById("minion-income-daily-profit");
       if(!profitLine){profitLine=document.createElement("div");profitLine.id="minion-income-daily-profit";profitLine.className="minion-cost-line";summary.insertBefore(profitLine,summary.firstChild);}
-      profitLine.innerHTML="<span>Daily profit after recurring costs</span><strong>"+(incomeKnown?money(dailyProfit):"Not calculated")+"</strong>";
+      profitLine.innerHTML="<span>Daily profit after recurring costs</span><strong>"+(dailyProfit!==null?money(dailyProfit):"Not calculated")+"</strong>";
       return {incomeKnown,dailyGross,dailyProfit,totalIncome,totalProfit,payoffDays,setupCost};
     }
     function updateMinionCost() {
