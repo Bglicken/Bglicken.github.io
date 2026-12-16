@@ -287,13 +287,13 @@
       </div>
       <div class="market-table-wrap">
         <div class="market-table-heading">
-          <div><h3>Bazaar prices</h3><p class="placeholder">Latest Auction House BIN snapshot from Hypixel</p></div>
+          <div><h3>Bazaar prices</h3><p class="placeholder">Latest Hypixel Bazaar order-book snapshot</p></div>
           <input class="market-search" id="bazaar-search" type="search" placeholder="Search items…" aria-label="Search Bazaar items">
         </div>
         <div class="table-scroll">
           <table class="market-table">
-            <thead><tr><th>Item</th><th>Buy price</th><th>Sell price</th><th>Spread</th><th>Weekly sell volume</th><th>Weekly buy volume</th></tr></thead>
-            <tbody id="bazaar-table-body"><tr><td colspan="6" class="table-message">Loading Bazaar data…</td></tr></tbody>
+            <thead><tr><th><button type="button" class="skin-sort-button bazaar-sort-button" data-sort="name">Item</button></th><th>Insta-Buy Price</th><th>Insta-Sell Price</th><th>Sell Order Price</th><th>Buy Order Price</th><th><button type="button" class="skin-sort-button bazaar-sort-button" data-sort="weeklySellVolume">Weekly Sell Volume</button></th><th><button type="button" class="skin-sort-button bazaar-sort-button" data-sort="weeklyBuyVolume">Weekly Buy Volume</button></th></tr></thead>
+            <tbody id="bazaar-table-body"><tr><td colspan="7" class="table-message">Loading Bazaar data…</td></tr></tbody>
           </table>
         </div>
         <p class="table-footnote" id="bazaar-updated">Prices are read-only. Trading and profit calculations will be added as the dashboard develops.</p>
@@ -619,6 +619,7 @@
     let auctionItems = [];
     let auctionLastUpdate = null;
     let auctionSort = {key:"name",direction:"asc"};
+    let bazaarSort = {key:"name",direction:"asc"};
     let bazaarDataLoaded = false;
     let auctionDataLoaded = false;
     let bazaarDataError = null;
@@ -802,20 +803,33 @@
     function renderBazaarTable() {
       const query = document.getElementById("bazaar-search").value.trim().toLowerCase();
       const filtered = bazaarProducts.filter(item => String(item.name || "").toLowerCase().includes(query));
+      filtered.sort((a, b) => {
+        const key = bazaarSort.key;
+        const comparison = key === "name"
+          ? String(a.name || "").localeCompare(String(b.name || ""))
+          : Number(a[key] || 0) - Number(b[key] || 0);
+        return bazaarSort.direction === "asc" ? comparison : -comparison;
+      });
+      document.querySelectorAll(".bazaar-sort-button").forEach(button => {
+        const key = button.dataset.sort;
+        const label = key === "name" ? "Item" :
+          key === "weeklySellVolume" ? "Weekly Sell Volume" : "Weekly Buy Volume";
+        button.textContent = label + (bazaarSort.key === key ? (bazaarSort.direction === "asc" ? " ↑" : " ↓") : "");
+      });
       const body = document.getElementById("bazaar-table-body");
       if (!filtered.length) {
-        body.innerHTML = '<tr><td colspan="6" class="table-message">No matching Bazaar items.</td></tr>';
+        body.innerHTML = '<tr><td colspan="7" class="table-message">No matching Bazaar items.</td></tr>';
         return;
       }
-      body.innerHTML = filtered.map(item => `
-        <tr>
-          <td class="market-item-name">${escapeHtml(item.name)}</td>
-          <td>${money(item.buyPrice)}</td>
-          <td>${money(item.sellPrice)}</td>
-          <td class="spread-value">${money(item.spread)}</td>
-          <td>${quantity(item.sellMovingWeek)}</td>
-          <td>${quantity(item.buyMovingWeek)}</td>
-        </tr>`).join("");
+      body.innerHTML = filtered.map(item =>
+        '<tr><td class="market-item-name">' + escapeHtml(item.name) +
+        '</td><td>' + money(item.instaBuyPrice) +
+        '</td><td>' + money(item.instaSellPrice) +
+        '</td><td>' + money(item.sellOrderPrice) +
+        '</td><td>' + money(item.buyOrderPrice) +
+        '</td><td>' + quantity(item.weeklySellVolume) +
+        '</td><td>' + quantity(item.weeklyBuyVolume) + '</td></tr>'
+      ).join("");
     }
 
 
@@ -1208,7 +1222,7 @@
         status.textContent = "Could not load Bazaar data";
         status.classList.add("is-error");
         document.getElementById("bazaar-table-body").innerHTML =
-          '<tr><td colspan="6" class="table-message">Unable to retrieve the published Bazaar snapshot. The Cloudflare collector may not have published it yet.</td></tr>';
+          '<tr><td colspan="7" class="table-message">Unable to retrieve the published Bazaar snapshot. The Cloudflare collector may not have published it yet.</td></tr>';
         document.getElementById("bazaar-updated").textContent = error.message;
       }
     }
@@ -2132,6 +2146,14 @@
     });
 
     document.getElementById("bazaar-search").addEventListener("input", renderBazaarTable);
+    document.querySelectorAll(".bazaar-sort-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        if (bazaarSort.key === key) bazaarSort.direction = bazaarSort.direction === "asc" ? "desc" : "asc";
+        else bazaarSort = {key, direction: key === "name" ? "asc" : "desc"};
+        renderBazaarTable();
+      });
+    });
     document.getElementById("auction-search").addEventListener("input", renderAuctionTable);
     document.querySelector(".auction-sort-button").addEventListener("click", () => {
       if (auctionSort.key === "auctionCount") auctionSort.direction = auctionSort.direction === "asc" ? "desc" : "asc";
