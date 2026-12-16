@@ -14,6 +14,12 @@
 
   <style>
     .minion-cost { max-width:355px; margin:0 auto 12px; color:var(--text-primary,inherit); }
+    .minion-profit,.minion-income { max-width:355px; margin:0 auto 12px; color:var(--text-primary,inherit); }
+    .minion-profit > [hidden],.beacon-picker[hidden] { display:none; }
+    .minion-profit-toggle { border-width:2px; }
+    .minion-reset-button { align-self:flex-start; margin-left:auto; padding:7px 14px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--card-bg,rgba(128,128,128,.08)); color:var(--text-primary,inherit); font:700 11px Manrope,sans-serif; cursor:pointer; }
+    .minion-reset-button:hover { border-color:var(--accent-color,#3978d4); }
+    .beacon-picker { margin-top:8px; padding:9px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.06)); }
     .minion-cost-toggle { width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); color:inherit; text-align:left; cursor:pointer; }
     .minion-cost-toggle strong { font:700 18px Manrope,sans-serif; }
     .minion-cost-toggle span { font-size:12px; color:var(--text-secondary,inherit); }
@@ -30,6 +36,7 @@
     .minion-cost-line strong { text-align:right; white-space:nowrap; }
     .minion-gui { width:355px; max-width:100%; box-sizing:border-box; margin:0 auto 26px; padding:3px; border:2px solid #555; outline:1px solid #333; background:#bcbcbc; color:#222; font-family:Arial,sans-serif; box-shadow:inset 0 0 0 2px #eee; }
     .minion-gui-title { height:27px; box-sizing:border-box; padding:3px 5px 4px; color:#242424; font:16px/19px Arial,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:1px 1px #eee; }
+    .minion-storage-capacity-note { padding:2px 6px 5px; color:#222; background:#bcbcbc; font:10px Arial,sans-serif; text-align:right; }
     .minion-inventory-grid { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); grid-template-rows:repeat(6,34px); gap:2px; width:330px; max-width:100%; box-sizing:border-box; margin:0 auto; padding:2px; border:2px solid #555; background:#777; }
     .minion-cell { min-width:0; min-height:0; width:100%; height:100%; box-sizing:border-box; display:flex; align-items:center; justify-content:center; position:relative; padding:0; border:2px solid; border-color:#aaa #383838 #383838 #aaa; border-radius:0; background:#555; color:#eee; box-shadow:inset 1px 1px rgba(255,255,255,.08); font:22px Arial,sans-serif; text-shadow:2px 2px #333; }
     .minion-cell.empty { background:#555; }
@@ -438,7 +445,11 @@
           <h2>Minions</h2>
           <span class="data-status" id="minions-status" role="status">Waiting for MinionData…</span>
         </div>
+        <button class="minion-reset-button" id="minion-reset" type="button">Reset</button>
       </div>
+      <section class="minion-profit" aria-label="Total profit calculator">
+        <button class="minion-cost-toggle minion-profit-toggle" id="minion-profit-toggle" type="button" aria-expanded="false" aria-controls="minion-profit-content"><span>TOTAL PROFIT:</span><strong id="minion-profit-summary">Income not calculated</strong></button>
+        <div id="minion-profit-content" hidden>
       <section class="minion-cost" aria-label="Total minion cost">
         <button class="minion-cost-toggle" id="minion-cost-toggle" type="button" aria-expanded="false" aria-controls="minion-cost-breakdown">
           <span>TOTAL COST:</span><strong id="minion-cost-total">— + $0/Day</strong>
@@ -463,6 +474,19 @@
           <p class="minion-cost-note" id="minion-cost-note">Crystal prices use Auction House lowest BIN. Upgrade prices use the best available current market source.</p>
         </div>
       </section>
+      <section class="minion-income" aria-label="Total minion income">
+        <button class="minion-cost-toggle" id="minion-income-toggle" type="button" aria-expanded="false" aria-controls="minion-income-breakdown"><span>TOTAL INCOME:</span><strong id="minion-income-summary">Income not calculated</strong></button>
+        <div class="minion-cost-breakdown" id="minion-income-breakdown" hidden>
+          <div class="minion-cost-line"><span>Income per minion per day</span><strong id="minion-income-base">Not calculated</strong></div>
+          <div class="minion-cost-line"><span>Days</span><strong id="minion-income-days">1</strong></div>
+          <div class="minion-cost-line"><span>Number of Minions</span><strong id="minion-income-minions">1</strong></div>
+          <div class="minion-cost-line"><span>Production Output Multiplier</span><strong id="minion-income-multiplier">1×</strong></div>
+          <div class="minion-cost-line"><span>Calculation</span><strong id="minion-income-formula">Income × 1 × 1 × 1×</strong></div>
+          <p class="minion-cost-note">Income per minion per day will populate when item production and market-value calculations are implemented.</p>
+        </div>
+      </section>
+        </div>
+      </section>
       <section class="minion-count-section" aria-label="Minion quantity and time settings">
         <button class="minion-cost-toggle" id="minion-count-toggle" type="button" aria-expanded="false" aria-controls="minion-count-breakdown">
           <span>MINION QUANTITY &amp; TIME:</span><strong id="minion-count-summary">1 minion · 1 day</strong>
@@ -485,6 +509,7 @@
       </section>
       <section class="minion-gui" aria-label="Minion configuration interface">
         <div class="minion-gui-title" id="minion-gui-title">Cobblestone Minion I</div>
+        <div class="minion-storage-capacity-note">Available Storage: <strong id="minion-storage-capacity">3 slots (3 minion + 0 storage)</strong></div>
         <div class="minion-inventory-grid" aria-label="Minion configuration inventory">
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:1;grid-row:1"></div>
           <div class="minion-cell empty " aria-hidden="true" style="grid-column:2;grid-row:1"></div>
@@ -580,15 +605,20 @@
           <div class="beacon-cell" aria-hidden="true"></div>
           <div class="beacon-cell" aria-hidden="true"></div>
           <div class="beacon-cell" aria-hidden="true"></div>
-          <button class="beacon-cell beacon-tier-slot" id="beacon-tier-slot" type="button" data-picker="Beacon Tier" aria-label="Beacon tier: None. Choose beacon tier" title="Beacon Tier: None"></button>
+          <button class="beacon-cell beacon-tier-slot" id="beacon-tier-slot" type="button" aria-label="Beacon tier: None. Choose beacon tier" title="Beacon Tier: None"></button>
           <div class="beacon-cell" aria-hidden="true"></div>
-          <button class="beacon-cell beacon-fuel-slot" id="beacon-fuel-slot" type="button" data-picker="Beacon Fuel" aria-label="Beacon fuel: None. Choose fuel" title="Beacon Fuel: None"></button>
-          <div class="beacon-cell" aria-hidden="true"></div>
-          <div class="beacon-cell" aria-hidden="true"></div>
+          <button class="beacon-cell beacon-fuel-slot" id="beacon-fuel-slot" type="button" aria-label="Beacon fuel: None. Choose fuel" title="Beacon Fuel: None"></button>
           <div class="beacon-cell" aria-hidden="true"></div>
           <div class="beacon-cell" aria-hidden="true"></div>
           <div class="beacon-cell" aria-hidden="true"></div>
           <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+          <div class="beacon-cell" aria-hidden="true"></div>
+        </div>
+        <div class="beacon-picker" id="beacon-picker" hidden>
+          <div class="minion-picker-heading"><span id="beacon-picker-title">Choose Beacon Tier</span><button class="minion-picker-close" id="beacon-picker-close" type="button" aria-label="Close Beacon picker">×</button></div>
+          <input class="minion-picker-search" id="beacon-picker-search" type="search" placeholder="Search Beacon options…" autocomplete="off" aria-label="Search Beacon options">
+          <div class="minion-picker-results" id="beacon-picker-results"></div>
         </div>
         <p class="minion-count-help">Beacon tiers grant +2% minion speed per tier while fueled. Scorched Power Crystal adds another +1% speed; either fuel lasts 48 hours.</p>
       </section>
