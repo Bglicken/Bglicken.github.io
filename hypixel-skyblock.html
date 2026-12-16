@@ -1642,7 +1642,12 @@
       "cornucopia-crystal": { types:["Farming"], bonus:0.10, perUniqueFarmingMinion:0.01 },
       "postcard": { all:true, bonus:0.05 }
     };
-    function getSelectedMinionSpecialUpgradeBonus() {\n      const mithrilInfusion = document.getElementById("minion-mithril-infusion")?.checked ? 0.10 : 0;\n      const freeWill = document.getElementById("minion-free-will")?.checked ? 0.10 : 0;\n      return mithrilInfusion + freeWill;\n    }\n    function getSelectedMinionCrystalBonus() {
+    function getSelectedMinionSpecialUpgradeBonus() {
+      const mithrilInfusion = document.getElementById("minion-mithril-infusion")?.checked ? 0.10 : 0;
+      const freeWill = document.getElementById("minion-free-will")?.checked ? 0.10 : 0;
+      return mithrilInfusion + freeWill;
+    }
+    function getSelectedMinionCrystalBonus() {
       const type = minionTypesByName[selectedMinion];
       return Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked'))
         .reduce((total, checkbox) => {
