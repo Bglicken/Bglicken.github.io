@@ -377,8 +377,10 @@ def parse_skin_table(md,year):
                 if key and (key not in out or qty > out[key]["maxStock"]):
                     out[key] = {"name": name, "maxStock": qty}
             if out:
+                # A year page can contain multiple separate Fire Sale tables.
+                # Keep parsing all matching tables rather than stopping at the
+                # first sale and silently omitting later cosmetics.
                 found = True
-                break
 
     if not found: raise RuntimeError("Fire Sale "+year+": Name/Stock table not found.")
     logging.info("Fire Sale %s: %d rows examined, %d unique.",year,examined,len(out))
