@@ -24,7 +24,7 @@ FAMILIES = {
  "Combat":["Blaze","Cave Spider","Creeper","Enderman","Ghast","Magma Cube","Skeleton","Slime","Spider","Zombie"],
  "Slayer":["Inferno","Revenant","Tarantula","Vampire","Voidling","Sven"],
  "Foraging":["Acacia","Birch","Dark Oak","Flower","Jungle","Oak","Spruce"],
- "Fishing":["Clay","Fishing","Cod","Salmon","Pufferfish","Tropical Fish","Sponge","Squid"]
+ "Fishing":["Clay","Fishing","Lily Pad","Cod","Salmon","Pufferfish","Tropical Fish","Sponge","Squid"]
 }
 
 def stamp():
@@ -531,8 +531,6 @@ def fetch_minions():
     for index, name in enumerate(names, 1):
         slug = urllib.parse.quote(name.replace(" ", "_"), safe="")
         page_text = get_wikitext(name.replace(" ", "_"))
-        if index == 1:
-            logging.info("First minion page parser preview: %r", page_text[:5000])
         record = parse_minion(name, page_text)
         key = norm(record["name"])
         if not key:
@@ -590,16 +588,22 @@ def main():
             auction_payload=json.loads(AUCTION_OUT.read_text(encoding="utf-8"))
         auctions=auction_payload.get("auction",[])
         skins=skin_payload(fetch_skins(existing_skins),auctions)
+        skin_output={"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"lastAuctionPriceUpdate":auction_payload.get("lastAuctionUpdate"),"auctionSourceLastUpdated":auction_payload.get("hypixelLastUpdated"),"source":"Hypixel SkyBlock Fire Sale Wiki"}
+        SKINS_OUT.parent.mkdir(parents=True,exist_ok=True)
+        skin_tmp=SKINS_OUT.with_suffix(".json.tmp")
+        skin_tmp.write_text(json.dumps(skin_output,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+        os.replace(skin_tmp,SKINS_OUT)
+        logging.info("Published %s skins to %s.",len(skins),SKINS_OUT)
+
+        # Publish minions independently so a parsing issue cannot prevent a
+        # valid Fire Sale skin refresh from being saved.
         minions=fetch_minions()
-        for path,payload in (
-            (SKINS_OUT,{"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"lastAuctionPriceUpdate":auction_payload.get("lastAuctionUpdate"),"auctionSourceLastUpdated":auction_payload.get("hypixelLastUpdated"),"source":"Hypixel SkyBlock Fire Sale Wiki"}),
-            (MINIONS_OUT,{"success":True,"minions":minions,"count":len(minions),"lastMinionUpdate":stamp(),"source":"Hypixel SkyBlock Minion Wiki"})
-        ):
-            path.parent.mkdir(parents=True,exist_ok=True)
-            tmp=path.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
-            os.replace(tmp,path)
-            logging.info("Published %s records to %s.",payload["count"],path)
+        minion_output={"success":True,"minions":minions,"count":len(minions),"lastMinionUpdate":stamp(),"source":"Hypixel SkyBlock Minion Wiki"}
+        MINIONS_OUT.parent.mkdir(parents=True,exist_ok=True)
+        minion_tmp=MINIONS_OUT.with_suffix(".json.tmp")
+        minion_tmp.write_text(json.dumps(minion_output,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+        os.replace(minion_tmp,MINIONS_OUT)
+        logging.info("Published %s minions to %s.",len(minions),MINIONS_OUT)
         return
     if mode == "auction":
         auctions=fetch_auctions()
