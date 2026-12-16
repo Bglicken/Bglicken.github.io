@@ -238,7 +238,7 @@ def parse_skin_table(md,year):
 
         def cell_text(value):
             value = value.strip()
-            if "|" in value and re.match(r"^(?:style|class|scope|rowspan|colspan|data[-\\w]*)\\s*=", value, re.I):
+            if "|" in value and re.match(r"^(?:style|class|scope|rowspan|colspan|data[-\w]*)\s*=", value, re.I):
                 value = value.split("|", 1)[1]
             return clean(value)
 
@@ -265,7 +265,7 @@ def parse_skin_table(md,year):
             if line.startswith("!"):
                 row.extend(cell_text(part) for part in re.split(r"!!", line[1:]))
             elif line.startswith("|") and not line.startswith("|+"):
-                row.extend(cell_text(part) for part in re.split(r"\\|\\|", line[1:]))
+                row.extend(cell_text(part) for part in re.split(r"\|\|", line[1:]))
 
         for table_rows in tables:
             header_index = -1
@@ -284,7 +284,7 @@ def parse_skin_table(md,year):
                 if len(cells) <= max(table_name_col, table_stock_col):
                     continue
                 name = clean(cells[table_name_col])
-                if not name or re.match(r"^total\\b", name, re.I):
+                if not name or re.match(r"^total\b", name, re.I):
                     continue
                 qty = stock_value(cells[table_stock_col])
                 if qty is None:
