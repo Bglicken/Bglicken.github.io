@@ -2367,7 +2367,7 @@
         else slot.replaceChildren(makeTextureImage(minionItemTexture(name),name,"minion-item-texture"));slot.classList.add("filled");slot.title=slotName+": "+name;slot.setAttribute("aria-label",slot.title+". Click to change.");
       });
     }
-    ["minion-mithril-infusion","minion-free-will"].forEach(id=>{const toggle=document.getElementById(id);if(toggle)toggle.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();});});
+    ["minion-mithril-infusion","minion-free-will"].forEach(id=>{const toggle=document.getElementById(id);if(toggle)toggle.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();saveMinionConfiguration();});});
     document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();}));
     restoreMinionConfiguration();renderSavedMinionSlots();renderBeaconSlots();updateMinionCountSummary();
 
