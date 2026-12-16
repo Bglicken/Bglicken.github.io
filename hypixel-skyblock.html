@@ -13,8 +13,8 @@
   <script src="theme.js"></script>
 
   <style>
-    .minion-cost { max-width:355px; margin:0 auto 12px; color:var(--text-primary,inherit); }
-    .minion-profit,.minion-income { max-width:355px; margin:0 auto 12px; color:var(--text-primary,inherit); }
+    .minion-cost { width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
+    .minion-profit,.minion-income { display:block; width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
     .minion-profit > [hidden],.beacon-picker[hidden] { display:none; }
     .minion-profit-toggle { border-width:2px; }
     .minion-reset-button { align-self:flex-start; margin-left:auto; padding:7px 14px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--card-bg,rgba(128,128,128,.08)); color:var(--text-primary,inherit); font:700 11px Manrope,sans-serif; cursor:pointer; }
@@ -57,9 +57,9 @@
     .minion-cell.dark-column { background:#555; border-color:#aaa #383838 #383838 #aaa; }
     .minion-cell.minion-speed-tile { background:#00aa00; border-color:#55ff55 #005500 #005500 #55ff55; color:#fff; font:bold 11px Arial,sans-serif; text-shadow:1px 1px #005500; }
     .minion-tracking-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .minion-count-section { width:355px; max-width:100%; margin:0 auto 14px; padding:0; border:0; box-sizing:border-box; }
+    .minion-count-section { width:100%; max-width:none; margin:0 0 14px; padding:0; border:0; box-sizing:border-box; }
     .minion-count-section .minion-cost-toggle { border-radius:0; }
-    .minion-count-breakdown { margin-top:6px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.05)); }
+    .minion-count-breakdown { width:100%; box-sizing:border-box; margin-top:6px; padding:12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.05)); }
     .minion-count-breakdown[hidden] { display:none; }
     .minion-beacon { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
     .minion-beacon h3 { margin:0 0 8px; font-size:13px; font-weight:700; }
@@ -2164,10 +2164,6 @@
       document.getElementById("minion-income-formula").textContent="Income × "+days+" × "+count+" × "+formatted+"×";
       document.getElementById("minion-income-summary").textContent=incomeKnown?money(totalIncome):"Income not calculated";
       document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?money(dailyProfit):"—")+"/Day after "+(payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
-      const summary=document.getElementById("minion-income-breakdown");
-      let profitLine=document.getElementById("minion-income-daily-profit");
-      if(!profitLine){profitLine=document.createElement("div");profitLine.id="minion-income-daily-profit";profitLine.className="minion-cost-line";summary.insertBefore(profitLine,summary.firstChild);}
-      profitLine.innerHTML="<span>Daily profit after recurring costs</span><strong>"+(dailyProfit!==null?money(dailyProfit):"Not calculated")+"</strong>";
       return {incomeKnown,dailyGross,dailyProfit,totalIncome,totalProfit,payoffDays,setupCost};
     }
     function updateMinionCost() {
