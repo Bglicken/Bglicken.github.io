@@ -996,12 +996,16 @@
     let skinSort = { key: "lowestBin", direction: "asc" };
 
     function updateSkinSortIndicators() {
-      document.querySelectorAll(".skin-sort-button").forEach(button => {
+      // Only skin-table headers have sort-indicator spans. Bazaar and Auction
+      // headers share the skin-sort-button class for styling, but not markup.
+      document.querySelectorAll(".skin-market-table .skin-sort-button").forEach(button => {
         const active = button.dataset.sort === skinSort.key;
         const indicator = button.querySelector(".sort-indicator");
-        indicator.textContent = active
-          ? (skinSort.direction === "asc" ? "↑" : "↓")
-          : "";
+        if (indicator) {
+          indicator.textContent = active
+            ? (skinSort.direction === "asc" ? "↑" : "↓")
+            : "";
+        }
         button.classList.toggle("is-sorted", active);
         button.setAttribute("aria-sort", active
           ? (skinSort.direction === "asc" ? "ascending" : "descending")
