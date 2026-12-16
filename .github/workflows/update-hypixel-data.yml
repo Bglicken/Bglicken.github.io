@@ -11,7 +11,7 @@ on:
         description: Dataset to refresh
         required: true
         type: choice
-        options: [all, market, skins, minions]
+        options: [all, market, skins, minions, maintenance]
         default: all
 
 permissions:
@@ -45,19 +45,19 @@ jobs:
           elif [[ "${{ github.event.schedule }}" == "0 8 * * *" ]]; then
             echo "mode=minions" >> "$GITHUB_OUTPUT"
           else
-            echo "mode=market" >> "$GITHUB_OUTPUT"
+            echo "mode=maintenance" >> "$GITHUB_OUTPUT"
           fi
       - name: Import Hypixel and Wiki data
         run: python scripts/update_hypixel_data.py --mode "${{ steps.mode.outputs.mode }}"
       - name: Commit new snapshot
         shell: bash
         run: |
-          if git diff --quiet -- data/hypixel.json; then
+          if git diff --quiet -- data/hypixel.json data/skins.json data/minions.json; then
             echo "No dashboard data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/hypixel.json
+          git add data/hypixel.json data/skins.json data/minions.json
           git commit -m "Update Hypixel SkyBlock dashboard data"
           git push origin main
