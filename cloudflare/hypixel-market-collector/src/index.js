@@ -274,16 +274,27 @@ async function publishJson(env, path, payload, key) {
   }
 
   const content = bytesToBase64(new TextEncoder().encode(body));
-  const response = await fetch(apiUrl, {
-    method: "PUT",
-    headers: { ...headers, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: "Update Hypixel " + ({ auction: "Auction House", bazaar: "Bazaar", skins: "Skin market data" }[key] || key) + " data",
-      content,
-      branch: env.GH_BRANCH,
-      ...(sha ? { sha } : {})
-    })
-  });
+  const commitMessage = "Update Hypixel " + ({ auction: "Auction House", bazaar: "Bazaar", skins: "Skin market data" }[key] || key) + " data";
+  let response;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    response = await fetch(apiUrl, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: commitMessage,
+        content,
+        branch: env.GH_BRANCH,
+        ...(sha ? { sha } : {})
+      })
+    });
+    if (response.status !== 409 || attempt === 2) break;
+    // The 15-minute wiki workflow may have updated skins.json since our
+    // cached SHA was read. Refresh the SHA and retry this one commit.
+    const latest = await fetch(apiUrl + "?ref=" + encodeURIComponent(env.GH_BRANCH), { headers });
+    if (!latest.ok) throw new Error("GitHub SHA refresh failed for " + path + ": HTTP " + latest.status);
+    sha = (await latest.json()).sha;
+    if (!sha) throw new Error("GitHub did not return the current blob SHA for " + path);
+  }
   if (!response.ok) {
     throw new Error("GitHub publish failed for " + path + ": HTTP " + response.status + " " + await response.text());
   }
