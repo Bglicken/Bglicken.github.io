@@ -256,6 +256,20 @@ def minion_names(md):
             name = slug.replace("_", " ")
         if name.lower().endswith(" minion"):
             names.add(name)
+
+    # The wiki's rendered page (including the r.jina.ai text view) can expose
+    # internal links as 【link-id†Display Name】 instead of Markdown URLs.
+    # Its List of Minions table labels every entry with "Max Tier: XI/XII".
+    rendered_links = re.findall(
+        r"【\\d+†([^】]+)】\\s*Max Tier:\\s*(?:XI|XII)\\b",
+        md,
+        re.I
+    )
+    for display_name in rendered_links:
+        title = clean(display_name)
+        if title:
+            names.add(title if title.lower().endswith(" minion") else title + " Minion")
+
     if not names:
         # Fallback for rendered wiki indexes whose links are emitted as HTML.
         html_links = re.compile(
