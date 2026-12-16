@@ -355,7 +355,7 @@ def parse_skin_table(md, source):
 
         examined += 1
         name = clean(cells[name_col])
-        if not name or re.match(r"^(name|cosmetic|skin|item)$", name, re.I) or re.match(r"^total\\b", name, re.I):
+        if not name or re.match(r"^(name|cosmetic|skin|item)$", name, re.I) or re.match(r"^total\b", name, re.I):
             continue
 
         qty = None
