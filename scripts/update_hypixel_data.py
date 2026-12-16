@@ -605,7 +605,7 @@ def main():
         skin_output={"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"lastAuctionPriceUpdate":auction_payload.get("lastAuctionUpdate"),"auctionSourceLastUpdated":auction_payload.get("hypixelLastUpdated"),"source":"Hypixel SkyBlock Fire Sale Wiki"}
         SKINS_OUT.parent.mkdir(parents=True,exist_ok=True)
         skin_tmp=SKINS_OUT.with_suffix(".json.tmp")
-        skin_tmp.write_text(json.dumps(skin_output,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+        skin_tmp.write_text(json.dumps(skin_output,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         os.replace(skin_tmp,SKINS_OUT)
         logging.info("Published %s skins to %s.",len(skins),SKINS_OUT)
 
@@ -615,7 +615,7 @@ def main():
         minion_output={"success":True,"minions":minions,"count":len(minions),"lastMinionUpdate":stamp(),"source":"Hypixel SkyBlock Minion Wiki"}
         MINIONS_OUT.parent.mkdir(parents=True,exist_ok=True)
         minion_tmp=MINIONS_OUT.with_suffix(".json.tmp")
-        minion_tmp.write_text(json.dumps(minion_output,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+        minion_tmp.write_text(json.dumps(minion_output,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         os.replace(minion_tmp,MINIONS_OUT)
         logging.info("Published %s minions to %s.",len(minions),MINIONS_OUT)
         return
@@ -624,7 +624,7 @@ def main():
         AUCTION_OUT.parent.mkdir(parents=True,exist_ok=True)
         payload={"success":True,"auction":auctions,"count":len(auctions),"lastAuctionUpdate":stamp(),"servedAt":stamp()}
         tmp=AUCTION_OUT.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+        tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         os.replace(tmp,AUCTION_OUT)
         logging.info("Published %s Auction House items to %s.",len(auctions),AUCTION_OUT)
         return
@@ -646,12 +646,12 @@ def main():
         for path,payload in ((AUCTION_OUT,auction_payload),(BAZAAR_OUT,bazaar_payload)):
             path.parent.mkdir(parents=True,exist_ok=True)
             tmp=path.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+            tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
             os.replace(tmp,path)
             logging.info("Published %s records to %s.",payload["count"],path)
         if skin_payload_to_write is not None:
             tmp=SKINS_OUT.with_suffix(".json.tmp")
-            tmp.write_text(json.dumps(skin_payload_to_write,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+            tmp.write_text(json.dumps(skin_payload_to_write,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
             os.replace(tmp,SKINS_OUT)
             logging.info("Synchronized %s skins to Auction House snapshot.",len(skin_payload_to_write["skins"]))
         return
