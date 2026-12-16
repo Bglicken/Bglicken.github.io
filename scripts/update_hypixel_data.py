@@ -52,9 +52,7 @@ def get_json(url):
 class WikiHTMLParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.tables = []
-        self.links = []
-        self.headings = []
+        self.lines = []
         self.table_depth = 0
         self.current_table = None
         self.current_row = None
@@ -100,12 +98,14 @@ class WikiHTMLParser(HTMLParser):
         elif tag == "table" and self.table_depth:
             self.table_depth -= 1
             if self.table_depth == 0 and self.current_table is not None:
-                self.tables.append(self.current_table)
+                for row in self.current_table:
+                    if row:
+                        self.lines.append("| " + " | ".join(row) + " |")
                 self.current_table = None
         elif tag in ("h2", "h3", "h4") and self.current_heading is not None:
             heading = " ".join("".join(self.current_heading).split())
             if heading:
-                self.headings.append("#" * self.current_heading_level + " " + heading)
+                self.lines.append("#" * self.current_heading_level + " " + heading)
             self.current_heading = None
         elif tag == "a" and self.current_anchor is not None:
             href = self.current_anchor["href"]
@@ -114,17 +114,11 @@ class WikiHTMLParser(HTMLParser):
             slug = path.split("/w/", 1)[-1] if "/w/" in path else path.rsplit("/", 1)[-1]
             slug = urllib.parse.unquote(slug).replace("_", " ").strip()
             if slug.lower().endswith(" minion"):
-                self.links.append("[[" + slug + "|" + (label or slug) + "]]")
+                self.lines.append("[[" + slug + "|" + (label or slug) + "]]")
             self.current_anchor = None
 
     def markdown(self):
-        lines = list(self.headings)
-        for table in self.tables:
-            for row in table:
-                if row:
-                    lines.append("| " + " | ".join(row) + " |")
-        lines.extend(self.links)
-        return "\\n".join(lines)
+        return "\\n".join(self.lines)
 
 
 def get_wikitext(title):
