@@ -1864,17 +1864,34 @@
       tierRecipe.ingredients.forEach(ingredient => addIngredient(ingredient.itemId,ingredient.amount,ingredient.unknownAmount));
       visiting.clear();
 
+      const fixedOneCoinItems = new Set([
+        "WOOD_AXE","WOOD_HOE","WOOD_PICKAXE","WOOD_SPADE","WOOD_SWORD","FISHING_ROD","SKYBLOCK_COIN"
+      ]);
+      const auctionPricedItems = new Set(["BAT_PERSON_HELMET","CRYSTALLIZED_HEART"]);
       const rows = Array.from(totals.values()).map(entry => {
-        const product = bazaarProducts.find(item =>
-          normalizeMarketName(item.productId || item.product_id || item.id || "") === normalizeMarketName(entry.itemId)
-        );
-        const price = Number(product && (product.instaBuyPrice ?? product.quickStatus?.buyPrice ?? product.quick_status?.buyPrice));
+        const itemId = String(entry.itemId || "").toUpperCase();
+        const fixedPrice = fixedOneCoinItems.has(itemId) ? 1 : null;
+        const auctionPrice = auctionPricedItems.has(itemId)
+          ? findTimeSackPrice(entry.itemId.replace(/_/g," "),[entry.itemId],"auction","buy")
+          : 0;
+        const product = fixedPrice === null && !auctionPricedItems.has(itemId)
+          ? bazaarProducts.find(item =>
+              normalizeMarketName(item.productId || item.product_id || item.id || "") === normalizeMarketName(entry.itemId)
+            )
+          : null;
+        const bazaarPrice = Number(product && (product.instaBuyPrice ?? product.quickStatus?.buyPrice ?? product.quick_status?.buyPrice));
+        const price = fixedPrice !== null ? fixedPrice : auctionPricedItems.has(itemId) ? auctionPrice : bazaarPrice;
         const validPrice = Number.isFinite(price) && price > 0 && !entry.unknown ? price : null;
         if (validPrice === null) complete = false;
+        const source = fixedPrice !== null
+          ? (itemId === "SKYBLOCK_COIN" ? "Fixed rate · 1 SkyBlock Coin = $1" : "Fixed estimate · $1 each")
+          : auctionPricedItems.has(itemId)
+            ? "Auction House lowest BIN"
+            : product ? "Bazaar instant-buy" : "No Bazaar price";
         return {
-          label:entry.itemId.replace(/_/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase()),
+          label:entry.itemId.replace(/_/g," ").toLowerCase().replace(/\\b\\w/g,char=>char.toUpperCase()),
           price:validPrice === null ? null : validPrice * entry.amount,
-          detail:entry.amount.toLocaleString()+" × "+entry.itemId+(product ? " · Bazaar instant-buy "+money(price)+" each" : " · No Bazaar price")+(entry.unknown ? " / recipe quantity unknown" : "")
+          detail:entry.amount.toLocaleString()+" × "+entry.itemId+" · "+(validPrice === null ? source+" unavailable" : source+" "+money(price)+" each")+(entry.unknown ? " / recipe quantity unknown" : "")
         };
       }).sort((a,b) => (b.price || 0) - (a.price || 0));
       return {rows,total:rows.reduce((sum,row)=>sum+(row.price || 0),0),complete};
