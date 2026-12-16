@@ -1,26 +1,21 @@
-name: Update Hypixel Auction House data
+name: Update Hypixel Auction House and Bazaar data
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "scripts/update_hypixel_data.py"
-      - ".github/workflows/update-auction-data.yml"
-  schedule:
-    - cron: "*/15 * * * *"
+  repository_dispatch:
+    types: [hypixel-market-refresh]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: hypixel-auction-data
+  group: hypixel-data-publish
   cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,17 +23,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Import Auction House data
-        run: python scripts/update_hypixel_data.py --mode auction
-      - name: Commit new Auction House snapshot
+      - name: Collect and validate market snapshots
+        run: python scripts/update_hypixel_data.py --mode market
+      - name: Commit new market snapshots
         shell: bash
         run: |
-          git add data/auction.json
-          if git diff --cached --quiet -- data/auction.json; then
-            echo "No Auction House data changes."
+          git add data/auction.json data/bazaar.json data/skins.json
+          if git diff --cached --quiet; then
+            echo "No market data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update Hypixel Auction House data"
+          git commit -m "Update Hypixel Auction House and Bazaar data"
           git push origin main
