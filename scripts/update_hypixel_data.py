@@ -4,6 +4,7 @@ import argparse, json, logging, os, re, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from html import unescape
+from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,21 +49,101 @@ def get_json(url):
     if not isinstance(value, dict): raise RuntimeError("Expected JSON object.")
     return value
 
+class WikiHTMLParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.tables = []
+        self.links = []
+        self.headings = []
+        self.table_depth = 0
+        self.current_table = None
+        self.current_row = None
+        self.current_cell = None
+        self.current_heading = None
+        self.current_heading_level = 2
+        self.current_anchor = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag in ("h2", "h3", "h4"):
+            self.current_heading_level = int(tag[1])
+            self.current_heading = []
+        elif tag == "table":
+            if self.table_depth == 0:
+                self.current_table = []
+            self.table_depth += 1
+        elif tag == "tr" and self.table_depth:
+            self.current_row = []
+        elif tag in ("th", "td") and self.table_depth:
+            self.current_cell = []
+        elif tag == "a":
+            self.current_anchor = {"href": attrs.get("href", ""), "text": []}
+
+    def handle_data(self, data):
+        if self.current_cell is not None:
+            self.current_cell.append(data)
+        if self.current_heading is not None:
+            self.current_heading.append(data)
+        if self.current_anchor is not None:
+            self.current_anchor["text"].append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ("th", "td") and self.current_cell is not None:
+            value = " ".join("".join(self.current_cell).split())
+            if self.current_row is not None:
+                self.current_row.append(value)
+            self.current_cell = None
+        elif tag == "tr" and self.current_row is not None:
+            if self.current_table is not None and self.current_row:
+                self.current_table.append(self.current_row)
+            self.current_row = None
+        elif tag == "table" and self.table_depth:
+            self.table_depth -= 1
+            if self.table_depth == 0 and self.current_table is not None:
+                self.tables.append(self.current_table)
+                self.current_table = None
+        elif tag in ("h2", "h3", "h4") and self.current_heading is not None:
+            heading = " ".join("".join(self.current_heading).split())
+            if heading:
+                self.headings.append("#" * self.current_heading_level + " " + heading)
+            self.current_heading = None
+        elif tag == "a" and self.current_anchor is not None:
+            href = self.current_anchor["href"]
+            label = " ".join("".join(self.current_anchor["text"]).split())
+            path = urllib.parse.urlparse(href).path
+            slug = path.split("/w/", 1)[-1] if "/w/" in path else path.rsplit("/", 1)[-1]
+            slug = urllib.parse.unquote(slug).replace("_", " ").strip()
+            if slug.lower().endswith(" minion"):
+                self.links.append("[[" + slug + "|" + (label or slug) + "]]")
+            self.current_anchor = None
+
+    def markdown(self):
+        lines = list(self.headings)
+        for table in self.tables:
+            for row in table:
+                if row:
+                    lines.append("| " + " | ".join(row) + " |")
+        lines.extend(self.links)
+        return "\\n".join(lines)
+
+
 def get_wikitext(title):
     params = urllib.parse.urlencode({
         "action": "parse",
         "page": title,
-        "prop": "wikitext",
+        "prop": "text",
         "format": "json"
     })
     data = get_json(WIKI_API + "?" + params)
     parsed = data.get("parse") or {}
-    source = parsed.get("wikitext")
-    if isinstance(source, dict):
-        source = source.get("*")
-    if not isinstance(source, str) or not source.strip():
-        raise RuntimeError("MediaWiki API returned no wikitext for " + title)
-    return source
+    rendered = parsed.get("text")
+    if isinstance(rendered, dict):
+        rendered = rendered.get("*")
+    if not isinstance(rendered, str) or not rendered.strip():
+        raise RuntimeError("MediaWiki API returned no rendered page for " + title)
+    parser = WikiHTMLParser()
+    parser.feed(rendered)
+    return parser.markdown()
 
 def norm(s):
     return re.sub(r"[^a-z0-9]", "", str(s or "").lower())
