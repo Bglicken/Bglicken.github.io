@@ -2094,7 +2094,7 @@
     // Save every dashboard checkbox so filters remain consistent after a reload.
     const DASHBOARD_TOGGLE_STORAGE_PREFIX = "bglicken-hypixel-toggle-";
     document.querySelectorAll(".skyblock-main input[type=checkbox]").forEach(toggle => {
-      const storageKey = DASHBOARD_TOGGLE_STORAGE_PREFIX + toggle.id;
+      const storageKey = DASHBOARD_TOGGLE_STORAGE_PREFIX + toggle.id + (toggle.id === "skins-exclude-zero" ? "-v2" : "");
       const savedValue = localStorage.getItem(storageKey);
       if (savedValue !== null) toggle.checked = savedValue === "true";
       toggle.addEventListener("change", () => {
