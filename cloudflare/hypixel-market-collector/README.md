@@ -3,8 +3,10 @@
 This Worker collects only the two fast-changing market feeds:
 
 - Auction House: checks Hypixel's page-0 generation each minute; downloads and validates all pages only when the generation changes.
-- Bazaar: fetches the current Bazaar product quick-status feed each minute.
-- Publishes changed snapshots to `data/auction.json` and `data/bazaar.json` in `Bglicken/Bglicken.github.io`.
+- Bazaar: fetches every Bazaar product and its order-book summaries each minute.
+- Each Bazaar product publishes `instaBuyPrice`, `instaSellPrice`, `sellOrderPrice`, `buyOrderPrice`, `weeklySellVolume`, and `weeklyBuyVolume`. The legacy `buyPrice`, `sellPrice`, `sellMovingWeek`, and `buyMovingWeek` aliases remain for frontend compatibility.
+- `lastBazaarUpdate` is stamped immediately after the successful Hypixel API response is received, so it represents the source collection time rather than a webpage refresh time. Because this timestamp advances on each collection, the Bazaar JSON is published each minute.
+- Publishes snapshots to `data/auction.json` and `data/bazaar.json` in `Bglicken/Bglicken.github.io`.
 - Uses a Cloudflare KV namespace to retain the last generation, content hashes, and GitHub blob SHAs. Unchanged JSON is not committed.
 - A separate GitHub Actions maintenance job publishes the slower Fire Sale skin and minion wiki feeds every 15 minutes to `data/skins.json` and `data/minions.json`.
 
