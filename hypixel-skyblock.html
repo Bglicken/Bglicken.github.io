@@ -1864,7 +1864,7 @@
         mithrilInfusion:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked};
       window.minionProductionConfig=config;
       const note=document.getElementById("minion-storage-capacity");
-      if(note)note.textContent=capacity.totalSlots===null?"Tier "+capacity.selectedTier+" capacity pending · "+capacity.storageSlots+" storage slots":"Available: "+capacity.totalSlots+" items ("+capacity.minionTierSlots+" minion + "+capacity.storageSlots+" storage)";
+      if(note)note.textContent=capacity.totalSlots===null?"Tier "+capacity.selectedTier+" storage: "+capacity.tierOneSlots+"–"+capacity.tierMaxSlots+" items + "+capacity.storageSlots+" chest slots":"Available: "+capacity.totalSlots+" items ("+capacity.minionTierSlots+" minion + "+capacity.storageSlots+" chest)";
       return config;
     }
     function updateMinionSpeed() {
