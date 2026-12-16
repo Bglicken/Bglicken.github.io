@@ -1186,7 +1186,7 @@
           currentAuctionTime && skinAuctionTime && skinAuctionTime < currentAuctionTime
         );
 
-        skinItems = payload.skins;
+        skinItems = (Array.isArray(payload.skins) ? payload.skins : []).filter(item => Number(item.maxStock) > 0);
         document.getElementById("skins-count").textContent = quantity(skinItems.length);
         document.getElementById("overview-skins-count").textContent = quantity(skinItems.length);
         document.getElementById("overview-skins-one-ah").textContent = quantity(
