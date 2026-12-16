@@ -313,7 +313,7 @@
       </div>
       <div class="market-table-wrap">
         <div class="market-table-heading">
-          <div><h3>Lowest BIN prices</h3><p class="placeholder">Latest values collected by your Google Sheet</p></div>
+          <div><h3>Lowest BIN prices</h3><p class="placeholder">Latest published Hypixel Auction House snapshot</p></div>
           <input class="market-search" id="auction-search" type="search" placeholder="Search items…" aria-label="Search Auction items">
         </div>
         <div class="table-scroll">
@@ -408,7 +408,7 @@
             <tbody id="skins-table-body"><tr><td colspan="4" class="table-message">Loading skin data…</td></tr></tbody>
           </table>
         </div>
-        <p class="table-footnote" id="skins-updated">Skin prices and auction counts are read from your Google Sheet.</p>
+        <p class="table-footnote" id="skins-updated">Skin stock is sourced from the Fire Sale wiki; prices and listing counts are synchronized from the latest Auction House snapshot.</p>
       </div>
     </section>
 
@@ -567,7 +567,7 @@
                 <th>Maximum tier</th><th>Maximum-tier speed</th>
               </tr>
             </thead>
-            <tbody id="minions-table-body">              <tr><td colspan="4" class="table-message">Waiting for MinionData from Apps Script…</td></tr>
+            <tbody id="minions-table-body">              <tr><td colspan="4" class="table-message">Waiting for the published Minion snapshot…</td></tr>
             </tbody>
           </table>
         </div>
@@ -577,7 +577,7 @@
 
     <section class="dashboard-view" id="view-investments" hidden>
       <div class="dashboard-section-heading"><div><p class="eyebrow">PERSONAL PORTFOLIO</p><h2>Investments</h2></div></div>
-      <div class="dashboard-placeholder"><h3>Personal investments will live here</h3><p>This section will eventually use private storage rather than the public market-data feed. Your Google Sheets investment records will not be exposed through this Bazaar endpoint.</p></div>
+      <div class="dashboard-placeholder"><h3>Personal investments will live here</h3><p>This section will eventually use private storage rather than the public market-data feed. Your private investment records are separate from the public market-data feeds.</p></div>
     </section>
 
     <section class="dashboard-view" id="view-budgets" hidden>
@@ -721,8 +721,8 @@
 
       if (market === "bazaar") {
         const match = bazaarProducts.find(item => marketItemMatches(item, name, ids));
-        // sellPrice is the instant-sell value (the buy-order price received
-        // when selling); buyPrice is the instant-buy cost paid to acquire.
+        // Prefer the explicit order-book prices from the published Bazaar feed:
+        // instant sell is the highest buy order; instant buy is the lowest sell offer.
         const price = Number(side === "sell"
           ? (match?.instaSellPrice ?? match?.sellPrice ?? match?.quickStatus?.sellPrice ?? match?.quick_status?.sellPrice)
           : (match?.instaBuyPrice ?? match?.buyPrice ?? match?.quickStatus?.buyPrice ?? match?.quick_status?.buyPrice));
@@ -1232,7 +1232,7 @@
     function initializeRefreshCooldown() {
       const existingCooldown = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
       if (existingCooldown > Date.now()) {
-        // A page reload during cooldown restarts the 90-second lockout,
+        // A page reload during cooldown restarts the 5-second lockout,
         // then automatically refreshes all market data after a short delay.
         localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
         updateRefreshCooldown();
@@ -1566,7 +1566,7 @@
           return total + bonus;
         }, 0);
     }
-    // MinionData is supplied by the Apps Script API as payload.minions.
+    // Minion records are loaded from the GitHub-published minions.json feed.
     // Each record contains name, type, and t1Speed through t12Speed; t12Speed may be "No".
     let minionDataByName = new Map();
     let minionTableSort = {key:"name",direction:"asc"};
