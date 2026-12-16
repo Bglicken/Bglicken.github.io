@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # A push touching this importer triggers the one-time/full bootstrap workflow.
 OUT = ROOT / "data" / "hypixel.json"
 AUCTION_OUT = ROOT / "data" / "auction.json"
+BAZAAR_OUT = ROOT / "data" / "bazaar.json"
 SKINS_OUT = ROOT / "data" / "skins.json"
 MINIONS_OUT = ROOT / "data" / "minions.json"
 AUCTION = "https://api.hypixel.net/v2/skyblock/auctions"
@@ -268,7 +269,20 @@ def fetch_bazaar():
         if not isinstance(q,dict): raise RuntimeError("Missing quick_status: "+key)
         try: buy,sell,sv,bv=[float(q[k]) for k in ("buyPrice","sellPrice","sellMovingWeek","buyMovingWeek")]
         except (KeyError,TypeError,ValueError): raise RuntimeError("Invalid Bazaar values: "+key)
-        out.append({"name":key.replace("_"," "),"buyPrice":buy,"sellPrice":sell,"spread":buy-sell,"sellMovingWeek":sv,"buyMovingWeek":bv})
+        sell_summary=p.get("sell_summary") if isinstance(p.get("sell_summary"),list) else []
+        buy_summary=p.get("buy_summary") if isinstance(p.get("buy_summary"),list) else []
+        insta_buy=float(sell_summary[0].get("pricePerUnit",0)) if sell_summary else 0
+        insta_sell=float(buy_summary[0].get("pricePerUnit",0)) if buy_summary else 0
+        if not all(__import__("math").isfinite(v) for v in (buy,sell,sv,bv,insta_buy,insta_sell)):
+            raise RuntimeError("Non-finite Bazaar values: "+key)
+        out.append({
+            "name":key.replace("_"," "),"productId":key,
+            "instaBuyPrice":insta_buy,"instaSellPrice":insta_sell,
+            "sellOrderPrice":sell,"buyOrderPrice":buy,
+            "weeklySellVolume":sv,"weeklyBuyVolume":bv,
+            "buyPrice":buy,"sellPrice":sell,"spread":buy-sell,
+            "sellMovingWeek":sv,"buyMovingWeek":bv
+        })
     return sorted(out,key=lambda x:x["name"].casefold())
 
 def clean(s):
@@ -610,9 +624,36 @@ def main():
         AUCTION_OUT.parent.mkdir(parents=True,exist_ok=True)
         payload={"success":True,"auction":auctions,"count":len(auctions),"lastAuctionUpdate":stamp(),"servedAt":stamp()}
         tmp=AUCTION_OUT.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+        tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
         os.replace(tmp,AUCTION_OUT)
         logging.info("Published %s Auction House items to %s.",len(auctions),AUCTION_OUT)
+        return
+    if mode == "market":
+        auctions=fetch_auctions()
+        auction_stamp=stamp()
+        bazaar=fetch_bazaar()
+        bazaar_stamp=stamp()
+        auction_payload={"success":True,"auction":auctions,"count":len(auctions),"lastAuctionUpdate":auction_stamp,"servedAt":auction_stamp,"source":"Hypixel SkyBlock Auction House"}
+        bazaar_payload={"success":True,"products":bazaar,"count":len(bazaar),"lastBazaarUpdate":bazaar_stamp,"source":"Hypixel SkyBlock Bazaar"}
+        skin_payload_to_write=None
+        if SKINS_OUT.exists():
+            current_skins=json.loads(SKINS_OUT.read_text(encoding="utf-8"))
+            if not isinstance(current_skins,dict) or not isinstance(current_skins.get("skins"),list):
+                raise RuntimeError("Existing skins.json is invalid; refusing to overwrite.")
+            current_skins["skins"]=skin_payload(current_skins["skins"],auctions)
+            current_skins["lastAuctionPriceUpdate"]=auction_stamp
+            skin_payload_to_write=current_skins
+        for path,payload in ((AUCTION_OUT,auction_payload),(BAZAAR_OUT,bazaar_payload)):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            tmp=path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+            os.replace(tmp,path)
+            logging.info("Published %s records to %s.",payload["count"],path)
+        if skin_payload_to_write is not None:
+            tmp=SKINS_OUT.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(skin_payload_to_write,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+            os.replace(tmp,SKINS_OUT)
+            logging.info("Synchronized %s skins to Auction House snapshot.",len(skin_payload_to_write["skins"]))
         return
     d=load_data()
     if mode in ("market","all"):
