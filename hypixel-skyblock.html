@@ -1835,7 +1835,7 @@
       // The public minion reference publishes Tier I and maximum-tier capacities,
       // not a complete per-tier table. Keep intermediate tiers explicitly unknown
       // rather than inventing capacities; storage chest slots are exact.
-      const tierOneCapacityByMinion={"Cave Spider":128,"Spider":128,"Gravel":128,"Cow":128,"Mushroom":128,"Chicken":192,"Rabbit":192};
+      const tierOneCapacityByMinion={"Cave Spider":128,"Spider":128,"Gravel":128,"Cow":128,"Mushroom":128,"Sheep":128,"Sunflower":128,"Wheat":128,"Chicken":192,"Rabbit":192,"Fishing":640};
       const tierOneSlots=tierOneCapacityByMinion[selectedMinion]||64;
       const maxTier=getMinionMaxTier(selectedMinion);
       const tierSlots=selectedMinionTier===1?tierOneSlots:selectedMinionTier===maxTier?960:null;
