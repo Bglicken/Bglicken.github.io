@@ -132,18 +132,18 @@
     /* Use a real image element for the crystal toggle instead of skinning the native checkbox. */
     .minion-crystal-option { position:relative; }
     .minion-crystal-option input {
-      position:absolute; right:0; width:28px; height:32px; margin:0; opacity:0;
+      position:absolute; right:0; width:42px; height:48px; margin:0; opacity:0;
       cursor:pointer; z-index:2;
     }
-    .minion-crystal-toggle { width:28px; height:32px; flex:0 0 28px; display:flex; align-items:center; justify-content:center; opacity:.42; filter:grayscale(.45); transition:opacity .15s,filter .15s,transform .15s; }
-    .minion-crystal-toggle img { width:30px; height:38px; object-fit:contain; image-rendering:pixelated; }
+    .minion-crystal-toggle { width:42px; height:48px; flex:0 0 42px; display:flex; align-items:center; justify-content:center; opacity:.42; filter:grayscale(.45); transition:opacity .15s,filter .15s,transform .15s; }
+    .minion-crystal-toggle img { width:42px; height:48px; object-fit:contain; image-rendering:pixelated; }
     .minion-crystal-toggle .torch-on { display:none; }
     .minion-crystal-option input:checked + .minion-crystal-toggle .torch-off { display:none; }
     .minion-crystal-option input:checked + .minion-crystal-toggle .torch-on { display:block; }
     .minion-crystal-option input:not(:checked) + .minion-crystal-toggle .torch-off { display:block; }
     .minion-crystal-option input:checked + .minion-crystal-toggle { opacity:1; filter:drop-shadow(0 0 3px rgba(255,65,65,.7)); transform:translateY(-1px); }
     .minion-cell.calculate { padding:0; }
-    .minion-cell.calculate img { display:block; width:22px; height:28px; object-fit:contain; image-rendering:pixelated; }
+    .minion-cell.calculate img { display:block; width:34px; height:40px; object-fit:contain; image-rendering:pixelated; }
     .minion-cell.calculate .calculate-torch-on { display:none; }
     .minion-cell.calculate.is-lit .calculate-torch-off { display:none; }
     .minion-cell.calculate.is-lit .calculate-torch-on { display:block; }
@@ -1784,6 +1784,12 @@
     }
     function getMinionFuelMarketPrice(fuel) {
       if (!fuel) return {price:null,source:""};
+      if (fuel.name === "Block of Coal") {
+        const coalPrice = findTimeSackPrice("Coal",["COAL"],"bazaar","buy");
+        return coalPrice > 0
+          ? {price:coalPrice * 9,source:"Bazaar Coal instant-buy × 9"}
+          : {price:null,source:"Bazaar Coal price unavailable"};
+      }
       if (fuel.market === "none") return {price:null,source:"No Bazaar or Auction House listing"};
       const price = fuel.market === "auction"
         ? findTimeSackPrice(fuel.name,fuel.ids,"auction","buy")
