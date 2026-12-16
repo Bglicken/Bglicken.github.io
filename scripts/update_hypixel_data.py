@@ -324,97 +324,59 @@ def stock_value(s):
     n=float(m.group(1).replace(",",""))*{"k":1e3,"m":1e6,"b":1e9,None:1}[m.group(2)]
     return round(n) if n>0 else None
 
-def parse_skin_table(md,year):
-    out={}; name_col=-1; found=False; examined=0
+def parse_skin_table(md, source):
+    out = {}
+    name_col = -1
+    stock_col = -1
+    found = False
+    examined = 0
+
     for line in md.splitlines():
-        line=line.strip()
-        if not line.startswith("|"): continue
-        cells=[c.strip() for c in line.strip("|").split("|")]
-        if len(cells)<3: continue
-        heads=[re.sub("[^a-z]","",clean(c).lower()) for c in cells]
-        ni=next((i for i,h in enumerate(heads) if h in ("name","cosmetic","skin","item")),-1)
-        si=next((i for i,h in enumerate(heads) if h in ("stock","maximumstock")),-1)
-        if ni>=0 and si>=0: name_col=ni; found=True; continue
-        if not found or len(cells)<=name_col or all(re.fullmatch(r":?-{2,}:?",c.replace(" ","")) for c in cells): continue
-        examined+=1; name=clean(cells[name_col])
-        if not name or re.match(r"^(name|cosmetic|skin|item)$",name,re.I) or re.match(r"^total\b",name,re.I): continue
-        qty=next((v for c in cells[name_col+1:] if (v:=stock_value(c)) is not None),None)
-        if qty is None: continue
-        k=norm(name)
-        if k and (k not in out or qty>out[k]["maxStock"]): out[k]={"name":name,"maxStock":qty}
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) < 2:
+            continue
+
+        heads = [re.sub("[^a-z]", "", clean(cell).lower()) for cell in cells]
+        ni = next((i for i, head in enumerate(heads) if head in ("name", "cosmetic", "skin", "item")), -1)
+        si = next((i for i, head in enumerate(heads) if head in ("stock", "maximumstock")), -1)
+        if ni >= 0:
+            name_col = ni
+            stock_col = si
+            found = True
+            continue
+
+        if not found or name_col < 0 or len(cells) <= name_col:
+            continue
+        if all(re.fullmatch(r":?-{2,}:?", cell.replace(" ", "")) for cell in cells):
+            continue
+
+        examined += 1
+        name = clean(cells[name_col])
+        if not name or re.match(r"^(name|cosmetic|skin|item)$", name, re.I) or re.match(r"^total\\b", name, re.I):
+            continue
+
+        qty = None
+        if stock_col >= 0 and len(cells) > stock_col:
+            qty = stock_value(cells[stock_col])
+        if qty is None and stock_col >= 0:
+            qty = next(
+                (value for cell in cells[stock_col + 1:] if (value := stock_value(cell)) is not None),
+                None
+            )
+        # Event-shop / seasonal skins have no limited Fire Sale stock.
+        if qty is None:
+            qty = 0
+
+        key = norm(name)
+        if key and (key not in out or qty > out[key]["maxStock"]):
+            out[key] = {"name": name, "maxStock": qty}
+
     if not found:
-        # Parse MediaWiki table syntax returned by action=parse&prop=wikitext.
-        tables = []
-        rows = []
-        row = []
-        in_table = False
-
-        def cell_text(value):
-            value = value.strip()
-            if "|" in value and re.match(r"^(?:style|class|scope|rowspan|colspan|data[-\w]*)\s*=", value, re.I):
-                value = value.split("|", 1)[1]
-            return clean(value)
-
-        for raw_line in md.splitlines():
-            line = raw_line.strip()
-            if line.startswith("{|"):
-                in_table = True
-                rows = []
-                row = []
-                continue
-            if not in_table:
-                continue
-            if line.startswith("|}"):
-                if row:
-                    rows.append(row)
-                tables.append(rows)
-                in_table = False
-                continue
-            if line.startswith("|-"):
-                if row:
-                    rows.append(row)
-                row = []
-                continue
-            if line.startswith("!"):
-                row.extend(cell_text(part) for part in re.split(r"!!", line[1:]))
-            elif line.startswith("|") and not line.startswith("|+"):
-                row.extend(cell_text(part) for part in re.split(r"\|\|", line[1:]))
-
-        for table_rows in tables:
-            header_index = -1
-            table_name_col = -1
-            table_stock_col = -1
-            for index, cells in enumerate(table_rows):
-                heads = [re.sub("[^a-z]", "", clean(cell).lower()) for cell in cells]
-                ni = next((i for i, h in enumerate(heads) if h in ("name", "cosmetic", "skin", "item")), -1)
-                si = next((i for i, h in enumerate(heads) if h in ("stock", "maximumstock")), -1)
-                if ni >= 0 and si >= 0:
-                    header_index, table_name_col, table_stock_col = index, ni, si
-                    break
-            if header_index < 0:
-                continue
-            for cells in table_rows[header_index + 1:]:
-                if len(cells) <= max(table_name_col, table_stock_col):
-                    continue
-                name = clean(cells[table_name_col])
-                if not name or re.match(r"^total\b", name, re.I):
-                    continue
-                qty = stock_value(cells[table_stock_col])
-                if qty is None:
-                    qty = next((v for cell in cells[table_stock_col + 1:] if (v := stock_value(cell)) is not None), None)
-                if qty is None:
-                    continue
-                key = norm(name)
-                if key and (key not in out or qty > out[key]["maxStock"]):
-                    out[key] = {"name": name, "maxStock": qty}
-            if out:
-                # A year page can contain multiple separate Fire Sale tables.
-                # Keep parsing all matching tables rather than stopping at the
-                # first sale and silently omitting later cosmetics.
-                found = True
-
-    if not found: raise RuntimeError("Fire Sale "+year+": Name/Stock table not found.")
-    logging.info("Fire Sale %s: %d rows examined, %d unique.",year,examined,len(out))
+        raise RuntimeError("Skin source " + source + ": no supported name table found.")
+    logging.info("Skin source %s: %s rows examined, %s unique.", source, examined, len(out))
     return out
 
 def fetch_skins(existing, full_scan=False):
@@ -430,10 +392,18 @@ def fetch_skins(existing, full_scan=False):
     existing = existing if isinstance(existing, list) else []
     combined = {}
     if full_scan or not existing:
-        sources = ["Fire Sale/Events"] + ["Fire Sale/Events/" + year for year in YEARS]
+        sources = (
+            ["Fire Sale/Events"] +
+            ["Fire Sale/Events/" + year for year in YEARS] +
+            ["Pet Skins", "Helmet Skins/Non-Fire Sale List"]
+        )
     else:
         current_year = str(datetime.now(timezone.utc).year)
-        sources = ["Fire Sale/Events/" + current_year]
+        sources = [
+            "Fire Sale/Events/" + current_year,
+            "Pet Skins",
+            "Helmet Skins/Non-Fire Sale List"
+        ]
 
     for source in sources:
         table = parse_skin_table(get_wikitext(source), source)
@@ -694,6 +664,29 @@ def main():
         tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         os.replace(tmp,AUCTION_OUT)
         logging.info("Published %s Auction House items to %s.",len(auctions),AUCTION_OUT)
+        return
+    if mode == "skins":
+        existing_skins = []
+        if SKINS_OUT.exists():
+            existing_skins = json.loads(SKINS_OUT.read_text(encoding="utf-8")).get("skins", [])
+        auction_payload = {}
+        if AUCTION_OUT.exists():
+            auction_payload = json.loads(AUCTION_OUT.read_text(encoding="utf-8"))
+        auctions = auction_payload.get("auction", [])
+        skins = skin_payload(fetch_skins(existing_skins, full_scan=True), auctions)
+        skin_output = {
+            "success": True,
+            "skins": skins,
+            "count": len(skins),
+            "lastSkinUpdate": stamp(),
+            "lastAuctionPriceUpdate": auction_payload.get("lastAuctionUpdate"),
+            "source": "Hypixel SkyBlock Wiki"
+        }
+        SKINS_OUT.parent.mkdir(parents=True, exist_ok=True)
+        skin_tmp = SKINS_OUT.with_suffix(".json.tmp")
+        skin_tmp.write_text(json.dumps(skin_output, ensure_ascii=False, separators=(",", ":")) + "\\n", encoding="utf-8")
+        os.replace(skin_tmp, SKINS_OUT)
+        logging.info("Published %s skins to %s.", len(skins), SKINS_OUT)
         return
     if mode == "market":
         auctions=fetch_auctions()
