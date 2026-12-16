@@ -150,6 +150,9 @@ async function updateAuction(env) {
 
 async function updateBazaar(env) {
   const data = await hypixelJson(API + "/bazaar");
+  // This timestamp represents the successful API collection, not a browser
+  // request or page refresh time.
+  const collectedAt = new Date().toISOString();
   if (!data.products || typeof data.products !== "object" || !Object.keys(data.products).length) {
     throw new Error("Bazaar response was empty or invalid");
   }
@@ -157,21 +160,40 @@ async function updateBazaar(env) {
   for (const [id, product] of Object.entries(data.products)) {
     const q = product && product.quick_status;
     if (!q) throw new Error("Bazaar quick_status missing for " + id);
+
     const buyPrice = Number(q.buyPrice);
     const sellPrice = Number(q.sellPrice);
-    const sellMovingWeek = Number(q.sellMovingWeek);
-    const buyMovingWeek = Number(q.buyMovingWeek);
-    if (![buyPrice, sellPrice, sellMovingWeek, buyMovingWeek].every(Number.isFinite)) {
+    const weeklySellVolume = Number(q.sellMovingWeek);
+    const weeklyBuyVolume = Number(q.buyMovingWeek);
+    if (![buyPrice, sellPrice, weeklySellVolume, weeklyBuyVolume].every(Number.isFinite)) {
       throw new Error("Invalid Bazaar values for " + id);
     }
+
+    // Hypixel's summaries are ordered best-first: lowest sell offer and
+    // highest buy offer. These are the executable instant-trade prices.
+    const sellSummary = Array.isArray(product.sell_summary) ? product.sell_summary : [];
+    const buySummary = Array.isArray(product.buy_summary) ? product.buy_summary : [];
+    const instaBuyPrice = sellSummary.length ? Number(sellSummary[0].pricePerUnit) : 0;
+    const instaSellPrice = buySummary.length ? Number(buySummary[0].pricePerUnit) : 0;
+    if (![instaBuyPrice, instaSellPrice].every(Number.isFinite)) {
+      throw new Error("Invalid Bazaar order-book prices for " + id);
+    }
+
     products.push({
       name: id.replaceAll("_", " "),
       productId: id,
+      instaBuyPrice,
+      instaSellPrice,
+      sellOrderPrice: sellPrice,
+      buyOrderPrice: buyPrice,
+      weeklySellVolume,
+      weeklyBuyVolume,
+      // Compatibility aliases for the existing frontend until it is migrated.
       buyPrice,
       sellPrice,
       spread: buyPrice - sellPrice,
-      sellMovingWeek,
-      buyMovingWeek
+      sellMovingWeek: weeklySellVolume,
+      buyMovingWeek: weeklyBuyVolume
     });
   }
   products.sort((a, b) => a.name.localeCompare(b.name));
@@ -179,11 +201,11 @@ async function updateBazaar(env) {
     success: true,
     products,
     count: products.length,
-    lastBazaarUpdate: new Date().toISOString(),
+    lastBazaarUpdate: collectedAt,
     source: "Hypixel SkyBlock Bazaar"
   };
   await publishJson(env, "data/bazaar.json", payload, "bazaar");
-  console.log("Published Bazaar snapshot", products.length);
+  console.log("Published Bazaar snapshot", products.length, "products at", collectedAt);
 }
 
 async function publishJson(env, path, payload, key) {
