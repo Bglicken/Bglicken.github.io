@@ -1867,27 +1867,31 @@
       const fixedOneCoinItems = new Set([
         "WOOD_AXE","WOOD_HOE","WOOD_PICKAXE","WOOD_SPADE","WOOD_SWORD","FISHING_ROD","SKYBLOCK_COIN"
       ]);
+      const zeroImpactItems = new Set(["SKYBLOCK_PELT","SKYBLOCK_NORTH_STAR"]);
       const auctionPricedItems = new Set(["BAT_PERSON_HELMET","CRYSTALLIZED_HEART"]);
       const rows = Array.from(totals.values()).map(entry => {
         const itemId = String(entry.itemId || "").toUpperCase();
         const fixedPrice = fixedOneCoinItems.has(itemId) ? 1 : null;
+        const isZeroImpact = zeroImpactItems.has(itemId);
         const auctionPrice = auctionPricedItems.has(itemId)
           ? findTimeSackPrice(entry.itemId.replace(/_/g," "),[entry.itemId],"auction","buy")
           : 0;
-        const product = fixedPrice === null && !auctionPricedItems.has(itemId)
+        const product = fixedPrice === null && !isZeroImpact && !auctionPricedItems.has(itemId)
           ? bazaarProducts.find(item =>
               normalizeMarketName(item.productId || item.product_id || item.id || "") === normalizeMarketName(entry.itemId)
             )
           : null;
         const bazaarPrice = Number(product && (product.instaBuyPrice ?? product.quickStatus?.buyPrice ?? product.quick_status?.buyPrice));
-        const price = fixedPrice !== null ? fixedPrice : auctionPricedItems.has(itemId) ? auctionPrice : bazaarPrice;
-        const validPrice = Number.isFinite(price) && price > 0 && !entry.unknown ? price : null;
+        const price = isZeroImpact ? 0 : fixedPrice !== null ? fixedPrice : auctionPricedItems.has(itemId) ? auctionPrice : bazaarPrice;
+        const validPrice = isZeroImpact ? 0 : Number.isFinite(price) && price > 0 && !entry.unknown ? price : null;
         if (validPrice === null) complete = false;
-        const source = fixedPrice !== null
-          ? (itemId === "SKYBLOCK_COIN" ? "Fixed rate · 1 SkyBlock Coin = $1" : "Fixed estimate · $1 each")
-          : auctionPricedItems.has(itemId)
-            ? "Auction House lowest BIN"
-            : product ? "Bazaar instant-buy" : "No Bazaar price";
+        const source = isZeroImpact
+          ? "Excluded from price impact · $0 assigned"
+          : fixedPrice !== null
+            ? (itemId === "SKYBLOCK_COIN" ? "Fixed rate · 1 SkyBlock Coin = $1" : "Fixed estimate · $1 each")
+            : auctionPricedItems.has(itemId)
+              ? "Auction House lowest BIN"
+              : product ? "Bazaar instant-buy" : "No Bazaar price";
         return {
           label:entry.itemId.replace(/_/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase()),
           price:validPrice === null ? null : validPrice * entry.amount,
@@ -1899,7 +1903,7 @@
 
     function renderMinionCostLines(target, rows, emptyText) {
       target.innerHTML = rows.length ? rows.map(row =>
-        '<div class="minion-cost-line"><span>'+escapeHtml(row.label)+(row.detail ? '<small>'+escapeHtml(row.detail)+'</small>' : '')+'</span><strong>'+(row.price > 0 ? money(row.price) : 'Price unavailable')+'</strong></div>'
+        '<div class="minion-cost-line"><span>'+escapeHtml(row.label)+(row.detail ? '<small>'+escapeHtml(row.detail)+'</small>' : '')+'</span><strong>'+(row.price !== null && Number.isFinite(Number(row.price)) ? money(row.price) : 'Price unavailable')+'</strong></div>'
       ).join("") : '<div class="minion-cost-line"><span>'+escapeHtml(emptyText)+'</span><strong>$0</strong></div>';
     }
     function updateMinionCost() {
