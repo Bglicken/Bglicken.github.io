@@ -1356,7 +1356,11 @@
           failures.push("Minions: " + document.getElementById("minions-status").textContent);
         }
         results.forEach((result, index) => {
-          if (result.status === "rejected") failures.push(["Auction", "Bazaar", "Skins", "Minions"][index] + ": " + result.reason);
+          // Auction and Bazaar loaders handle their own errors and resolve to
+          // undefined; only Promise.allSettled results have a status field.
+          if (result && result.status === "rejected") {
+            failures.push(["Auction", "Bazaar", "Skins", "Minions"][index] + ": " + result.reason);
+          }
         });
 
         if (failures.length) {
