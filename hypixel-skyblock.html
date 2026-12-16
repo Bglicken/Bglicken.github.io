@@ -1858,7 +1858,7 @@
       });
       const config={minion:selectedMinion,tier:selectedMinionTier,minionCount:Number(document.getElementById("minion-count-input").value)||1,days:Number(document.getElementById("minion-days-input").value)||1,
         storage:{tierSlots:capacity.minionTierSlots,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName,tierOneSlots:capacity.tierOneSlots,tierMaxSlots:capacity.tierMaxSlots,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
-        production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||""}:null,upgrades},
+        production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||"",productionEffect:fuel.multiplier?"Output multiplier ×"+fuel.multiplier:""}:null,upgrades,productionEffects:upgrades.filter(item=>item.effect).map(item=>({source:item.name,effect:item.effect,outputMultiplier:item.outputMultiplier}))},
         beacon:{tier:selectedBeaconTier,fuel:selectedBeaconFuel,speedBonus:getSelectedBeaconSpeedBonus()},
         crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),
         mithrilInfusion:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked};
@@ -2368,6 +2368,7 @@
         minionDaysInput.value = String(Math.min(3650, Math.max(1, Math.floor(Number(minionDaysInput.value) || 1))));
         updateMinionCost();
         updateMinionCountSummary();
+        saveMinionConfiguration();
       });
     }
     const MINION_CONFIG_STORAGE_KEY="bglicken-minion-config-v2";
