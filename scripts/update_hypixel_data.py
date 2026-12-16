@@ -150,6 +150,9 @@ class WikiHTMLParser(HTMLParser):
                 self.lines.append("[[" + slug + "|" + (label or slug) + "]]")
             self.current_anchor = None
 
+    def markdown(self):
+        return "\n".join(self.lines)
+
 def get_wikitext(title):
     params = urllib.parse.urlencode({
         "action": "parse",
