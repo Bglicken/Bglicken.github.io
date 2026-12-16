@@ -59,6 +59,13 @@
     .minion-count-control[hidden] { display:none; }
     .minion-days-control { margin-top:9px; }
     .minion-count-help { margin:8px 0 0; color:var(--text-secondary,inherit); font-size:10px; line-height:1.45; }
+    .minion-special-upgrades { width:355px; max-width:100%; margin:0 auto 18px; display:flex; justify-content:center; gap:28px; }
+    .minion-special-toggle { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; min-width:76px; color:var(--text-secondary,inherit); font-size:10px; font-weight:700; text-align:center; cursor:pointer; }
+    .minion-special-toggle input { position:absolute; width:1px; height:1px; opacity:0; }
+    .minion-special-toggle img { width:42px; height:42px; object-fit:contain; image-rendering:pixelated; opacity:.38; filter:grayscale(1); transition:opacity .15s,filter .15s,transform .15s; }
+    .minion-special-toggle input:checked + img { opacity:1; filter:none drop-shadow(0 0 3px rgba(255,210,80,.45)); transform:translateY(-1px); }
+    .minion-special-toggle input:focus-visible + img { outline:2px solid var(--accent-color,#3978d4); outline-offset:3px; }
+    .minion-special-toggle input:checked ~ span { color:var(--text-primary,inherit); }
     .minion-crystals { width:355px; max-width:100%; margin:0 auto 22px; color:var(--text-primary,inherit); }
     .minion-crystals summary { cursor:pointer; padding:10px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); background:var(--card-bg,rgba(128,128,128,.08)); font-size:13px; font-weight:700; }
     .minion-crystal-options { display:grid; gap:0; padding:5px 12px; border:1px solid var(--border-color,rgba(128,128,128,.35)); border-top:0; background:var(--card-bg,rgba(128,128,128,.04)); }
@@ -525,6 +532,18 @@
           <div class="minion-picker-results" id="minion-picker-results"></div>
         </div>
       </section>
+      <div class="minion-special-upgrades" aria-label="Additional minion upgrades">
+        <label class="minion-special-toggle" title="Include Mithril Infusion in minion upgrade costs">
+          <input id="minion-mithril-infusion" type="checkbox" autocomplete="off" aria-label="Enable Mithril Infusion">
+          <img src="https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/Mithril_Infusion.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/emerald.png" alt="">
+          <span>Mithril Infusion</span>
+        </label>
+        <label class="minion-special-toggle" title="Include Free Will in minion upgrade costs">
+          <input id="minion-free-will" type="checkbox" autocomplete="off" aria-label="Enable Free Will">
+          <img src="https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/Free_Will.png" data-fallback-src="https://assets.mcasset.cloud/1.21.4/assets/minecraft/textures/item/heart_of_the_sea.png" alt="">
+          <span>Free Will</span>
+        </label>
+      </div>
       <details class="minion-crystals">
         <summary>Minion Crystals</summary>
         <div class="minion-crystal-options" aria-label="Available minion crystals">
@@ -1988,6 +2007,21 @@
           detail:(perMinion ? money(perMinion)+" each · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")+" · "+fuelMarket.source+" · "+getMinionFuelDisplay(selectedFuel)+(selectedFuel.note ? " · "+selectedFuel.note : "") : fuelMarket.source)
         });
       }
+      [
+        {id:"minion-mithril-infusion",name:"Mithril Infusion",itemId:"MITHRIL_INFUSION"},
+        {id:"minion-free-will",name:"Free Will",itemId:"FREE_WILL"}
+      ].forEach(item => {
+        const toggle = document.getElementById(item.id);
+        if (!toggle || !toggle.checked) return;
+        const price = findTimeSackPrice(item.name,[item.itemId],"bazaar","buy");
+        upgradeRows.push({
+          label:item.name,
+          price:price > 0 ? price * minionCount : null,
+          detail:price > 0
+            ? "Bazaar instant-buy · "+money(price)+" each · "+minionCount+" minion"+(minionCount === 1 ? "" : "s")
+            : "Bazaar price unavailable"
+        });
+      });
       const upgradesKnown = upgradeRows.every(row => row.price > 0);
       const upgradesTotal = upgradeRows.reduce((sum,row) => sum + (row.price || 0),0);
       document.getElementById("minion-upgrades-total").textContent =
@@ -2102,6 +2136,10 @@
       updateMinionSpeed();
       updateMinionCost();
     }
+    ["minion-mithril-infusion","minion-free-will"].forEach(id => {
+      const toggle = document.getElementById(id);
+      if (toggle) toggle.addEventListener("change", updateMinionCost);
+    });
     resetMinionCrystals();
     window.addEventListener("pageshow", resetMinionCrystals);
 
