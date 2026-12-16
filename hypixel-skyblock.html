@@ -1467,7 +1467,7 @@
     ];
     const MINION_UPGRADE_NAMES = MINION_UPGRADES.map(item => item.name);
     const minionItemCatalog = {
-      "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch","Jacob's Participation Medal","Inferno Minion Fuel"],
+      "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch","Inferno Minion Fuel"],
       "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
       "Minion Upgrade I":MINION_UPGRADE_NAMES,
       "Minion Upgrade II":MINION_UPGRADE_NAMES,
@@ -1496,7 +1496,6 @@
       {name:"Thorny Vines",durationHours:null,boost:0.20,market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],texture:minionWikiTexture("Enchanted_Vines","59fc5"),allowedMinions:["Flower"],note:"Only usable on Flower Minions; changes their output to Wild Roses."},
       {name:"Dayswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
       {name:"Nightswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
-      {name:"Jacob's Participation Medal",durationHours:72,boost:0,market:"none",ids:["JACOB_PARTICIPATION_MEDAL"],texture:minionWikiTexture("Jacob%27s_Participation_Medal"),allowedTypes:["Farming"],specialEffect:"Occasionally generates Jacob's Tickets",note:"Legacy fuel; no Bazaar or Auction House price is available."},
       {name:"Inferno Minion Fuel",durationHours:null,boost:0,market:"none",ids:["INFERNO_FUEL"],texture:minionWikiTexture("Inferno_Minion_Fuel"),allowedMinions:["Inferno"],comingSoon:true,note:"Coming Soon — Inferno fuel calculations are not implemented yet."}
     ];
     const MINION_STORAGES = [
@@ -1769,6 +1768,19 @@
       return Number.isFinite(price) && price > 0 ? price : null;
     }
     function getMinionMarketPrice(name) {
+      // Recipe-priced minion upgrades: calculate from their Bazaar ingredients.
+      if (name === "Enchanted Shears") {
+        const ingredientPrice = findTimeSackPrice("Enchanted Iron",["ENCHANTED_IRON"],"bazaar","buy");
+        return ingredientPrice > 0
+          ? {price:ingredientPrice * 2,source:"Bazaar Enchanted Iron × 2"}
+          : {price:null,source:"Bazaar Enchanted Iron price unavailable"};
+      }
+      if (name === "Flint Shovel") {
+        const ingredientPrice = findTimeSackPrice("Flint",["FLINT"],"bazaar","buy");
+        return ingredientPrice > 0
+          ? {price:ingredientPrice * 12,source:"Bazaar Flint × 12"}
+          : {price:null,source:"Bazaar Flint price unavailable"};
+      }
       const upgrade = getMinionUpgrade(name);
       const storage = getMinionStorage(name);
       const market = upgrade ? upgrade.market : storage ? storage.market : (name === "Budget Hopper" || name === "Enchanted Hopper") ? "bazaar" : "auction";
