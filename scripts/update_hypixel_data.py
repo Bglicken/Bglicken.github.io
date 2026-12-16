@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # A push touching this importer triggers the one-time/full bootstrap workflow.
 OUT = ROOT / "data" / "hypixel.json"
 AUCTION_OUT = ROOT / "data" / "auction.json"
+SKINS_OUT = ROOT / "data" / "skins.json"
+MINIONS_OUT = ROOT / "data" / "minions.json"
 AUCTION = "https://api.hypixel.net/v2/skyblock/auctions"
 BAZAAR = "https://api.hypixel.net/v2/skyblock/bazaar"
 WIKI = "https://r.jina.ai/https://hypixelskyblock.minecraft.wiki/w/"
@@ -311,8 +313,30 @@ def write_atomic(d):
 
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--mode",choices=("auction","market","skins","minions","all"),default="all")
+    p.add_argument("--mode",choices=("auction","market","skins","minions","maintenance","all"),default="all")
     mode=p.parse_args().mode
+    if mode == "maintenance":
+        # Slow-changing wiki feeds are collected separately from the minute-level
+        # market Worker. Keep their own source timestamps and publish only these
+        # files, so the frontend can migrate independently later.
+        existing_skins=[]
+        if SKINS_OUT.exists():
+            existing_skins=json.loads(SKINS_OUT.read_text(encoding="utf-8")).get("skins",[])
+        auctions=[]
+        if AUCTION_OUT.exists():
+            auctions=json.loads(AUCTION_OUT.read_text(encoding="utf-8")).get("auction",[])
+        skins=skin_payload(fetch_skins(existing_skins),auctions)
+        minions=fetch_minions()
+        for path,payload in (
+            (SKINS_OUT,{"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"source":"Hypixel SkyBlock Fire Sale Wiki"}),
+            (MINIONS_OUT,{"success":True,"minions":minions,"count":len(minions),"lastMinionUpdate":stamp(),"source":"Hypixel SkyBlock Minion Wiki"})
+        ):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            tmp=path.with_suffix(".json.tmp")
+            tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\\n",encoding="utf-8")
+            os.replace(tmp,path)
+            logging.info("Published %s records to %s.",payload["count"],path)
+        return
     if mode == "auction":
         auctions=fetch_auctions()
         AUCTION_OUT.parent.mkdir(parents=True,exist_ok=True)
