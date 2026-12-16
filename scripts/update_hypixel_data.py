@@ -483,7 +483,7 @@ def parse_minion(name, md):
     if not heading:
         raise RuntimeError("Stats section missing: " + name)
     section = md[heading.start():]
-    next_heading = re.search(r"^(?:#{1,4}\s+|={2,4}\s*).+$", section[1:], re.I | re.M)
+    next_heading = re.search(r"^(?:#{1,4}\s+(?!Stats\b)|={2,4}\s*(?!Stats\b))", section[1:], re.I | re.M)
     if next_heading:
         section = section[:next_heading.start() + 1]
 
