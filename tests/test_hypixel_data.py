@@ -27,6 +27,20 @@ class HypixelImporterTests(unittest.TestCase):
         self.assertEqual(parsed["exampleskin"]["maxStock"], 1250)
         self.assertEqual(parsed["anotherskin"]["maxStock"], 2000)
 
+    def test_skin_parser_preserves_linked_variant_names(self):
+        html = """
+        <table>
+          <tr><th>Name</th><th>Stock</th></tr>
+          <tr><td><a href="/w/Baby_Skin_(Wise)">Baby Skin</a></td><td>500x</td></tr>
+          <tr><td><a href="/w/Baby_Skin_(Young)">Baby Skin</a></td><td>500x</td></tr>
+        </table>
+        """
+        parser = module.WikiHTMLParser()
+        parser.feed(html)
+        parsed = module.parse_skin_table(parser.markdown(), "Helmet Skins/2020")
+        self.assertEqual(parsed["babyskinwise"]["maxStock"], 500)
+        self.assertEqual(parsed["babyskinyoung"]["maxStock"], 500)
+
     def test_minion_parser_compact_seconds_and_tier_xii(self):
         rows = ["## Stats", "| Tier | Time Between Actions |", "| --- | --- |"]
         rows.extend(f"| {roman} | {16 - index}s |" for index, roman in enumerate(module.ROMAN))
