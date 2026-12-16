@@ -6,6 +6,7 @@ This Worker collects only the two fast-changing market feeds:
 - Bazaar: fetches the current Bazaar product quick-status feed each minute.
 - Publishes changed snapshots to `data/auction.json` and `data/bazaar.json` in `Bglicken/Bglicken.github.io`.
 - Uses a Cloudflare KV namespace to retain the last generation, content hashes, and GitHub blob SHAs. Unchanged JSON is not committed.
+- A separate GitHub Actions maintenance job publishes the slower Fire Sale skin and minion wiki feeds every 15 minutes to `data/skins.json` and `data/minions.json`.
 
 The Worker is the only component that contacts Hypixel for these two feeds. The website should read the published JSON files only.
 
@@ -34,4 +35,4 @@ After deployment, add a secret named `RUN_SECRET` and send a POST request to `ht
 - The first auction run performs a full page scan. Later runs skip that scan unless Hypixel's `lastUpdated` generation changes.
 - A changed auction generation still requires one request per page to produce an accurate lowest-BIN and listing-count snapshot. A once-per-minute schedule cannot guarantee Hypixel will never rate-limit requests; the Worker uses bounded concurrency and retries, validates completeness, and preserves the last published file on failure.
 - Bazaar and Auction JSON are published as separate commits only when their content changes.
-- This Worker does not yet replace the legacy Apps Script feeds for skins/minions. Those remain on their existing 15-minute migration path until the dashboard is switched over and verified.
+- The separate 15-minute maintenance workflow publishes skins and minions without changing the frontend. The frontend remains untouched and continues using its current data path until a later migration.
