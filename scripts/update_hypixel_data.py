@@ -146,7 +146,12 @@ class WikiHTMLParser(HTMLParser):
             path = urllib.parse.urlparse(href).path
             slug = path.split("/w/", 1)[-1] if "/w/" in path else path.rsplit("/", 1)[-1]
             slug = urllib.parse.unquote(slug).replace("_", " ").strip()
-            if slug.lower().endswith(" minion"):
+            if self.current_cell is not None and self.table_depth:
+                # Use the linked page title inside table cells. Display labels
+                # can repeat for distinct cosmetics (for example Baby Skin
+                # variants), while their link slugs retain the unique item name.
+                self.current_cell = [slug or label]
+            elif slug.lower().endswith(" minion"):
                 self.lines.append("[[" + slug + "|" + (label or slug) + "]]")
             self.current_anchor = None
 
@@ -408,8 +413,10 @@ def fetch_skins(existing, full_scan=False):
 
     for source in sources:
         table = parse_skin_table(get_wikitext(source), source)
-        if not table:
+        if not table and source != "Helmet Skins/Non-Fire Sale List":
             raise RuntimeError("Fire Sale source returned no skin records: " + source)
+        # The non-Fire-Sale helmet list has no maximum-stock column by design.
+        # Empty results there are expected; only stock-backed entries belong here.
         logging.info("Fire Sale source %s: %s unique records.", source, len(table))
         for key, value in table.items():
             if key not in combined or value["maxStock"] > combined[key]["maxStock"]:
