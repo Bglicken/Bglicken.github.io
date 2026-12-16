@@ -395,7 +395,7 @@
           <input class="market-search" id="skins-search" type="search" placeholder="Search skins…" aria-label="Search skins">
           <label class="skin-filter"><input id="skins-stock-500" type="checkbox"><span>Stock ≤ 500</span></label>
           <label class="skin-filter"><input id="skins-stock-1000" type="checkbox"><span>Stock 501–1,000</span></label>
-          <label class="skin-filter"><input id="skins-exclude-zero" type="checkbox" checked><span>Exclude 0-price skins</span></label>
+          <label class="skin-filter"><input id="skins-exclude-zero" type="checkbox"><span>Exclude 0-price skins</span></label>
         </div>
         <div class="table-scroll">
           <table class="market-table skin-market-table">
@@ -1140,23 +1140,30 @@
 
       try {
         let payload = null;
-        for (let attempt = 1; attempt <= 3; attempt++) {
-          payload = await fetchPublishedJson("skins.json");
-          if (!Array.isArray(payload.skins) || !payload.skins.length) {
-            throw new Error("The published skin snapshot is missing or empty.");
+        let lastFetchError = null;
+        for (let attempt = 1; attempt <= 4; attempt++) {
+          try {
+            payload = await fetchPublishedJson("skins.json");
+            if (!Array.isArray(payload.skins) || !payload.skins.length) {
+              throw new Error("The published skin snapshot is missing or empty.");
+            }
+            lastFetchError = null;
+            break;
+          } catch (error) {
+            lastFetchError = error;
+            if (attempt === 4) throw lastFetchError;
+            // GitHub Pages can briefly serve the previous publication while a
+            // new data commit is propagating. Retry instead of failing the tab.
+            await new Promise(resolve => setTimeout(resolve, 800));
           }
-          const skinAuctionTime = Date.parse(payload.lastAuctionPriceUpdate || "");
-          const currentAuctionTime = Date.parse(auctionLastUpdate || "");
-          if (!currentAuctionTime || !skinAuctionTime || skinAuctionTime >= currentAuctionTime || attempt === 3) break;
-          // The Worker publishes auction.json first, then synchronizes skins.json.
-          // Briefly retry so a manual refresh doesn't display mismatched snapshots.
-          await new Promise(resolve => setTimeout(resolve, 700));
         }
+        if (!payload) throw lastFetchError || new Error("The published skin snapshot could not be loaded.");
+
         const skinAuctionTime = Date.parse(payload.lastAuctionPriceUpdate || "");
         const currentAuctionTime = Date.parse(auctionLastUpdate || "");
-        if (currentAuctionTime && skinAuctionTime && skinAuctionTime < currentAuctionTime) {
-          throw new Error("Skin prices are still catching up to the latest Auction House snapshot. Please refresh again in a moment.");
-        }
+        const skinPricesPending = Boolean(
+          currentAuctionTime && skinAuctionTime && skinAuctionTime < currentAuctionTime
+        );
 
         skinItems = payload.skins;
         document.getElementById("skins-count").textContent = quantity(skinItems.length);
@@ -1168,13 +1175,14 @@
           skinItems.filter(item => Number(item.auctionCount) === 0).length
         );
         renderSkinsTable();
-        status.textContent = "Connected";
+        status.textContent = skinPricesPending ? "Connected · prices syncing" : "Connected";
         const lastSkinUpdate = formatSourceTimestamp(payload.lastSkinUpdate);
         const auctionPriceUpdate = formatSourceTimestamp(payload.lastAuctionPriceUpdate);
         document.getElementById("skins-updated").textContent =
           "Loaded " + skinItems.length.toLocaleString() +
           " skins. Last wiki import: " + (lastSkinUpdate || "timestamp unavailable") +
-          ". Auction prices and listing counts synced: " + (auctionPriceUpdate || "timestamp unavailable") + ".";
+          ". Auction prices and listing counts synced: " + (auctionPriceUpdate || "timestamp unavailable") +
+          (skinPricesPending ? ". Price counts are from the previous auction snapshot and will update shortly; the skin list is still available." : ".");
       } catch (error) {
         status.textContent = "Could not load skin data";
         status.classList.add("is-error");
