@@ -322,13 +322,14 @@ def main():
         existing_skins=[]
         if SKINS_OUT.exists():
             existing_skins=json.loads(SKINS_OUT.read_text(encoding="utf-8")).get("skins",[])
-        auctions=[]
+        auction_payload={}
         if AUCTION_OUT.exists():
-            auctions=json.loads(AUCTION_OUT.read_text(encoding="utf-8")).get("auction",[])
+            auction_payload=json.loads(AUCTION_OUT.read_text(encoding="utf-8"))
+        auctions=auction_payload.get("auction",[])
         skins=skin_payload(fetch_skins(existing_skins),auctions)
         minions=fetch_minions()
         for path,payload in (
-            (SKINS_OUT,{"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"source":"Hypixel SkyBlock Fire Sale Wiki"}),
+            (SKINS_OUT,{"success":True,"skins":skins,"count":len(skins),"lastSkinUpdate":stamp(),"lastAuctionPriceUpdate":auction_payload.get("lastAuctionUpdate"),"auctionSourceLastUpdated":auction_payload.get("hypixelLastUpdated"),"source":"Hypixel SkyBlock Fire Sale Wiki"}),
             (MINIONS_OUT,{"success":True,"minions":minions,"count":len(minions),"lastMinionUpdate":stamp(),"source":"Hypixel SkyBlock Minion Wiki"})
         ):
             path.parent.mkdir(parents=True,exist_ok=True)
