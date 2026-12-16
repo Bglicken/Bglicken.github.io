@@ -1876,6 +1876,7 @@
       tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, beacon, special upgrade, fuel, and minion upgrade speed bonus");
       tile.title = "Base " + baseSeconds.toFixed(2) + "s · " + type + " · +" + percent + "% from compatible crystals, Beacon, Mithril Infusion, Free Will, fuel, and upgrades";
       publishMinionProductionConfig();
+      saveMinionConfiguration();
     }
     let selectedMinion = "Cobblestone";
     let selectedMinionTier = 1;
@@ -2283,6 +2284,13 @@
       updateMinionIncomeSummary();
       publishMinionProductionConfig();
     }
+    [["minion-profit-toggle","minion-profit-content"],["minion-income-toggle","minion-income-breakdown"]].forEach(([buttonId,contentId])=>{
+      document.getElementById(buttonId).addEventListener("click",()=>{
+        const button=document.getElementById(buttonId),content=document.getElementById(contentId);
+        const expanded=button.getAttribute("aria-expanded")==="true";
+        button.setAttribute("aria-expanded",String(!expanded));content.hidden=expanded;
+      });
+    });
     document.getElementById("minion-count-toggle").addEventListener("click", () => {
       const button=document.getElementById("minion-count-toggle");
       const breakdown=document.getElementById("minion-count-breakdown");
@@ -2349,29 +2357,38 @@
     }
     const minionDaysInput = document.getElementById("minion-days-input");
     if (minionDaysInput) {
-      minionDaysInput.addEventListener("input", () => { updateMinionCost(); updateMinionCountSummary(); });
+      minionDaysInput.addEventListener("input", () => { updateMinionCost(); updateMinionCountSummary(); saveMinionConfiguration(); });
       minionDaysInput.addEventListener("change", () => {
         minionDaysInput.value = String(Math.min(3650, Math.max(1, Math.floor(Number(minionDaysInput.value) || 1))));
         updateMinionCost();
         updateMinionCountSummary();
       });
     }
-    // Crystal selections are session-only: browsers can restore checkbox state on reload
-    // or when returning from the back-forward cache, so explicitly reset them.
-    function resetMinionCrystals() {
-      document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
-        checkbox.checked = false;
-        checkbox.defaultChecked = false;
-      });
-      updateMinionSpeed();
-      updateMinionCost();
+    const MINION_CONFIG_STORAGE_KEY="bglicken-minion-config-v2";
+    function saveMinionConfiguration() {
+      try { localStorage.setItem(MINION_CONFIG_STORAGE_KEY,JSON.stringify({minion:selectedMinion,tier:selectedMinionTier,slots:{...minionSlotSelections},beaconTier:selectedBeaconTier,beaconFuel:selectedBeaconFuel,crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),mithril:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked,minionCount:document.getElementById("minion-count-input").value,uniqueFarmingMinions:document.getElementById("unique-farming-minions-input").value,days:document.getElementById("minion-days-input").value})); } catch(error) {}
     }
-    ["minion-mithril-infusion","minion-free-will"].forEach(id => {
-      const toggle = document.getElementById(id);
-      if (toggle) toggle.addEventListener("change", () => { updateMinionSpeed(); updateMinionCost(); });
-    });
-    resetMinionCrystals();
-    window.addEventListener("pageshow", resetMinionCrystals);
+    function restoreMinionConfiguration() {
+      try {const state=JSON.parse(localStorage.getItem(MINION_CONFIG_STORAGE_KEY)||"null");if(!state)return;
+        selectedMinion=minionCatalog.some(item=>item[0]===state.minion)?state.minion:"Cobblestone";selectedMinionTier=Math.max(1,Math.min(getMinionMaxTier(selectedMinion),Number(state.tier)||1));
+        Object.keys(minionSlotSelections).forEach(key=>delete minionSlotSelections[key]);
+        Object.entries(state.slots||{}).forEach(([slot,name])=>{const valid=slot==="Fuel Upgrade"?!!getMinionFuel(name):slot==="Minion Storage"?!!getMinionStorage(name):slot.startsWith("Minion Upgrade")?!!getMinionUpgrade(name):false;if(valid)minionSlotSelections[slot]=name;});
+        selectedBeaconTier=getBeaconTier(state.beaconTier)?state.beaconTier:"None";selectedBeaconFuel=getBeaconFuel(state.beaconFuel)?state.beaconFuel:"None";if(selectedBeaconTier==="None")selectedBeaconFuel="None";
+        document.getElementById("minion-count-input").value=String(Math.min(99,Math.max(1,Number(state.minionCount)||1)));document.getElementById("unique-farming-minions-input").value=String(Math.min(99,Math.max(0,Number(state.uniqueFarmingMinions)||0)));document.getElementById("minion-days-input").value=String(Math.min(3650,Math.max(1,Number(state.days)||1)));
+        document.getElementById("minion-mithril-infusion").checked=!!state.mithril;document.getElementById("minion-free-will").checked=!!state.freeWill;
+        document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.checked=(state.crystals||[]).includes(input.value));
+        const farm=document.querySelector('input[name="minion-crystal"][value="farm-crystal"]'),corn=document.querySelector('input[name="minion-crystal"][value="cornucopia-crystal"]');if(farm&&corn&&farm.checked&&corn.checked)corn.checked=false;
+      } catch(error) {}
+    }
+    function renderSavedMinionSlots() {
+      Object.entries(minionSlotSelections).forEach(([slotName,name])=>{const slot=document.querySelector('[data-picker="'+slotName+'"]');if(!slot)return;
+        if(slotName==="Minion Storage"){const storage=getMinionStorage(name);if(storage)slot.innerHTML='<span class="minion-storage-icon-wrap"><img src="'+minionTexture("https://minecraft.wiki/wiki/Special:FilePath/Invicon_Chest.png")+'" alt=""><span class="minion-storage-tier">'+storage.tier+'</span></span>';}
+        else slot.replaceChildren(makeTextureImage(minionItemTexture(name),name,"minion-item-texture"));slot.classList.add("filled");slot.title=slotName+": "+name;slot.setAttribute("aria-label",slot.title+". Click to change.");
+      });
+    }
+    ["minion-mithril-infusion","minion-free-will"].forEach(id=>{const toggle=document.getElementById(id);if(toggle)toggle.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();});});
+    document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();}));
+    restoreMinionConfiguration();renderSavedMinionSlots();renderBeaconSlots();
 
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
       checkbox.addEventListener("change", () => {
@@ -2387,6 +2404,14 @@
     });
     updateMinionSpeed();
     updateMinionCost();
+    document.getElementById("minion-reset").addEventListener("click",()=>{
+      try{localStorage.removeItem(MINION_CONFIG_STORAGE_KEY);}catch(error){}
+      selectedMinion="Cobblestone";selectedMinionTier=1;selectedBeaconTier="None";selectedBeaconFuel="None";Object.keys(minionSlotSelections).forEach(key=>delete minionSlotSelections[key]);
+      document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.checked=false);document.getElementById("minion-mithril-infusion").checked=false;document.getElementById("minion-free-will").checked=false;
+      document.getElementById("minion-count-input").value="1";document.getElementById("unique-farming-minions-input").value="0";document.getElementById("minion-days-input").value="1";
+      document.querySelectorAll("[data-picker]").forEach(slot=>{slot.replaceChildren();slot.classList.remove("filled");slot.title=slot.dataset.picker;slot.setAttribute("aria-label",slot.dataset.picker+": choose item");});
+      renderMinionHeader();renderBeaconSlots();updateMinionCountSummary();updateMinionSpeed();updateMinionCost();saveMinionConfiguration();
+    });
     function openMinionPicker(type) {
       activeMinionPicker = type;
       document.getElementById("minion-picker-title").textContent = type === "minion" ? "Choose a minion" : "Choose " + type;
@@ -2509,16 +2534,17 @@
       }
       updateMinionSpeed();
       updateMinionCost();
+      saveMinionConfiguration();
       minionPicker.hidden = true;
     });
     document.getElementById("minion-picker-close").addEventListener("click", () => { minionPicker.hidden = true; });
     document.getElementById("minion-tier-down").addEventListener("click", () => {
       selectedMinionTier = Math.max(1,selectedMinionTier-1);
-      renderMinionHeader();
+      renderMinionHeader();saveMinionConfiguration();
     });
     document.getElementById("minion-tier-up").addEventListener("click", () => {
       selectedMinionTier = Math.min(getMinionMaxTier(selectedMinion),selectedMinionTier+1);
-      renderMinionHeader();
+      renderMinionHeader();saveMinionConfiguration();
     });
     document.getElementById("minion-calculate").addEventListener("click", () => {
       const calculateTile = document.getElementById("minion-calculate");
