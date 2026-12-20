@@ -1,48 +1,48 @@
 {
-  "updated_at": "2026-12-14T00:41:06+00:00",
+  "updated_at": "2026-12-20T15:08:15+00:00",
   "source": "Steam's public ISteamRemoteStorage GetPublishedFileDetails API",
   "aggregation_note": "Views and subscribers are summed across the listed Workshop items. Views are total item views, not unique visitors.",
   "items": [
     {
       "id": "3669388196",
       "title": "1945 Armor & Artillery Tech",
-      "views": 4312,
-      "subscriptions": 470,
+      "views": 4321,
+      "subscriptions": 468,
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3669388196"
     },
     {
       "id": "3642497243",
       "title": "1945 Extended Tech",
-      "views": 10996,
-      "subscriptions": 1462,
+      "views": 11063,
+      "subscriptions": 1461,
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3642497243"
     },
     {
       "id": "2971770354",
       "title": "1944 Navy & Air Tech",
-      "views": 12622,
-      "subscriptions": 1622,
+      "views": 12634,
+      "subscriptions": 1611,
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2971770354"
     },
     {
       "id": "2959477674",
       "title": "1945 Infantry & Support Tech",
-      "views": 23431,
-      "subscriptions": 2400,
+      "views": 23445,
+      "subscriptions": 2392,
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2959477674"
     },
     {
       "id": "2928351334",
       "title": "1945 Industry & Electronics Tech",
-      "views": 20055,
-      "subscriptions": 2405,
+      "views": 20072,
+      "subscriptions": 2395,
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2928351334"
     },
     {
       "id": "2880394027",
       "title": "The Breaking Bad Mod",
       "views": 5960,
-      "subscriptions": 208,
+      "subscriptions": 205,
       "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=2880394027"
     },
     {
@@ -54,7 +54,7 @@
     }
   ],
   "totals": {
-    "views": 78868,
-    "subscriptions": 8597
+    "views": 78987,
+    "subscriptions": 8562
   }
 }
