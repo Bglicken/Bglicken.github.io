@@ -2512,7 +2512,7 @@
       {name:"Minion Expander",market:"bazaar",ids:["MINION_EXPANDER"],speedBonus:0.05,maxPerMinion:2,effect:"+5% speed and +1 block range per item; two stack to +10%."},
       {name:"Flycatcher",market:"bazaar",ids:["FLYCATCHER_UPGRADE"],speedBonus:0.20,maxPerMinion:2,effect:"+20% minion speed; two can stack for +40%."},
       {name:"Enchanted Egg",market:"bazaar",ids:["ENCHANTED_EGG"],allowedMinions:["Chicken"],effect:"Chicken Minions produce an Egg when chickens spawn and when harvested."},
-      {name:"Corrupt Soil",market:"bazaar",ids:["CORRUPT_SOIL"],allowedMinions:["Zombie","Revenant","Voidling","Inferno","Vampire","Skeleton","Creeper","Spider","Tarantula","Cave Spider","Blaze","Magma Cube","Enderman","Ghast","Slime","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Spawns Corrupted Mobs, adding Sulphur and Corrupted Fragments."},
+      {name:"Corrupt Soil",market:"bazaar",ids:["CORRUPT_SOIL"],allowedMinions:["Zombie","Revenant","Voidling","Inferno","Vampire","Skeleton","Creeper","Spider","Tarantula","Cave Spider","Blaze","Magma Cube","Enderman","Ghast","Slime","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Mob-spawning minions only; adds Sulphur and Corrupted Fragments."},
       {name:"Enchanted Shears",market:"auction",ids:["ENCHANTED_SHEARS"],allowedMinions:["Sheep"],effect:"Shears sheep after spawning for an average of 2 Wool."},
       {name:"Slayer Promotion",market:"bazaar",ids:["SLAYER_PROMOTION"],allowedMinions:["Revenant","Tarantula","Sven","Voidling","Inferno"],effect:"Adds a 1% chance per harvest for the corresponding Slayer token (2% for Voidling)."},
       {name:"Lazulian Brain",market:"bazaar",ids:["LAZULIAN_BRAIN"],effect:"Removes 50% of base drops and replaces them with 2× the corresponding Skill XP in Experience Bottles."},
@@ -3371,7 +3371,7 @@
     }
     ["minion-mithril-infusion","minion-free-will"].forEach(id=>{const toggle=document.getElementById(id);if(toggle)toggle.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();saveMinionConfiguration();});});
     document.querySelectorAll('input[name="minion-crystal"]').forEach(input=>input.addEventListener("change",()=>{updateMinionSpeed();updateMinionCost();}));
-    restoreMinionConfiguration();renderSavedMinionSlots();renderBeaconSlots();updateMinionCountSummary();
+    restoreMinionConfiguration();clearIncompatibleMinionUpgradeSelections();renderSavedMinionSlots();renderBeaconSlots();updateMinionCountSummary();
 
     document.querySelectorAll('input[name="minion-crystal"]').forEach(checkbox => {
       checkbox.addEventListener("change", () => {
@@ -3604,7 +3604,7 @@
       // Corrupt Soil only works on mob-spawning minions; the picker enforces the Wiki's allow-list.
       let corruptSoilNote = "";
       if (hasUpgrade("Corrupt Soil")) {
-        corruptSoilNote = "Corrupt Soil uses published per-minion mob-drop averages where available; other eligible mobs use one corrupted mob per harvest.";
+        corruptSoilNote = "Corrupt Soil uses loaded-island mob-drop averages for known multi-drop minions; other eligible mobs use one corrupted mob per harvest.";
         const soilMultiplier = Number(profile.corruptSoilMultiplier) > 0 ? Number(profile.corruptSoilMultiplier) : 1;
         const corruptedMobsPerDay = harvestsPerDay * soilMultiplier * minionCount;
         addOutput("SULPHUR_ORE",corruptedMobsPerDay);
@@ -3627,12 +3627,11 @@
 
       // Independent cooldown upgrades do not use minion speed. Offline cooldowns are used
       // for this tab's standard unloaded-island production estimate.
-      if (hasUpgrade("Lesser Soulflow Engine")) {
-        addOutput("RAW_SOULFLOW",(86400/185)*fuelDropMultiplier*minionCount);
-      }
       if (hasUpgrade("Soulflow Engine")) {
         const voidlingBonus = selectedMinion === "Voidling" ? 1 + 0.03*selectedMinionTier : 1;
         addOutput("RAW_SOULFLOW",(86400/105)*fuelDropMultiplier*voidlingBonus*minionCount);
+      } else if (hasUpgrade("Lesser Soulflow Engine")) {
+        addOutput("RAW_SOULFLOW",(86400/185)*fuelDropMultiplier*minionCount);
       }
       if (hasUpgrade("Berberis Fuel Injector")) addOutput("LUSH_BERBERIS",(86400/300)*minionCount);
       if (hasUpgrade("Super Jacob Entertainment System")) addOutput("JACOBS_TICKET",(86400/10800)*minionCount);
