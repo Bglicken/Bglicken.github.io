@@ -1869,7 +1869,7 @@
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
       const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getSelectedBeaconSpeedBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
       const seconds = baseSeconds / (1 + bonus);
-      const displayedSeconds = Number(seconds.toFixed(3)).toLocaleString(undefined,{maximumFractionDigits:3});
+      const displayedSeconds = Number(seconds.toPrecision(12)).toString();
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
       const type = minionTypesByName[selectedMinion] || "Unknown type";
@@ -2611,7 +2611,7 @@
         .sort((a,b) => b[1] - a[1]);
       const total = rows.reduce((sum,[,amount]) => sum + amount, 0);
       const number = value => Math.floor(value).toLocaleString();
-      const decimal = value => Number(value).toLocaleString(undefined,{maximumFractionDigits:3});
+      const decimal = value => Number(value).toPrecision(12).replace(/(?:\.0+|(?:(\.\d*?)0+))$/, "$1");
       const breakdown = rows.map(([item,amount]) =>
         '<div class="minion-cost-line"><span>'+escapeHtml(item)+':</span><strong>'+number(amount)+'/day</strong></div>'
       ).join("");
