@@ -2455,6 +2455,68 @@
       CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
       PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
     };
+    // Super Compactor 3000 / Dwarven Super Compactor recipes. Amounts are raw drops
+    // required for one enchanted item; snowballs require 4 per Snow Block × 160.
+    const MINION_ENCHANTED_COMPACTIONS = {
+      "Cobblestone":{name:"Enchanted Cobblestone",id:"ENCHANTED_COBBLESTONE",ratio:160},
+      "Obsidian":{name:"Enchanted Obsidian",id:"ENCHANTED_OBSIDIAN",ratio:160},
+      "Glowstone Dust":{name:"Enchanted Glowstone Dust",id:"ENCHANTED_GLOWSTONE_DUST",ratio:160},
+      "Gravel":{name:"Enchanted Gravel",id:"ENCHANTED_GRAVEL",ratio:160},
+      "Flint":{name:"Enchanted Flint",id:"ENCHANTED_FLINT",ratio:160},
+      "Sand":{name:"Enchanted Sand",id:"ENCHANTED_SAND",ratio:160},
+      "Red Sand":{name:"Enchanted Red Sand",id:"ENCHANTED_RED_SAND",ratio:160},
+      "Mycelium":{name:"Enchanted Mycelium",id:"ENCHANTED_MYCELIUM",ratio:160},
+      "Clay Ball":{name:"Enchanted Clay",id:"ENCHANTED_CLAY",ratio:160},
+      "Ice":{name:"Enchanted Ice",id:"ENCHANTED_ICE",ratio:160},
+      "Snowball":{name:"Enchanted Snow Block",id:"ENCHANTED_SNOW_BLOCK",ratio:640},
+      "Coal":{name:"Enchanted Coal",id:"ENCHANTED_COAL",ratio:160},
+      "Copper Ingot":{name:"Enchanted Copper",id:"ENCHANTED_COPPER",ratio:160},
+      "Iron Ore":{name:"Enchanted Iron",id:"ENCHANTED_IRON",ratio:160},
+      "Iron Ingot":{name:"Enchanted Iron",id:"ENCHANTED_IRON",ratio:160},
+      "Gold Ore":{name:"Enchanted Gold",id:"ENCHANTED_GOLD",ratio:160},
+      "Gold Ingot":{name:"Enchanted Gold",id:"ENCHANTED_GOLD",ratio:160},
+      "Diamond":{name:"Enchanted Diamond",id:"ENCHANTED_DIAMOND",ratio:160},
+      "Lapis Lazuli":{name:"Enchanted Lapis Lazuli",id:"ENCHANTED_LAPIS_LAZULI",ratio:160},
+      "Redstone":{name:"Enchanted Redstone",id:"ENCHANTED_REDSTONE",ratio:160},
+      "Emerald":{name:"Enchanted Emerald",id:"ENCHANTED_EMERALD",ratio:160},
+      "Nether Quartz":{name:"Enchanted Quartz",id:"ENCHANTED_QUARTZ",ratio:160},
+      "End Stone":{name:"Enchanted End Stone",id:"ENCHANTED_ENDSTONE",ratio:160},
+      "Mithril":{name:"Enchanted Mithril",id:"ENCHANTED_MITHRIL",ratio:160},
+      "Hard Stone":{name:"Enchanted Hard Stone",id:"ENCHANTED_HARD_STONE",ratio:160},
+      "Wheat":{name:"Enchanted Wheat",id:"ENCHANTED_WHEAT",ratio:160},
+      "Seeds":{name:"Enchanted Seeds",id:"ENCHANTED_SEEDS",ratio:160},
+      "Melon Slice":{name:"Enchanted Melon",id:"ENCHANTED_MELON",ratio:160},
+      "Pumpkin":{name:"Enchanted Pumpkin",id:"ENCHANTED_PUMPKIN",ratio:160},
+      "Carrot":{name:"Enchanted Carrot",id:"ENCHANTED_CARROT",ratio:160},
+      "Potato":{name:"Enchanted Potato",id:"ENCHANTED_POTATO",ratio:160},
+      "Red Mushroom":{name:"Enchanted Red Mushroom",id:"ENCHANTED_RED_MUSHROOM",ratio:160},
+      "Brown Mushroom":{name:"Enchanted Brown Mushroom",id:"ENCHANTED_BROWN_MUSHROOM",ratio:160},
+      "Cactus":{name:"Enchanted Cactus",id:"ENCHANTED_CACTUS",ratio:160},
+      "Cactus Green":{name:"Enchanted Cactus Green",id:"ENCHANTED_CACTUS_GREEN",ratio:160},
+      "Cocoa Beans":{name:"Enchanted Cocoa",id:"ENCHANTED_COCOA",ratio:160},
+      "Sugar Cane":{name:"Enchanted Sugar",id:"ENCHANTED_SUGAR",ratio:160},
+      "Nether Wart":{name:"Enchanted Nether Wart",id:"ENCHANTED_NETHER_STALK",ratio:160},
+      "Rotten Flesh":{name:"Enchanted Rotten Flesh",id:"ENCHANTED_ROTTEN_FLESH",ratio:160},
+      "Bone":{name:"Enchanted Bone",id:"ENCHANTED_BONE",ratio:160},
+      "Gunpowder":{name:"Enchanted Gunpowder",id:"ENCHANTED_GUNPOWDER",ratio:160},
+      "String":{name:"Enchanted String",id:"ENCHANTED_STRING",ratio:160},
+      "Spider Eye":{name:"Enchanted Spider Eye",id:"ENCHANTED_SPIDER_EYE",ratio:160},
+      "Leather":{name:"Enchanted Leather",id:"ENCHANTED_LEATHER",ratio:160},
+      "Raw Mutton":{name:"Enchanted Mutton",id:"ENCHANTED_MUTTON",ratio:160},
+      "Blaze Rod":{name:"Enchanted Blaze Rod",id:"ENCHANTED_BLAZE_POWDER",ratio:160},
+      "Magma Cream":{name:"Enchanted Magma Cream",id:"ENCHANTED_MAGMA_CREAM",ratio:160},
+      "Ender Pearl":{name:"Enchanted Ender Pearl",id:"ENCHANTED_ENDER_PEARL",ratio:160},
+      "Ghast Tear":{name:"Enchanted Ghast Tear",id:"ENCHANTED_GHAST_TEAR",ratio:160},
+      "Slimeball":{name:"Enchanted Slimeball",id:"ENCHANTED_SLIME_BALL",ratio:160},
+      "Raw Beef":{name:"Enchanted Raw Beef",id:"ENCHANTED_RAW_BEEF",ratio:160},
+      "Raw Porkchop":{name:"Enchanted Pork",id:"ENCHANTED_PORK",ratio:160},
+      "Raw Chicken":{name:"Enchanted Raw Chicken",id:"ENCHANTED_RAW_CHICKEN",ratio:160},
+      "Feather":{name:"Enchanted Feather",id:"ENCHANTED_FEATHER",ratio:160},
+      "White Wool":{name:"Enchanted Wool",id:"ENCHANTED_WOOL",ratio:160},
+      "Raw Rabbit":{name:"Enchanted Rabbit",id:"ENCHANTED_RABBIT",ratio:160},
+      "Rabbit's Foot":{name:"Enchanted Rabbit's Foot",id:"ENCHANTED_RABBIT_FOOT",ratio:160},
+      "Rabbit Hide":{name:"Enchanted Rabbit Hide",id:"ENCHANTED_RABBIT_HIDE",ratio:160}
+    };
     function minionDropTexture(name) {
       const file = MINION_DROP_TEXTURES[name] || name.replace(/\s+/g, "_");
       return file.startsWith("assets/") || file.startsWith("https://") ? file : minionWikiTexture(file);
@@ -3127,8 +3189,9 @@
       const formatted=String(Number(multiplier.toFixed(2)));
       const production=calculateSelectedMinionProduction();
       const pricedRows=(production.rows||[]).map(([item,amount])=>{
-        const bazaarPrice=findTimeSackPrice(item,[],"bazaar","sell");
-        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,[],"auction","sell");
+        const compacted=Object.values(MINION_ENCHANTED_COMPACTIONS).find(recipe=>recipe.name===item);
+        const bazaarPrice=findTimeSackPrice(item,compacted?[compacted.id]:[],"bazaar","sell");
+        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,compacted?[compacted.id]:[],"auction","sell");
         const price=bazaarPrice>0?bazaarPrice:auctionPrice;
         return {item,amount,price,value:price>0?amount*price:null,source:bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
       });
@@ -3153,7 +3216,7 @@
       ).join(""):'<div class="minion-cost-line"><span>No calculator production available</span><strong>—</strong></div>';
       const incomeNote=document.getElementById("minion-income-note");
       if(incomeNote) incomeNote.textContent=allOutputsPriced
-        ?"Daily value is calculated from the displayed production quantities using Bazaar instant-sell prices, with Auction House lowest BIN as a fallback. Daily fuel and beacon costs are subtracted in Total Profit."
+        ?"Daily value is calculated from displayed production quantities (including enchanted outputs when a Super Compactor is equipped) using Bazaar instant-sell prices, with Auction House lowest BIN as a fallback. Daily fuel and beacon costs are subtracted in Total Profit."
         :"Some production outputs have no matching market listing, or the selected minion has no verified drop table. The displayed partial value excludes unpriced items; Total Profit stays unavailable until every output is priced.";
       return {incomeKnown,dailyGross,dailyProfit,totalIncome:dailyGross,totalProfit:dailyProfit,payoffDays,setupCost,pricedRows,allOutputsPriced};
     }
@@ -3667,7 +3730,20 @@
         });
       }
 
-      const rows = Array.from(outputs.entries())
+      // Compaction happens after harvesting and spreading. The Dwarven Super
+      // Compactor also receives the Auto Smelter replacements above.
+      const hasSuperCompactor = hasUpgrade("Super Compactor 3000") || hasUpgrade("Dwarven Super Compactor");
+      const displayedOutputs = new Map();
+      outputs.forEach((amount,item) => {
+        const recipe = hasSuperCompactor ? MINION_ENCHANTED_COMPACTIONS[item] : null;
+        if (recipe) {
+          displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+amount/recipe.ratio);
+        } else {
+          displayedOutputs.set(item,(displayedOutputs.get(item)||0)+amount);
+        }
+      });
+
+      const rows = Array.from(displayedOutputs.entries())
         .map(([item,amount]) => [item,Math.floor(amount)])
         .filter(([,amount]) => amount > 0)
         .sort((a,b) => b[1]-a[1]);
@@ -3680,7 +3756,7 @@
       const notes = [
         'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
         'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
-        'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. The breakdown reports raw drops rather than compacted storage output.',
+        'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compacted quantities are shown as enchanted items/day.',
         'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
         hasUpgrade("Enchanted Egg") ? "Enchanted Egg uses the unloaded-island rate of one Egg per harvest." : "",
         corruptSoilNote
