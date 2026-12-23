@@ -1492,8 +1492,962 @@
       "Sugar Cane":"Sugar_Cane","Nether Wart":"Nether_Wart","Cocoa Beans":"Cocoa_Beans","Chicken":"Raw_Chicken","Cow":"Raw_Beef","Pig":"Raw_Porkchop","Sheep":"Mutton","Rabbit":"Raw_Rabbit",
       "Lily Pad":"Lily_Pad","Flower":"Flower","Sunflower":"Sunflower",
       "Fishing":"Raw_Fish","Clay":"Clay","Snow":"Snow_Block","Ice":"Ice","Coal":"Coal","Iron":"Iron_Ingot","Gold":"Gold_Ingot","Diamond":"Diamond","Emerald":"Emerald","Redstone":"Redstone","Lapis":"Lapis_Lazuli","Quartz":"Nether_Quartz","Obsidian":"Obsidian","Gravel":"Gravel","Sand":"Sand","End Stone":"End_Stone","Mycelium":"Mycelium","Red Sand":"Red_Sand","Hard Stone":"Hard_Stone","Glowstone":"Glowstone_Dust",
-      "Enderman":"Ender_Pearl","Spider":"Spider_Eye","Cave Spider":"Spider_Eye","Slime":"Slimeball","Blaze":"Blaze_Rod","Magma Cube":"Magma_Cream","Ghast":"Ghast_Tear","Zombie":"Rotten_Flesh","Skeleton":"Bone","Revenant":"Revenant_Flesh","Tarantula":"Tarantula_Web","Voidling":"Null_Sphere","Inferno":"Inferno_Vertex","Vampire":"assets/minion/riftstalker-blood.svg",
+      "Enderman":"Ender_Pearl","Spider":"Spider_Eye","Cave Spider":"Spider_Eye","Slime":"Slimeball","Blaze":"Blaze_Rod","Magma Cube":"Magma_Cream","Ghast":"Ghast_Tear","Zombie":"Rotten_Flesh","Skeleton":"Bone","Creeper":"Gunpowder","Revenant":"Revenant_Flesh","Tarantula":"Tarantula_Web","Voidling":"Null_Sphere","Inferno":"Inferno_Vertex","Vampire":"assets/minion/riftstalker-blood.svg",
       "Mithril":"Mithril","Gemstone":"Rough_Ruby_Gemstone","Mutton":"Mutton"
+    };
+    // Static, expected drops per harvest. Based on Hypixel Wiki minion pages and
+    // the published Herodirk minion data v4; intentionally local (no refresh/API call).
+    const MINION_DROP_TABLES = {
+  "Cobblestone": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "COBBLESTONE",
+        "item": "Cobblestone",
+        "amount": 1
+      }
+    ]
+  },
+  "Obsidian": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "OBSIDIAN",
+        "item": "Obsidian",
+        "amount": 1
+      }
+    ]
+  },
+  "Glowstone": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "GLOWSTONE_DUST",
+        "item": "Glowstone Dust",
+        "amount": 3
+      }
+    ]
+  },
+  "Gravel": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "GRAVEL",
+        "item": "Gravel",
+        "amount": 0.9
+      },
+      {
+        "id": "FLINT",
+        "item": "Flint",
+        "amount": 0.1
+      }
+    ]
+  },
+  "Sand": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "SAND",
+        "item": "Sand",
+        "amount": 1
+      }
+    ]
+  },
+  "Red Sand": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "SAND:1",
+        "item": "Red Sand",
+        "amount": 1
+      }
+    ]
+  },
+  "Mycelium": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "MYCEL",
+        "item": "Mycelium",
+        "amount": 1
+      }
+    ]
+  },
+  "Clay": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "CLAY_BALL",
+        "item": "Clay Ball",
+        "amount": 4
+      }
+    ]
+  },
+  "Ice": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "ICE",
+        "item": "Ice",
+        "amount": 1
+      }
+    ]
+  },
+  "Snow": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "SNOW_BALL",
+        "item": "Snowball",
+        "amount": 4
+      }
+    ]
+  },
+  "Coal": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "COAL",
+        "item": "Coal",
+        "amount": 1
+      }
+    ]
+  },
+  "Copper": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "COPPER_INGOT",
+        "item": "Copper Ingot",
+        "amount": 1
+      }
+    ]
+  },
+  "Iron": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "IRON_ORE",
+        "item": "Iron Ore",
+        "amount": 1
+      }
+    ]
+  },
+  "Gold": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "GOLD_ORE",
+        "item": "Gold Ore",
+        "amount": 1
+      }
+    ]
+  },
+  "Diamond": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "DIAMOND",
+        "item": "Diamond",
+        "amount": 1
+      }
+    ]
+  },
+  "Lapis": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "INK_SACK:4",
+        "item": "Lapis Lazuli",
+        "amount": 6
+      }
+    ]
+  },
+  "Redstone": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "REDSTONE",
+        "item": "Redstone",
+        "amount": 4.5
+      }
+    ]
+  },
+  "Emerald": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "EMERALD",
+        "item": "Emerald",
+        "amount": 1
+      }
+    ]
+  },
+  "Quartz": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "QUARTZ",
+        "item": "Nether Quartz",
+        "amount": 1
+      }
+    ]
+  },
+  "End Stone": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "ENDER_STONE",
+        "item": "End Stone",
+        "amount": 1
+      }
+    ]
+  },
+  "Mithril": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "MITHRIL_ORE",
+        "item": "Mithril",
+        "amount": 2
+      }
+    ]
+  },
+  "Hard Stone": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "HARD_STONE",
+        "item": "Hard Stone",
+        "amount": 2
+      }
+    ]
+  },
+  "Wheat": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "WHEAT",
+        "item": "Wheat",
+        "amount": 1
+      },
+      {
+        "id": "SEEDS",
+        "item": "Seeds",
+        "amount": 1.5
+      }
+    ]
+  },
+  "Melon": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "MELON",
+        "item": "Melon Slice",
+        "amount": 5
+      }
+    ]
+  },
+  "Pumpkin": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "PUMPKIN",
+        "item": "Pumpkin",
+        "amount": 1
+      }
+    ]
+  },
+  "Carrot": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "CARROT_ITEM",
+        "item": "Carrot",
+        "amount": 3
+      }
+    ]
+  },
+  "Potato": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "POTATO_ITEM",
+        "item": "Potato",
+        "amount": 3
+      }
+    ]
+  },
+  "Mushroom": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RED_MUSHROOM",
+        "item": "Red Mushroom",
+        "amount": 0.5
+      },
+      {
+        "id": "BROWN_MUSHROOM",
+        "item": "Brown Mushroom",
+        "amount": 0.5
+      }
+    ]
+  },
+  "Cactus": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "CACTUS",
+        "item": "Cactus",
+        "amount": 3
+      }
+    ]
+  },
+  "Cocoa Beans": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "INK_SACK:3",
+        "item": "Cocoa Beans",
+        "amount": 3
+      }
+    ]
+  },
+  "Sugar Cane": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "SUGAR_CANE",
+        "item": "Sugar Cane",
+        "amount": 3
+      }
+    ]
+  },
+  "Nether Wart": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "NETHER_STALK",
+        "item": "Nether Wart",
+        "amount": 2.5
+      }
+    ]
+  },
+  "Flower": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "YELLOW_FLOWER",
+        "item": "Dandelion",
+        "amount": 0.35
+      },
+      {
+        "id": "RED_ROSE",
+        "item": "Poppy",
+        "amount": 0.15
+      },
+      {
+        "id": "RED_ROSE:1",
+        "item": "Blue Orchid",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:2",
+        "item": "Allium",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:3",
+        "item": "Azure Bluet",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:4",
+        "item": "Red Tulip",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:5",
+        "item": "Orange Tulip",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:6",
+        "item": "White Tulip",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:7",
+        "item": "Pink Tulip",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "RED_ROSE:8",
+        "item": "Oxeye Daisy",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "DOUBLE_PLANT:1",
+        "item": "Lilac",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "DOUBLE_PLANT:4",
+        "item": "Rose Bush",
+        "amount": 0.045454545454545456
+      },
+      {
+        "id": "DOUBLE_PLANT:5",
+        "item": "Peony",
+        "amount": 0.045454545454545456
+      }
+    ]
+  },
+  "Sunflower": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "DOUBLE_PLANT",
+        "item": "Sunflower",
+        "amount": 1
+      },
+      {
+        "id": "MOONFLOWER",
+        "item": "Moonflower",
+        "amount": 1
+      }
+    ]
+  },
+  "Fishing": {
+    "actionsPerHarvest": 1,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_FISH",
+        "item": "Raw Cod",
+        "amount": 0.54
+      },
+      {
+        "id": "RAW_FISH:1",
+        "item": "Raw Salmon",
+        "amount": 0.225
+      },
+      {
+        "id": "RAW_FISH:3",
+        "item": "Pufferfish",
+        "amount": 0.117
+      },
+      {
+        "id": "RAW_FISH:2",
+        "item": "Tropical Fish",
+        "amount": 0.036
+      },
+      {
+        "id": "PRISMARINE_CRYSTALS",
+        "item": "Prismarine Crystals",
+        "amount": 0.027333333333333334
+      },
+      {
+        "id": "PRISMARINE_SHARD",
+        "item": "Prismarine Shard",
+        "amount": 0.027333333333333334
+      },
+      {
+        "id": "SPONGE",
+        "item": "Sponge",
+        "amount": 0.027333333333333334
+      }
+    ]
+  },
+  "Cod": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_FISH",
+        "item": "Raw Cod",
+        "amount": 1
+      }
+    ]
+  },
+  "Lily Pad": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "WATER_LILY",
+        "item": "Lily Pad",
+        "amount": 1
+      }
+    ]
+  },
+  "Sponge": {
+    "actionsPerHarvest": 1,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "SPONGE",
+        "item": "Sponge",
+        "amount": 1
+      }
+    ]
+  },
+  "Squid": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "INK_SACK",
+        "item": "Ink Sac",
+        "amount": 1
+      }
+    ]
+  },
+  "Salmon": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_FISH:1",
+        "item": "Raw Salmon",
+        "amount": 1
+      }
+    ]
+  },
+  "Pufferfish": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_FISH:3",
+        "item": "Pufferfish",
+        "amount": 1
+      }
+    ]
+  },
+  "Tropical Fish": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_FISH:2",
+        "item": "Tropical Fish",
+        "amount": 1
+      }
+    ]
+  },
+  "Zombie": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "ROTTEN_FLESH",
+        "item": "Rotten Flesh",
+        "amount": 1
+      },
+      {
+        "id": "CARROT_ITEM",
+        "item": "Carrot",
+        "amount": 0.025
+      },
+      {
+        "id": "POTATO_ITEM",
+        "item": "Potato",
+        "amount": 0.025
+      },
+      {
+        "id": "POISONOUS_POTATO",
+        "item": "Poisonous Potato",
+        "amount": 0.05
+      }
+    ]
+  },
+  "Revenant": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1.83,
+    "drops": [
+      {
+        "id": "ROTTEN_FLESH",
+        "item": "Rotten Flesh",
+        "amount": 3.16
+      },
+      {
+        "id": "DIAMOND",
+        "item": "Diamond",
+        "amount": 0.2
+      }
+    ]
+  },
+  "Voidling": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1.5,
+    "drops": [
+      {
+        "id": "OBSIDIAN",
+        "item": "Obsidian",
+        "amount": 2.5
+      },
+      {
+        "id": "QUARTZ",
+        "item": "Nether Quartz",
+        "amount": 0.4
+      },
+      {
+        "id": "ENCHANTED_ENDER_PEARL",
+        "item": "Enchanted Ender Pearl",
+        "amount": 0.000625
+      }
+    ]
+  },
+  "Vampire": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "HEMOVIBE",
+        "item": "Hemovibe",
+        "amount": 1
+      }
+    ]
+  },
+  "Skeleton": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "corruptSoilNote": "The Wiki confirms multiple Corrupt Soil drops while the island is loaded, but does not publish a verified average; this uses a conservative 1-per-harvest estimate.",
+    "drops": [
+      {
+        "id": "BONE",
+        "item": "Bone",
+        "amount": 1
+      }
+    ]
+  },
+  "Creeper": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "SULPHUR",
+        "item": "Gunpowder",
+        "amount": 1
+      }
+    ]
+  },
+  "Spider": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "STRING",
+        "item": "String",
+        "amount": 1
+      },
+      {
+        "id": "SPIDER_EYE",
+        "item": "Spider Eye",
+        "amount": 1
+      }
+    ]
+  },
+  "Tarantula": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1.83,
+    "drops": [
+      {
+        "id": "STRING",
+        "item": "String",
+        "amount": 3.16
+      },
+      {
+        "id": "SPIDER_EYE",
+        "item": "Spider Eye",
+        "amount": 1
+      },
+      {
+        "id": "IRON_INGOT",
+        "item": "Iron Ingot",
+        "amount": 0.2
+      }
+    ]
+  },
+  "Sven": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LEATHER",
+        "item": "Leather",
+        "amount": 3.1
+      },
+      {
+        "id": "MUTTON",
+        "item": "Raw Mutton",
+        "amount": 0.4
+      },
+      {
+        "id": "GOLD_INGOT",
+        "item": "Gold Ingot",
+        "amount": 0.2
+      }
+    ]
+  },
+  "Cave Spider": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "STRING",
+        "item": "String",
+        "amount": 1
+      },
+      {
+        "id": "SPIDER_EYE",
+        "item": "Spider Eye",
+        "amount": 1
+      }
+    ]
+  },
+  "Blaze": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "BLAZE_ROD",
+        "item": "Blaze Rod",
+        "amount": 1
+      }
+    ]
+  },
+  "Magma Cube": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 2,
+    "drops": [
+      {
+        "id": "MAGMA_CREAM",
+        "item": "Magma Cream",
+        "amount": 2
+      }
+    ]
+  },
+  "Enderman": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "ENDER_PEARL",
+        "item": "Ender Pearl",
+        "amount": 1
+      }
+    ]
+  },
+  "Ghast": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "GHAST_TEAR",
+        "item": "Ghast Tear",
+        "amount": 1
+      }
+    ]
+  },
+  "Slime": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 2,
+    "drops": [
+      {
+        "id": "SLIME_BALL",
+        "item": "Slimeball",
+        "amount": 2
+      }
+    ]
+  },
+  "Cow": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_BEEF",
+        "item": "Raw Beef",
+        "amount": 1
+      },
+      {
+        "id": "LEATHER",
+        "item": "Leather",
+        "amount": 1
+      }
+    ]
+  },
+  "Pig": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "PORK",
+        "item": "Raw Porkchop",
+        "amount": 1
+      }
+    ]
+  },
+  "Chicken": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RAW_CHICKEN",
+        "item": "Raw Chicken",
+        "amount": 1
+      },
+      {
+        "id": "FEATHER",
+        "item": "Feather",
+        "amount": 1
+      }
+    ]
+  },
+  "Sheep": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "MUTTON",
+        "item": "Raw Mutton",
+        "amount": 1
+      },
+      {
+        "id": "WOOL",
+        "item": "White Wool",
+        "amount": 1
+      }
+    ]
+  },
+  "Rabbit": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "RABBIT",
+        "item": "Raw Rabbit",
+        "amount": 1
+      },
+      {
+        "id": "RABBIT_FOOT",
+        "item": "Rabbit's Foot",
+        "amount": 0.7
+      },
+      {
+        "id": "RABBIT_HIDE",
+        "item": "Rabbit Hide",
+        "amount": 0.7
+      }
+    ]
+  },
+  "Oak": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LOG",
+        "item": "Oak Wood",
+        "amount": 3
+      }
+    ]
+  },
+  "Spruce": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LOG:1",
+        "item": "Spruce Wood",
+        "amount": 3
+      }
+    ]
+  },
+  "Birch": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LOG:2",
+        "item": "Birch Wood",
+        "amount": 3
+      }
+    ]
+  },
+  "Dark Oak": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LOG_2:1",
+        "item": "Dark Oak Wood",
+        "amount": 3
+      }
+    ]
+  },
+  "Acacia": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LOG_2",
+        "item": "Acacia Wood",
+        "amount": 3
+      }
+    ]
+  },
+  "Jungle": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "LOG:3",
+        "item": "Jungle Wood",
+        "amount": 3
+      }
+    ]
+  }
+};
+    const MINION_EXTRA_DROP_LABELS = {
+      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow",
+      LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
+      CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
+      PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
     };
     function minionDropTexture(name) {
       const file = MINION_DROP_TEXTURES[name] || name.replace(/\s+/g, "_");
@@ -1545,13 +2499,13 @@
       {name:"Flint Shovel",market:"auction",ids:["FLINT_SHOVEL"],allowedMinions:["Gravel"],effect:"Guarantees Flint from Gravel Minion harvests."},
       {name:"Hunter Knife",market:"none",ids:["HUNTER_KNIFE"],fixedPrice:500000,priceSource:"Rusty NPC",allowedMinions:["Potato"],effect:"Converts Potato drops into French Fries."},
       {name:"Diamond Spreading",market:"bazaar",ids:["DIAMOND_SPREADING"],effect:"10% chance per harvested item to generate a Diamond."},
-      {name:"Potato Spreading",market:"bazaar",ids:["POTATO_SPREADING"],profileUnique:true,effect:"5% chance per harvested item to generate a Potato."},
-      {name:"Sleepy Hollow",market:"bazaar",ids:["SLEEPY_HOLLOW"],profileUnique:true,effect:"0.015% chance per harvested item to generate Purple Candy."},
-      {name:"Krampus Helmet",market:"auction",ids:["KRAMPUS_HELMET"],profileUnique:true,effect:"0.0045% chance per harvested item to generate a Red Gift."},
+      {name:"Potato Spreading",market:"bazaar",ids:["POTATO_SPREADING"],profileUnique:true,maxPerMinion:1,effect:"5% chance per harvested item to generate a Potato."},
+      {name:"Sleepy Hollow",market:"bazaar",ids:["SLEEPY_HOLLOW"],profileUnique:true,maxPerMinion:1,effect:"0.015% chance per harvested item to generate Purple Candy."},
+      {name:"Krampus Helmet",market:"auction",ids:["KRAMPUS_HELMET"],profileUnique:true,maxPerMinion:1,effect:"0.0045% chance per harvested item to generate a Red Gift."},
       {name:"Lesser Soulflow Engine",market:"bazaar",ids:["LESSER_SOULFLOW_ENGINE"],maxPerMinion:1,effect:"Generates Raw Soulflow every 180s (185s offline); reduces output by 50%."},
       {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],maxPerMinion:1,effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. In Voidling Minions, Raw Soulflow output increases by 3% per minion tier."},
       {name:"Berberis Fuel Injector",market:"bazaar",ids:["BERBERIS_FUEL_INJECTOR"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],speedBonus:0.15,effect:"Generates Lush Berberis every 5 minutes and grants +15% speed."},
-      {name:"Super Jacob Entertainment System",market:"auction",ids:["SUPER_JACOB_SYSTEM"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],profileUnique:true,effect:"Generates a Jacob's Ticket every 3 hours; limited to one Farming Minion per profile."},
+      {name:"Super Jacob Entertainment System",market:"auction",ids:["SUPER_JACOB_SYSTEM"],profileUnique:true,maxPerMinion:1,allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],profileUnique:true,effect:"Generates a Jacob's Ticket every 3 hours; limited to one Farming Minion per profile."},
       {name:"Compactor",market:"bazaar",ids:["COMPACTOR"],allowedMinions:["Glowstone","Clay","Ice","Snow","Coal","Iron","Gold","Diamond","Lapis","Redstone","Emerald","Quartz","Melon","Mushroom","Slime"],excludedMinions:["Revenant","Voidling","Inferno","Tarantula"],effect:"Compacts eligible drops into block forms."},
       {name:"Super Compactor 3000",market:"bazaar",ids:["SUPER_COMPACTOR_3000"],effect:"Compacts eligible drops into enchanted forms."},
       {name:"Dwarven Super Compactor",market:"bazaar",ids:["DWARVEN_COMPACTOR"],effect:"Combines Auto Smelter and Super Compactor 3000."},
@@ -1625,7 +2579,6 @@
     }
     function isMinionUpgradeCompatible(upgrade,minionName) {
       if (!upgrade) return true;
-      if (upgrade.profileUnique) return false;
       if (upgrade.allowedMinions && !upgrade.allowedMinions.includes(minionName)) return false;
       if (upgrade.allowedTypes && !upgrade.allowedTypes.includes(minionTypesByName[minionName])) return false;
       if (upgrade.excludedMinions && upgrade.excludedMinions.includes(minionName)) return false;
@@ -1639,6 +2592,12 @@
           slot.startsWith("Minion Upgrade") && slot !== activeSlot && COMPACTOR_UPGRADE_NAMES.has(name)
         );
       }
+      const soulflowEngines = new Set(["Lesser Soulflow Engine","Soulflow Engine"]);
+      if (soulflowEngines.has(upgrade.name)) {
+        return Object.entries(minionSlotSelections).some(([slot,name]) =>
+          slot.startsWith("Minion Upgrade") && slot !== activeSlot && soulflowEngines.has(name)
+        );
+      }
       if (!upgrade.maxPerMinion) return false;
       const count = Object.entries(minionSlotSelections).filter(([slot,name]) =>
         slot.startsWith("Minion Upgrade") && slot !== activeSlot && name === upgrade.name
@@ -1648,7 +2607,7 @@
     function getMinionUpgradeRestriction(upgrade) {
       if (!upgrade) return "";
       if (COMPACTOR_UPGRADE_NAMES.has(upgrade.name)) return "Only one compactor upgrade can be equipped";
-      if (upgrade.profileUnique) return "Coming Soon · Limited to one minion per profile";
+      if (upgrade.profileUnique) return "Limited to one minion per profile";
       if (upgrade.maxPerMinion === 1) return "One per minion";
       if (upgrade.allowedMinions) return upgrade.allowedMinions.join(", ")+" Minion only";
       if (upgrade.allowedTypes) return upgrade.allowedTypes.join(", ")+" Minions only";
@@ -1699,7 +2658,7 @@
       "Gold":"Mining","Diamond":"Mining","Emerald":"Mining","Redstone":"Mining","Lapis":"Mining","Quartz":"Mining","Obsidian":"Mining",
       "Gravel":"Mining","Sand":"Mining","Enderman":"Combat","Spider":"Combat","Cave Spider":"Combat","Slime":"Combat","Blaze":"Combat",
       "Magma Cube":"Combat","Ghast":"Combat","Zombie":"Combat","Skeleton":"Combat","Revenant":"Combat","Tarantula":"Combat",
-      "Voidling":"Combat","Inferno":"Combat","Sven":"Combat","Mithril":"Mining","Gemstone":"Mining","Flower":"Foraging","Sunflower":"Farming"
+      "Voidling":"Combat","Inferno":"Combat","Creeper":"Combat","Sven":"Combat","Mithril":"Mining","Gemstone":"Mining","Flower":"Foraging","Sunflower":"Farming"
     };
     const MINION_CRYSTAL_BONUSES = {
       "farm-crystal": { types:["Farming"], bonus:0.10 },
@@ -1844,10 +2803,17 @@
       const storageSlots=storage?storage.slots:0;
       return {minionTierSlots:tierSlots,minionTierItemCapacity:tierItemCapacity,storageSlots,totalSlots:tierSlots===null?null:tierSlots+storageSlots,storageName:storage?storage.name:"None",tierOneItemCapacity:tierOneSlots,tierMaxItemCapacity:960,selectedTier:selectedMinionTier,maxTier};
     }
-    function getSelectedProductionOutputMultiplier() {
+    function getSelectedFuelDropMultiplier() {
       const fuel=getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
-      let multiplier=fuel&&fuel.multiplier?fuel.multiplier:1;
-      const outputReducingUpgrade=Object.entries(minionSlotSelections).some(([slot,name])=>slot.startsWith("Minion Upgrade")&&(name==="Lesser Soulflow Engine"||name==="Soulflow Engine"));
+      return fuel && isMinionFuelCompatible(fuel,selectedMinion) && fuel.multiplier ? fuel.multiplier : 1;
+    }
+    function getSelectedProductionOutputMultiplier() {
+      let multiplier=getSelectedFuelDropMultiplier();
+      const outputReducingUpgrade=Object.entries(minionSlotSelections).some(([slot,name])=>
+        slot.startsWith("Minion Upgrade") &&
+        (name==="Lesser Soulflow Engine"||name==="Soulflow Engine") &&
+        isMinionUpgradeCompatible(getMinionUpgrade(name),selectedMinion)
+      );
       if(outputReducingUpgrade)multiplier*=0.5;
       return multiplier;
     }
@@ -2437,7 +3403,7 @@
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? (!isMinionUpgradeCompatible(upgrade,selectedMinion) || upgradeAtLimit) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? (COMPACTOR_UPGRADE_NAMES.has(upgrade.name) ? getMinionUpgradeRestriction(upgrade) : "One per minion") : getMinionUpgradeRestriction(upgrade)) : "";
             const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : storage ? storage.slots+" storage slots · "+storage.requirement+" · Bazaar" : "";
-            return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.profileUnique)};
+            return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.comingSoon)};
           });
       if (activeMinionPicker.startsWith("Minion Upgrade")) {
         const compactorSelected = Object.entries(minionSlotSelections).some(([slot,name]) =>
@@ -2549,8 +3515,16 @@
       renderMinionHeader();saveMinionConfiguration();
     });
     function calculateSelectedMinionProduction() {
-      // Match updateMinionSpeed(): all compatible speed bonuses are additive,
-      // then applied to the base time between actions.
+      const minionCount = Math.max(1, Math.min(99, Math.floor(Number(document.getElementById("minion-count-input")?.value) || 1)));
+      if (selectedMinion === "Inferno") {
+        return {rows:[],total:0,html:'<div class="minion-cost-breakdown"><strong>Inferno Minion · Coming Soon</strong><p class="minion-cost-note">Inferno Minion production calculations are not implemented yet. No estimated item totals are shown.</p></div>'};
+      }
+      const profile = MINION_DROP_TABLES[selectedMinion];
+      if (!profile) {
+        return {rows:[],total:0,html:'<div class="minion-cost-breakdown"><strong>'+escapeHtml(selectedMinion)+' Minion · Drop table unavailable</strong><p class="minion-cost-note">There is no verified static drop table for this selection, so an estimate is not shown.</p></div>'};
+      }
+
+      // The drop table contains expected quantities per harvest, including chance-weighted drops.
       const baseActionSeconds = Number(selectedMinionSpeedSeconds) > 0 ? Number(selectedMinionSpeedSeconds) : DEFAULT_MINION_SPEED_SECONDS;
       const speedBonus = getSelectedMinionCrystalBonus()
         + getSelectedMinionSpecialUpgradeBonus()
@@ -2559,73 +3533,126 @@
         + getSelectedMinionUpgradeSpeedBonus();
       const actionSeconds = baseActionSeconds / (1 + speedBonus);
       const actionsPerDay = 86400 / actionSeconds;
-      const harvestsPerDay = actionsPerDay / 2;
-      const minionCount = Math.max(1, Math.min(99, Math.floor(Number(document.getElementById("minion-count-input")?.value) || 1)));
+      const harvestsPerDay = actionsPerDay / profile.actionsPerHarvest;
       const outputMultiplier = getSelectedProductionOutputMultiplier();
-      const outputs = new Map();
-      const add = (item, amount) => {
-        if (!item || !Number.isFinite(amount) || amount <= 0) return;
-        outputs.set(item, (outputs.get(item) || 0) + amount * minionCount);
-      };
-
-      // A minion harvest takes two actions. Action-based bonus drops use the
-      // displayed action interval directly, rather than the harvest interval.
-      const primaryDrop = MINION_DROP_TEXTURES[selectedMinion] || selectedMinion;
-      let primaryItem = primaryDrop.replace(/_/g, " ");
-      if (selectedMinion === "Cobblestone") primaryItem = "Cobblestone";
-      if (selectedMinion === "Copper") primaryItem = "Copper Ingot";
-      if (selectedMinion === "Diamond") primaryItem = "Diamond";
-      if (["Oak","Spruce","Birch","Dark Oak","Acacia","Jungle"].includes(selectedMinion)) primaryItem = selectedMinion + " Wood";
-      add(primaryItem, harvestsPerDay * outputMultiplier);
-
-      const upgrades = Object.entries(minionSlotSelections)
+      const fuelDropMultiplier = getSelectedFuelDropMultiplier();
+      const selectedUpgrades = Object.entries(minionSlotSelections)
         .filter(([slot]) => slot.startsWith("Minion Upgrade"))
         .map(([,name]) => getMinionUpgrade(name))
-        .filter(Boolean);
+        .filter(upgrade => upgrade && isMinionUpgradeCompatible(upgrade,selectedMinion));
 
-      upgrades.forEach(upgrade => {
-        switch (upgrade.name) {
-          case "Diamond Spreading": add("Diamond", harvestsPerDay * 0.10); break;
-          case "Potato Spreading": add("Potato", harvestsPerDay * 0.05); break;
-          case "Sleepy Hollow": add("Purple Candy", harvestsPerDay * 0.00015); break;
-          case "Krampus Helmet": add("Red Gift", harvestsPerDay * 0.000045); break;
-          case "Berberis Fuel Injector": add("Lush Berberis", 86400 / 300); break;
-          case "Super Jacob Entertainment System": add("Jacob's Ticket", 1 / 3); break;
-          case "Lesser Soulflow Engine": add("Raw Soulflow", 86400 / 180); break;
-          case "Soulflow Engine": add("Raw Soulflow", 86400 / 90); break;
-          case "Flint Shovel": add("Flint", harvestsPerDay); break;
-          case "Hunter Knife":
-            outputs.delete(primaryItem);
-            add("French Fries", harvestsPerDay * outputMultiplier);
-            break;
-          case "Enchanted Shears": add("Wool", harvestsPerDay * 2); break;
-          case "Enchanted Egg": add("Egg", harvestsPerDay * 2); break;
-          case "Slayer Promotion":
-            add(selectedMinion === "Voidling" ? "Voidgloom Seraph Token" : selectedMinion + " Slayer Token", harvestsPerDay * (selectedMinion === "Voidling" ? 0.02 : 0.01));
-            break;
-          case "Corrupt Soil":
-            add("Sulphur", harvestsPerDay);
-            add("Corrupted Fragment", harvestsPerDay);
-            break;
-        }
+      const hasUpgrade = name => selectedUpgrades.some(upgrade => upgrade.name === name);
+      const outputs = new Map();
+      const addOutput = (id, amount) => {
+        if (!id || !Number.isFinite(amount) || amount <= 0) return;
+        const label = MINION_EXTRA_DROP_LABELS[id] || (profile.drops.find(drop => drop.id === id)?.item) ||
+          id.replace(/:\\d+$/,"").replace(/_/g," ").toLowerCase().replace(/\\b\\w/g,char=>char.toUpperCase());
+        outputs.set(label,(outputs.get(label)||0)+amount);
+      };
+
+      // Apply base-drop replacements before calculating spreading chances.
+      const replacements = {};
+      if (hasUpgrade("Auto Smelter") || hasUpgrade("Dwarven Super Compactor")) {
+        Object.assign(replacements,{
+          IRON_ORE:"IRON_INGOT", GOLD_ORE:"GOLD_INGOT", CACTUS:"CACTUS_GREEN", SAND:"GLASS",
+          LOG:"COAL", "LOG:1":"COAL", "LOG:2":"COAL", "LOG_2:1":"COAL", LOG_2:"COAL", "LOG:3":"COAL",
+          COBBLESTONE:"STONE", CLAY_BALL:"BRICKS"
+        });
+      }
+      if (hasUpgrade("Flint Shovel")) replacements.GRAVEL="FLINT";
+      if (hasUpgrade("Hunter Knife")) replacements.POTATO_ITEM="FRENCH_FRIES";
+
+      const basePerHarvest = new Map();
+      profile.drops.forEach(drop => {
+        const outputId = replacements[drop.id] || drop.id;
+        let amount = drop.amount;
+        if (selectedMinion === "Sheep" && hasUpgrade("Enchanted Shears") && drop.id === "WOOL") amount = 2;
+        basePerHarvest.set(outputId,(basePerHarvest.get(outputId)||0)+amount);
       });
 
-      // Display whole items only: floor each distinct item before totaling.
+      // Fuel output multipliers affect the minion's ordinary drops and their spreading triggers.
+      let spreadingTriggersPerDay = 0;
+      basePerHarvest.forEach((amount,id) => {
+        const perDay = amount * harvestsPerDay * outputMultiplier * minionCount;
+        addOutput(id,perDay);
+        spreadingTriggersPerDay += perDay;
+      });
+
+      // Enchanted Egg: one egg per harvest while the island is unloaded.
+      if (selectedMinion === "Chicken" && hasUpgrade("Enchanted Egg")) {
+        const eggsPerDay = harvestsPerDay * minionCount;
+        addOutput("EGG",eggsPerDay);
+        spreadingTriggersPerDay += eggsPerDay;
+      }
+
+      // Corrupt Soil only works on mob-spawning minions; the picker enforces the Wiki's allow-list.
+      let corruptSoilNote = "";
+      if (hasUpgrade("Corrupt Soil")) {
+        const soilMultiplier = Number(profile.corruptSoilMultiplier) > 0 ? Number(profile.corruptSoilMultiplier) : 1;
+        const corruptedMobsPerDay = harvestsPerDay * soilMultiplier * minionCount;
+        addOutput("SULPHUR_ORE",corruptedMobsPerDay);
+        addOutput("CORRUPTED_FRAGMENT",corruptedMobsPerDay);
+        // While unloaded, spreading effects also trigger from Corrupt Soil's two added drops.
+        spreadingTriggersPerDay += corruptedMobsPerDay * 2;
+        if (profile.corruptSoilNote) corruptSoilNote = profile.corruptSoilNote;
+      }
+
+      // Spreading upgrades trigger once per item in the minion's expected drop table.
+      const spreadingUpgrades = [
+        {name:"Diamond Spreading",id:"DIAMOND",chance:0.10},
+        {name:"Potato Spreading",id:"POTATO_ITEM",chance:0.05},
+        {name:"Sleepy Hollow",id:"PURPLE_CANDY",chance:0.00015},
+        {name:"Krampus Helmet",id:"RED_GIFT",chance:0.000045}
+      ];
+      spreadingUpgrades.forEach(spreading => {
+        if (hasUpgrade(spreading.name)) addOutput(spreading.id,spreadingTriggersPerDay*spreading.chance);
+      });
+
+      // Independent cooldown upgrades do not use minion speed. Offline cooldowns are used
+      // for this tab's standard unloaded-island production estimate.
+      if (hasUpgrade("Lesser Soulflow Engine")) {
+        addOutput("RAW_SOULFLOW",(86400/185)*fuelDropMultiplier*minionCount);
+      }
+      if (hasUpgrade("Soulflow Engine")) {
+        const voidlingBonus = selectedMinion === "Voidling" ? 1 + 0.03*selectedMinionTier : 1;
+        addOutput("RAW_SOULFLOW",(86400/105)*fuelDropMultiplier*voidlingBonus*minionCount);
+      }
+      if (hasUpgrade("Berberis Fuel Injector")) addOutput("LUSH_BERBERIS",(86400/300)*minionCount);
+      if (hasUpgrade("Super Jacob Entertainment System")) addOutput("JACOBS_TICKET",(86400/10800)*minionCount);
+
+      if (hasUpgrade("Slayer Promotion")) {
+        const token = selectedMinion === "Voidling" ? "Voidgloom Seraph Token" : selectedMinion + " Slayer Token";
+        const tokenPerDay = harvestsPerDay * (selectedMinion === "Voidling" ? 0.02 : 0.01) * minionCount;
+        outputs.set(token,(outputs.get(token)||0)+tokenPerDay);
+        spreadingTriggersPerDay += tokenPerDay;
+        spreadingUpgrades.forEach(spreading => {
+          if (hasUpgrade(spreading.name)) {
+            // Promotion tokens are additional harvested drops and can trigger spreadings.
+            const extra = tokenPerDay*spreading.chance;
+            outputs.set(MINION_EXTRA_DROP_LABELS[spreading.id] || spreading.id,(outputs.get(MINION_EXTRA_DROP_LABELS[spreading.id] || spreading.id)||0)+extra);
+          }
+        });
+      }
+
       const rows = Array.from(outputs.entries())
         .map(([item,amount]) => [item,Math.floor(amount)])
         .filter(([,amount]) => amount > 0)
-        .sort((a,b) => b[1] - a[1]);
-      const total = rows.reduce((sum,[,amount]) => sum + amount, 0);
+        .sort((a,b) => b[1]-a[1]);
+      const total = rows.reduce((sum,[,amount]) => sum+amount,0);
       const number = value => Math.floor(value).toLocaleString();
-      const wholeDown = value => Math.floor(value).toLocaleString();
       const decimal = value => Number(value).toFixed(1);
       const breakdown = rows.map(([item,amount]) =>
         '<div class="minion-cost-line"><span>'+escapeHtml(item)+':</span><strong>'+number(amount)+'/day</strong></div>'
       ).join("");
+      const notes = [
+        'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
+        'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
+        'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
+        corruptSoilNote
+      ].filter(Boolean).join(' ');
       return {rows,total,html:
         '<div class="minion-cost-breakdown"><div class="minion-cost-line"><strong>'+escapeHtml(selectedMinion)+' T'+selectedMinionTier+' · '+minionCount+' minion'+(minionCount===1?'':'s')+'</strong><strong>'+number(total)+' items/day</strong></div>'+
-        breakdown+
-        '<p class="minion-cost-note">Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed from compatible fuel, upgrades, beacon, crystals, Mithril Infusion, and Free Will; '+wholeDown(actionsPerDay)+' actions/day and '+wholeDown(harvestsPerDay)+' harvests/day. ×'+decimal(outputMultiplier)+' production multiplier applied where applicable. Only item amounts are rounded down.</p></div>'};
+        breakdown+'<p class="minion-cost-note">'+escapeHtml(notes)+' Only item amounts are rounded down.</p></div>'};
     }
     document.getElementById("minion-calculate").addEventListener("click", () => {
       const calculateTile = document.getElementById("minion-calculate");
