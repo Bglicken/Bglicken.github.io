@@ -1483,7 +1483,7 @@
       }
     }
 
-    // Minion GUI selection controls (front-end only; no production calculations yet).
+    // Minion GUI selection controls and locally stored static drop-table production calculations.
     // These are the SkyBlock item icons for each minion's primary drop (not minion entity icons).
     const MINION_DROP_TEXTURES = {
       "Cobblestone":"Cobblestone","Copper":"Copper_Ingot","Sven":"Wolf_Tooth","Cod":"Raw_Cod","Salmon":"Raw_Salmon","Pufferfish":"Pufferfish","Tropical Fish":"Tropical_Fish","Sponge":"Sponge","Squid":"Ink_Sac",
@@ -1496,7 +1496,7 @@
       "Mithril":"Mithril","Gemstone":"Rough_Ruby_Gemstone","Mutton":"Mutton"
     };
     // Static, expected drops per harvest. Based on Hypixel Wiki minion pages and
-    // the published Herodirk minion data v4; intentionally local (no refresh/API call).
+    // Herodirk minion data v4 (https://github.com/Herodirk/Herodirk.github.io/tree/main/minion/calculator/versions_api/4); local, no refresh/API call.
     const MINION_DROP_TABLES = {
   "Cobblestone": {
     "actionsPerHarvest": 2,
@@ -2444,7 +2444,7 @@
   }
 };
     const MINION_EXTRA_DROP_LABELS = {
-      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow",
+      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
       CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
       PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
@@ -2505,7 +2505,7 @@
       {name:"Lesser Soulflow Engine",market:"bazaar",ids:["LESSER_SOULFLOW_ENGINE"],maxPerMinion:1,effect:"Generates Raw Soulflow every 180s (185s offline); reduces output by 50%."},
       {name:"Soulflow Engine",market:"bazaar",ids:["SOULFLOW_ENGINE"],maxPerMinion:1,effect:"Generates Raw Soulflow every 90s (105s offline); reduces output by 50%. In Voidling Minions, Raw Soulflow output increases by 3% per minion tier."},
       {name:"Berberis Fuel Injector",market:"bazaar",ids:["BERBERIS_FUEL_INJECTOR"],allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],speedBonus:0.15,effect:"Generates Lush Berberis every 5 minutes and grants +15% speed."},
-      {name:"Super Jacob Entertainment System",market:"auction",ids:["SUPER_JACOB_SYSTEM"],profileUnique:true,maxPerMinion:1,allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],profileUnique:true,effect:"Generates a Jacob's Ticket every 3 hours; limited to one Farming Minion per profile."},
+      {name:"Super Jacob Entertainment System",market:"auction",ids:["SUPER_JACOB_SYSTEM"],profileUnique:true,maxPerMinion:1,allowedMinions:["Wheat","Melon","Pumpkin","Carrot","Potato","Mushroom","Cactus","Cocoa Beans","Sugar Cane","Nether Wart","Sunflower","Cow","Pig","Chicken","Sheep","Rabbit"],effect:"Generates a Jacob's Ticket every 3 hours; limited to one Farming Minion per profile."},
       {name:"Compactor",market:"bazaar",ids:["COMPACTOR"],allowedMinions:["Glowstone","Clay","Ice","Snow","Coal","Iron","Gold","Diamond","Lapis","Redstone","Emerald","Quartz","Melon","Mushroom","Slime"],excludedMinions:["Revenant","Voidling","Inferno","Tarantula"],effect:"Compacts eligible drops into block forms."},
       {name:"Super Compactor 3000",market:"bazaar",ids:["SUPER_COMPACTOR_3000"],effect:"Compacts eligible drops into enchanted forms."},
       {name:"Dwarven Super Compactor",market:"bazaar",ids:["DWARVEN_COMPACTOR"],effect:"Combines Auto Smelter and Super Compactor 3000."},
@@ -3394,7 +3394,7 @@
       minionPickerResults.classList.toggle("upgrade-picker-results", activeMinionPicker.startsWith("Minion Upgrade") || activeMinionPicker === "Minion Storage");
       const query = minionPickerSearch.value.trim().toLowerCase();
       const options = activeMinionPicker === "minion"
-          ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || ""}))
+          ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || "",comingSoon:item[0]==="Inferno"}))
           : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
@@ -3588,13 +3588,14 @@
       // Corrupt Soil only works on mob-spawning minions; the picker enforces the Wiki's allow-list.
       let corruptSoilNote = "";
       if (hasUpgrade("Corrupt Soil")) {
+        corruptSoilNote = "Corrupt Soil uses published per-minion mob-drop averages where available; other eligible mobs use one corrupted mob per harvest.";
         const soilMultiplier = Number(profile.corruptSoilMultiplier) > 0 ? Number(profile.corruptSoilMultiplier) : 1;
         const corruptedMobsPerDay = harvestsPerDay * soilMultiplier * minionCount;
         addOutput("SULPHUR_ORE",corruptedMobsPerDay);
         addOutput("CORRUPTED_FRAGMENT",corruptedMobsPerDay);
         // While unloaded, spreading effects also trigger from Corrupt Soil's two added drops.
         spreadingTriggersPerDay += corruptedMobsPerDay * 2;
-        if (profile.corruptSoilNote) corruptSoilNote = profile.corruptSoilNote;
+        if (profile.corruptSoilNote) corruptSoilNote += " "+profile.corruptSoilNote;
       }
 
       // Spreading upgrades trigger once per item in the minion's expected drop table.
@@ -3624,13 +3625,9 @@
         const token = selectedMinion === "Voidling" ? "Voidgloom Seraph Token" : selectedMinion + " Slayer Token";
         const tokenPerDay = harvestsPerDay * (selectedMinion === "Voidling" ? 0.02 : 0.01) * minionCount;
         outputs.set(token,(outputs.get(token)||0)+tokenPerDay);
-        spreadingTriggersPerDay += tokenPerDay;
+        // Promotion tokens are additional harvested drops and can trigger spreadings.
         spreadingUpgrades.forEach(spreading => {
-          if (hasUpgrade(spreading.name)) {
-            // Promotion tokens are additional harvested drops and can trigger spreadings.
-            const extra = tokenPerDay*spreading.chance;
-            outputs.set(MINION_EXTRA_DROP_LABELS[spreading.id] || spreading.id,(outputs.get(MINION_EXTRA_DROP_LABELS[spreading.id] || spreading.id)||0)+extra);
-          }
+          if (hasUpgrade(spreading.name)) addOutput(spreading.id,tokenPerDay*spreading.chance);
         });
       }
 
