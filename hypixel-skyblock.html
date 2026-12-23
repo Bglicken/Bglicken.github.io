@@ -1904,6 +1904,11 @@
       const fuel=getBeaconFuel(selectedBeaconFuel);
       const tierSlot=document.getElementById("beacon-tier-slot");
       const fuelSlot=document.getElementById("beacon-fuel-slot");
+      if(fuelSlot){
+        fuelSlot.classList.toggle("beacon-fuel-slot",!!tier);
+        fuelSlot.disabled=!tier;
+        fuelSlot.setAttribute("aria-hidden",String(!tier));
+      }
       [[tierSlot,tier,"Beacon Tier"],[fuelSlot,fuel,"Beacon Fuel"]].forEach(([slot,item,label])=>{
         if (!slot) return;
         if (slot===tierSlot) {
@@ -1945,7 +1950,7 @@
       beaconPickerResults.innerHTML=filtered.length?filtered.map(item=>'<button type="button" class="minion-picker-option" data-beacon-choice="'+escapeHtml(item.name)+'">'+(item.texture?'<img src="'+minionTexture(item.texture)+'" alt="">':'')+escapeHtml(item.name)+(item.display?'<small> · '+escapeHtml(item.display)+'</small>':'')+'</button>').join(""):'<div class="minion-picker-empty">No matching options.</div>';
     }
     document.getElementById("beacon-tier-slot").addEventListener("click",()=>openBeaconPicker("tier"));
-    document.getElementById("beacon-fuel-slot").addEventListener("click",()=>openBeaconPicker("fuel"));
+    document.getElementById("beacon-fuel-slot").addEventListener("click",()=>{if(getBeaconTier(selectedBeaconTier))openBeaconPicker("fuel");});
     beaconPickerSearch.addEventListener("input",renderBeaconPickerResults);
     beaconPickerResults.addEventListener("click",event=>{
       const choice=event.target.closest("[data-beacon-choice]");
@@ -2523,7 +2528,7 @@
     });
     document.getElementById("minion-picker-close").addEventListener("click", () => { minionPicker.hidden = true; });
     document.getElementById("minion-tier-down").addEventListener("click", () => {
-      selectedMinionTier = Math.max(1,selectedMinionTier-1);
+      selectedMinionTier = selectedMinionTier <= 1 ? getMinionMaxTier(selectedMinion) : selectedMinionTier-1;
       renderMinionHeader();saveMinionConfiguration();
     });
     document.getElementById("minion-tier-up").addEventListener("click", () => {
@@ -2646,7 +2651,10 @@
     // and automatically load the latest published snapshots after 5 seconds.
     const marketDataCoolingDown = initializeRefreshCooldown();
     if (!marketDataCoolingDown) {
-      Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes()]);
+      Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes()]).then(() => {
+        // Recalculate once every market and recipe snapshot has finished loading.
+        updateMinionCost();
+      });
     }
     updateBitsCookieInfo();
     renderBitsTable();
