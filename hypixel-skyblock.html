@@ -126,7 +126,16 @@
     .minion-picker-results.fuel-picker-results, .minion-picker-results.upgrade-picker-results { grid-template-columns:minmax(0,1fr); overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; }
     .minion-picker-results .minion-picker-option { min-width:0; max-width:100%; box-sizing:border-box; overflow-wrap:anywhere; }
     .minion-picker-option { padding:6px 7px; border:2px solid; border-color:#eee #555 #555 #eee; border-radius:0; background:#777; color:#fff; text-align:left; cursor:pointer; font:11px Arial,sans-serif; }
-    .minion-picker-option:hover { background:#555; }
+        .minion-picker-option[data-rarity="COMMON"] { background:#666; border-color:#999 #383838 #383838 #999; }
+    .minion-picker-option[data-rarity="UNCOMMON"] { background:#315d3d; border-color:#6d9b78 #1b3823 #1b3823 #6d9b78; }
+    .minion-picker-option[data-rarity="RARE"] { background:#354d7c; border-color:#7189b8 #1c2d50 #1c2d50 #7189b8; }
+    .minion-picker-option[data-rarity="EPIC"] { background:#684078; border-color:#a77bb8 #3d2448 #3d2448 #a77bb8; }
+    .minion-picker-option[data-rarity="LEGENDARY"] { background:#76572b; border-color:#b38e54 #493418 #493418 #b38e54; }
+    .minion-picker-option[data-rarity="MYTHIC"] { background:#75436b; border-color:#b47ca8 #492744 #492744 #b47ca8; }
+    .minion-picker-option[data-rarity="DIVINE"] { background:#326b70; border-color:#75aeb2 #1d4145 #1d4145 #75aeb2; }
+    .minion-picker-option[data-rarity="SPECIAL"],
+    .minion-picker-option[data-rarity="VERY_SPECIAL"] { background:#783c3c; border-color:#b87979 #492222 #492222 #b87979; }
+    .minion-picker-option:hover { filter:brightness(1.14); }
     .minion-picker-option:disabled { opacity:.45; cursor:not-allowed; }
     .minion-picker-option small { display:block; font-size:9px; opacity:.85; margin-top:2px; }
     .minion-picker-empty { color:#333; font-size:11px; padding:6px; }
@@ -2482,7 +2491,7 @@
       "Clay Ball":{name:"Enchanted Clay Ball",id:"ENCHANTED_CLAY_BALL",ratio:160},
       "Ice":{name:"Enchanted Ice",id:"ENCHANTED_ICE",ratio:160},
       "Snowball":{name:"Enchanted Snow Block",id:"ENCHANTED_SNOW_BLOCK",ratio:640},
-      "Coal":{name:"Enchanted Coal",id:"ENCHANTED_COAL",ratio:160},
+      "Coal":{name:"Enchanted Coal",rarity:"UNCOMMON",id:"ENCHANTED_COAL",ratio:160},
       "Copper Ingot":{name:"Enchanted Copper Ingot",id:"ENCHANTED_COPPER",ratio:160},
       "Diamond":{name:"Enchanted Diamond",id:"ENCHANTED_DIAMOND",ratio:160},
       "Lapis Lazuli":{name:"Enchanted Lapis Lazuli",id:"ENCHANTED_LAPIS_LAZULI",ratio:160},
@@ -2631,25 +2640,25 @@
       return "https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/"+file+".png";
     }
     const MINION_FUELS = [
-      {name:"Coal",durationHours:0.5,boost:0.05,market:"bazaar",ids:["COAL"],texture:minionWikiTexture("Coal","e757c")},
-      {name:"Charcoal",durationHours:0.5,boost:0.05,market:"auction",ids:["CHARCOAL"],texture:minionWikiTexture("Charcoal","aa973")},
-      {name:"Block of Coal",durationHours:5,boost:0.05,market:"auction",ids:["COAL_BLOCK","BLOCK_OF_COAL"],texture:minionWikiTexture("Block_of_Coal","eaa75")},
-      {name:"Enchanted Bread",durationHours:12,boost:0.05,market:"bazaar",ids:["ENCHANTED_BREAD"],texture:minionWikiTexture("Enchanted_Bread","f9561")},
+      {name:"Coal",rarity:"COMMON",durationHours:0.5,boost:0.05,market:"bazaar",ids:["COAL"],texture:minionWikiTexture("Coal","e757c")},
+      {name:"Charcoal",rarity:"COMMON",durationHours:0.5,boost:0.05,market:"auction",ids:["CHARCOAL"],texture:minionWikiTexture("Charcoal","aa973")},
+      {name:"Block of Coal",rarity:"COMMON",durationHours:5,boost:0.05,market:"auction",ids:["COAL_BLOCK","BLOCK_OF_COAL"],texture:minionWikiTexture("Block_of_Coal","eaa75")},
+      {name:"Enchanted Bread",rarity:"UNCOMMON",durationHours:12,boost:0.05,market:"bazaar",ids:["ENCHANTED_BREAD"],texture:minionWikiTexture("Enchanted_Bread","f9561")},
       {name:"Enchanted Coal",durationHours:24,boost:0.10,market:"bazaar",ids:["ENCHANTED_COAL"],texture:minionWikiTexture("Enchanted_Coal","b9481")},
-      {name:"Enchanted Charcoal",durationHours:36,boost:0.20,market:"bazaar",ids:["ENCHANTED_CHARCOAL"],texture:minionWikiTexture("Enchanted_Charcoal","fa68a")},
-      {name:"Solar Panel",durationHours:null,boost:0.25,market:"bazaar",ids:["SOLAR_PANEL"],texture:minionWikiTexture("Enchanted_Daylight_Detector","0c1b1"),note:"Only works during daytime while your island is loaded."},
-      {name:"Enchanted Lava Bucket",durationHours:null,boost:0.25,market:"bazaar",ids:["ENCHANTED_LAVA_BUCKET"],texture:minionWikiTexture("Enchanted_Lava_Bucket","e5c9c")},
-      {name:"Magma Bucket",durationHours:null,boost:0.30,market:"bazaar",ids:["MAGMA_BUCKET"],texture:minionWikiTexture("Magma_Bucket","74990")},
-      {name:"Plasma Bucket",durationHours:null,boost:0.35,market:"bazaar",ids:["PLASMA_BUCKET"],texture:minionWikiTexture("Plasma_Bucket","7e5f8")},
-      {name:"Everburning Flame",durationHours:null,boost:0.35,combatBoost:0.05,market:"auction",ids:["EVERBURNING_FLAME"],texture:minionWikiTexture("Everburning_Flame","5c3ba"),note:"Combat Minions gain an additional 5%; Spider Minions do not receive the extra bonus."},
-      {name:"Hamster Wheel",durationHours:24,boost:0.50,market:"bazaar",ids:["HAMSTER_WHEEL"],texture:minionWikiTexture("Hamster_Wheel")},
-      {name:"Foul Flesh",durationHours:5,boost:0.90,market:"bazaar",ids:["FOUL_FLESH"],texture:"https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/Foul_Flesh.png"},
-      {name:"Tasty Cheese",durationHours:1,multiplier:2,market:"bazaar",ids:["TASTY_CHEESE","CHEESE_FUEL"],texture:minionWikiTexture("Tasty_Cheese","a9405")},
-      {name:"Catalyst",durationHours:3,multiplier:3,market:"bazaar",ids:["CATALYST"],texture:minionWikiTexture("Catalyst")},
-      {name:"Hyper Catalyst",durationHours:6,multiplier:4,market:"bazaar",ids:["HYPER_CATALYST"],texture:minionWikiTexture("Hyper_Catalyst")},
-      {name:"Thorny Vines",durationHours:null,boost:0.20,market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],texture:minionWikiTexture("Enchanted_Vines","59fc5"),allowedMinions:["Flower"],note:"Only usable on Flower Minions; changes their output to Wild Roses."},
-      {name:"Dayswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
-      {name:"Nightswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
+      {name:"Enchanted Charcoal",rarity:"UNCOMMON",durationHours:36,boost:0.20,market:"bazaar",ids:["ENCHANTED_CHARCOAL"],texture:minionWikiTexture("Enchanted_Charcoal","fa68a")},
+      {name:"Solar Panel",rarity:"UNCOMMON",durationHours:null,boost:0.25,market:"bazaar",ids:["SOLAR_PANEL"],texture:minionWikiTexture("Enchanted_Daylight_Detector","0c1b1"),note:"Only works during daytime while your island is loaded."},
+      {name:"Enchanted Lava Bucket",rarity:"EPIC",durationHours:null,boost:0.25,market:"bazaar",ids:["ENCHANTED_LAVA_BUCKET"],texture:minionWikiTexture("Enchanted_Lava_Bucket","e5c9c")},
+      {name:"Magma Bucket",rarity:"LEGENDARY",durationHours:null,boost:0.30,market:"bazaar",ids:["MAGMA_BUCKET"],texture:minionWikiTexture("Magma_Bucket","74990")},
+      {name:"Plasma Bucket",rarity:"MYTHIC",durationHours:null,boost:0.35,market:"bazaar",ids:["PLASMA_BUCKET"],texture:minionWikiTexture("Plasma_Bucket","7e5f8")},
+      {name:"Everburning Flame",rarity:"EPIC",durationHours:null,boost:0.35,combatBoost:0.05,market:"auction",ids:["EVERBURNING_FLAME"],texture:minionWikiTexture("Everburning_Flame","5c3ba"),note:"Combat Minions gain an additional 5%; Spider Minions do not receive the extra bonus."},
+      {name:"Hamster Wheel",rarity:"RARE",durationHours:24,boost:0.50,market:"bazaar",ids:["HAMSTER_WHEEL"],texture:minionWikiTexture("Hamster_Wheel")},
+      {name:"Foul Flesh",rarity:"RARE",durationHours:5,boost:0.90,market:"bazaar",ids:["FOUL_FLESH"],texture:"https://hypixelskyblock.minecraft.wiki/wiki/Special:FilePath/Foul_Flesh.png"},
+      {name:"Tasty Cheese",rarity:"UNCOMMON",durationHours:1,multiplier:2,market:"bazaar",ids:["TASTY_CHEESE","CHEESE_FUEL"],texture:minionWikiTexture("Tasty_Cheese","a9405")},
+      {name:"Catalyst",rarity:"RARE",durationHours:3,multiplier:3,market:"bazaar",ids:["CATALYST"],texture:minionWikiTexture("Catalyst")},
+      {name:"Hyper Catalyst",rarity:"EPIC",durationHours:6,multiplier:4,market:"bazaar",ids:["HYPER_CATALYST"],texture:minionWikiTexture("Hyper_Catalyst")},
+      {name:"Thorny Vines",rarity:"RARE",durationHours:null,boost:0.20,market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],texture:minionWikiTexture("Enchanted_Vines","59fc5"),allowedMinions:["Flower"],note:"Only usable on Flower Minions; changes their output to Wild Roses."},
+      {name:"Dayswitch",rarity:"RARE",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
+      {name:"Nightswitch",rarity:"RARE",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
       ...[
         {grade:"Rare",speed:10,gabagool:"Fuel Gabagool",gabagoolId:"FUEL_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_WART_DISTILLATE","GLOWSTONE_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]},
         {grade:"Epic",speed:15,gabagool:"Heavy Gabagool",gabagoolId:"HEAVY_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_WART_DISTILLATE","GLOWSTONE_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]}
@@ -3578,7 +3587,7 @@
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? (!isMinionUpgradeCompatible(upgrade,selectedMinion) || upgradeAtLimit) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? (COMPACTOR_UPGRADE_NAMES.has(upgrade.name) ? getMinionUpgradeRestriction(upgrade) : "One per minion") : getMinionUpgradeRestriction(upgrade)) : "";
             const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : storage ? storage.slots+" storage slots · "+storage.requirement+" · Bazaar" : "";
-            return {name,texture:minionItemTexture(name),disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.comingSoon)};
+            return {name,texture:minionItemTexture(name),rarity:fuel?fuel.rarity||"",disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.comingSoon)};
           });
       if (activeMinionPicker.startsWith("Minion Upgrade")) {
         const compactorSelected = Object.entries(minionSlotSelections).some(([slot,name]) =>
@@ -3602,7 +3611,7 @@
         options.unshift({name:"None",texture:null});
       }
       minionPickerResults.innerHTML = options.length ? options.map(item =>
-        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"'+(item.disabled ? ' disabled title="'+escapeHtml(item.requirement)+'"' : '')+'>'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+(item.comingSoon ? '<small> · Coming Soon</small>' : '')+(item.display ? '<small> · '+escapeHtml(item.display)+'</small>' : '')+(item.requirement && item.disabled && !item.comingSoon ? '<small> · '+escapeHtml(item.requirement)+'</small>' : '')+'</button>'
+        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"'+(item.rarity ? ' data-rarity="'+escapeHtml(item.rarity)+'"' : '')+(item.disabled ? ' disabled title="'+escapeHtml(item.requirement)+'"' : '')+'>'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+(item.comingSoon ? '<small> · Coming Soon</small>' : '')+(item.display ? '<small> · '+escapeHtml(item.display)+'</small>' : '')+(item.requirement && item.disabled && !item.comingSoon ? '<small> · '+escapeHtml(item.requirement)+'</small>' : '')+'</button>'
       ).join("") : '<div class="minion-picker-empty">No matching options.</div>';
     }
     document.getElementById("minion-select").addEventListener("click", () => openMinionPicker("minion"));
