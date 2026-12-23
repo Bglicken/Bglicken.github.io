@@ -3700,14 +3700,14 @@
       // Fuel output multipliers affect the minion's ordinary drops and their spreading triggers.
       let spreadingTriggersPerDay = 0;
       basePerHarvest.forEach((amount,id) => {
-        const perDay = amount * harvestsPerDay * outputMultiplier * minionCount;
+        const perDay = amount * harvestsPerDay * outputMultiplier;
         addOutput(id,perDay);
         spreadingTriggersPerDay += perDay;
       });
 
       // Enchanted Egg: one egg per harvest while the island is unloaded.
       if (selectedMinion === "Chicken" && hasUpgrade("Enchanted Egg")) {
-        const eggsPerDay = harvestsPerDay * minionCount;
+        const eggsPerDay = harvestsPerDay;
         addOutput("EGG",eggsPerDay);
         spreadingTriggersPerDay += eggsPerDay;
       }
@@ -3717,7 +3717,7 @@
       if (hasUpgrade("Corrupt Soil")) {
         corruptSoilNote = "Corrupt Soil uses loaded-island mob-drop averages for known multi-drop minions; other eligible mobs use one corrupted mob per harvest.";
         const soilMultiplier = Number(profile.corruptSoilMultiplier) > 0 ? Number(profile.corruptSoilMultiplier) : 1;
-        const corruptedMobsPerDay = harvestsPerDay * soilMultiplier * minionCount;
+        const corruptedMobsPerDay = harvestsPerDay * soilMultiplier;
         addOutput("SULPHUR_ORE",corruptedMobsPerDay);
         addOutput("CORRUPTED_FRAGMENT",corruptedMobsPerDay);
         // While unloaded, spreading effects also trigger from Corrupt Soil's two added drops.
@@ -3740,16 +3740,16 @@
       // for this tab's standard unloaded-island production estimate.
       if (hasUpgrade("Soulflow Engine")) {
         const voidlingBonus = selectedMinion === "Voidling" ? 1 + 0.03*selectedMinionTier : 1;
-        addOutput("RAW_SOULFLOW",(86400/105)*fuelDropMultiplier*voidlingBonus*minionCount);
+        addOutput("RAW_SOULFLOW",(86400/105)*fuelDropMultiplier*voidlingBonus);
       } else if (hasUpgrade("Lesser Soulflow Engine")) {
-        addOutput("RAW_SOULFLOW",(86400/185)*fuelDropMultiplier*minionCount);
+        addOutput("RAW_SOULFLOW",(86400/185)*fuelDropMultiplier);
       }
-      if (hasUpgrade("Berberis Fuel Injector")) addOutput("LUSH_BERBERIS",(86400/300)*minionCount);
-      if (hasUpgrade("Super Jacob Entertainment System")) addOutput("JACOBS_TICKET",(86400/10800)*minionCount);
+      if (hasUpgrade("Berberis Fuel Injector")) addOutput("LUSH_BERBERIS",(86400/300));
+      if (hasUpgrade("Super Jacob Entertainment System")) addOutput("JACOBS_TICKET",(86400/10800));
 
       if (hasUpgrade("Slayer Promotion")) {
         const token = selectedMinion === "Voidling" ? "Voidgloom Seraph Token" : selectedMinion + " Slayer Token";
-        const tokenPerDay = harvestsPerDay * (selectedMinion === "Voidling" ? 0.02 : 0.01) * minionCount;
+        const tokenPerDay = harvestsPerDay * (selectedMinion === "Voidling" ? 0.02 : 0.01);
         outputs.set(token,(outputs.get(token)||0)+tokenPerDay);
         // Promotion tokens are additional harvested drops and can trigger spreadings.
         spreadingUpgrades.forEach(spreading => {
@@ -3784,14 +3784,20 @@
           if (enchantedCopperRemainder > 0) displayedOutputs.set("Enchanted Copper Ingot",(displayedOutputs.get("Enchanted Copper Ingot")||0)+enchantedCopperRemainder);
           if (rawCopperRemainder > 0) displayedOutputs.set("Copper Ingot",(displayedOutputs.get("Copper Ingot")||0)+rawCopperRemainder);
         } else if (recipe) {
-          displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+amount/recipe.ratio);
+          // Each minion compacts its own inventory independently. Do not pool
+          // partial stacks from separate minions before applying the recipe.
+          const enchantedAmount = Math.floor(amount / recipe.ratio);
+          const rawRemainder = amount % recipe.ratio;
+          if (enchantedAmount > 0) displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+enchantedAmount);
+          if (rawRemainder > 0) displayedOutputs.set(item,(displayedOutputs.get(item)||0)+rawRemainder);
         } else {
           displayedOutputs.set(item,(displayedOutputs.get(item)||0)+amount);
         }
       });
 
+      // Multiply only after each individual minion's inventory has been compacted.
       const rows = Array.from(displayedOutputs.entries())
-        .map(([item,amount]) => [item,Math.floor(amount)])
+        .map(([item,amount]) => [item,Math.floor(amount * minionCount)])
         .filter(([,amount]) => amount > 0)
         .sort((a,b) => b[1]-a[1]);
       const total = rows.reduce((sum,[,amount]) => sum+amount,0);
@@ -3803,7 +3809,7 @@
       const notes = [
         'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
         'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
-        'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compacted quantities are shown as enchanted items/day.',
+        'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compaction is calculated per minion before multiplying by the selected minion count; partial stacks from different minions are never combined.',
         'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
         hasUpgrade("Enchanted Egg") ? "Enchanted Egg uses the unloaded-island rate of one Egg per harvest." : "",
         corruptSoilNote
