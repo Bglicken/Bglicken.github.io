@@ -2644,7 +2644,7 @@
       {name:"Charcoal",rarity:"COMMON",durationHours:0.5,boost:0.05,market:"auction",ids:["CHARCOAL"],texture:minionWikiTexture("Charcoal","aa973")},
       {name:"Block of Coal",rarity:"COMMON",durationHours:5,boost:0.05,market:"auction",ids:["COAL_BLOCK","BLOCK_OF_COAL"],texture:minionWikiTexture("Block_of_Coal","eaa75")},
       {name:"Enchanted Bread",rarity:"UNCOMMON",durationHours:12,boost:0.05,market:"bazaar",ids:["ENCHANTED_BREAD"],texture:minionWikiTexture("Enchanted_Bread","f9561")},
-      {name:"Enchanted Coal",durationHours:24,boost:0.10,market:"bazaar",ids:["ENCHANTED_COAL"],texture:minionWikiTexture("Enchanted_Coal","b9481")},
+      {name:"Enchanted Coal",rarity:"UNCOMMON",durationHours:24,boost:0.10,market:"bazaar",ids:["ENCHANTED_COAL"],texture:minionWikiTexture("Enchanted_Coal","b9481")},
       {name:"Enchanted Charcoal",rarity:"UNCOMMON",durationHours:36,boost:0.20,market:"bazaar",ids:["ENCHANTED_CHARCOAL"],texture:minionWikiTexture("Enchanted_Charcoal","fa68a")},
       {name:"Solar Panel",rarity:"UNCOMMON",durationHours:null,boost:0.25,market:"bazaar",ids:["SOLAR_PANEL"],texture:minionWikiTexture("Enchanted_Daylight_Detector","0c1b1"),note:"Only works during daytime while your island is loaded."},
       {name:"Enchanted Lava Bucket",rarity:"EPIC",durationHours:null,boost:0.25,market:"bazaar",ids:["ENCHANTED_LAVA_BUCKET"],texture:minionWikiTexture("Enchanted_Lava_Bucket","e5c9c")},
@@ -3587,7 +3587,7 @@
             const disabled = fuel ? (!!fuel.comingSoon || !isMinionFuelCompatible(fuel,selectedMinion)) : upgrade ? (!isMinionUpgradeCompatible(upgrade,selectedMinion) || upgradeAtLimit) : false;
             const requirement = fuel ? (fuel.comingSoon ? "Coming Soon" : fuel.allowedMinions ? fuel.allowedMinions.join(", ")+" Minion only" : fuel.allowedTypes ? fuel.allowedTypes.join(", ")+" Minions only" : "") : upgrade ? (upgradeAtLimit ? (COMPACTOR_UPGRADE_NAMES.has(upgrade.name) ? getMinionUpgradeRestriction(upgrade) : "One per minion") : getMinionUpgradeRestriction(upgrade)) : "";
             const display = fuel ? (fuel.comingSoon ? "" : getMinionFuelDisplay(fuel)) : upgrade ? (upgrade.fixedPrice ? "NPC · " : upgrade.market === "bazaar" ? "Bazaar · " : upgrade.market === "auction" ? "Auction House · " : "")+(upgrade.speedBonus ? "+"+Math.round(upgrade.speedBonus*100)+"% speed · " : "")+upgrade.effect : storage ? storage.slots+" storage slots · "+storage.requirement+" · Bazaar" : "";
-            return {name,texture:minionItemTexture(name),rarity:fuel?fuel.rarity||"",disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.comingSoon)};
+            return {name,texture:minionItemTexture(name),rarity:fuel?(fuel.rarity||""):"",disabled,requirement,display,comingSoon:!!(fuel && fuel.comingSoon || upgrade && upgrade.comingSoon)};
           });
       if (activeMinionPicker.startsWith("Minion Upgrade")) {
         const compactorSelected = Object.entries(minionSlotSelections).some(([slot,name]) =>
