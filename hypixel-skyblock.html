@@ -2408,6 +2408,7 @@
       renderMinionHeader();renderBeaconSlots();updateMinionCountSummary();updateMinionSpeed();updateMinionCost();saveMinionConfiguration();
     });
     function openMinionPicker(type) {
+      minionPickerResults.classList.remove("calculation-results");
       activeMinionPicker = type;
       document.getElementById("minion-picker-title").textContent = type === "minion" ? "Choose a minion" : "Choose " + type;
       minionPicker.hidden = false;
