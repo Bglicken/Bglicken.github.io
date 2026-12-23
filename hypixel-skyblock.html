@@ -492,8 +492,9 @@
           <div class="minion-cost-line"><span>Income per minion per day</span><strong id="minion-income-base">Not calculated</strong></div>
           <div class="minion-cost-line"><span>Number of Minions</span><strong id="minion-income-minions">1</strong></div>
           <div class="minion-cost-line"><span>Production Output Multiplier</span><strong id="minion-income-multiplier">1×</strong></div>
-          <div class="minion-cost-line"><span>Calculation</span><strong id="minion-income-formula">Income × 1 × 1 × 1×</strong></div>
-          <p class="minion-cost-note">Income per minion per day will populate when item production and market-value calculations are implemented.</p>
+          <div class="minion-cost-line"><span>Calculation</span><strong id="minion-income-formula">Priced output × minions</strong></div>
+          <div id="minion-income-items"></div>
+          <p class="minion-cost-note" id="minion-income-note">Values use Bazaar instant-sell prices, with Auction House lowest BIN as a fallback. Unpriced drops are shown separately and excluded from the total.</p>
         </div>
       </section>
         </div>
@@ -3119,22 +3120,37 @@
       const count=Math.min(99,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1)));
       const multiplier=getSelectedProductionOutputMultiplier();
       const formatted=String(Number(multiplier.toFixed(2)));
-      const baseIncome=Number(window.minionIncomePerMinionDaily);
-      const incomeKnown=Number.isFinite(baseIncome)&&baseIncome>=0;
-      const dailyGross=incomeKnown?baseIncome*count*multiplier:null;
+      const production=calculateSelectedMinionProduction();
+      const pricedRows=(production.rows||[]).map(([item,amount])=>{
+        const bazaarPrice=findTimeSackPrice(item,[],"bazaar","sell");
+        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,[],"auction","sell");
+        const price=bazaarPrice>0?bazaarPrice:auctionPrice;
+        return {item,amount,price,value:price>0?amount*price:null,source:bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
+      });
+      const pricedTotal=pricedRows.reduce((sum,row)=>sum+(row.value||0),0);
+      const allOutputsPriced=pricedRows.length>0&&pricedRows.every(row=>row.value!==null);
+      const incomeKnown=allOutputsPriced&&Number.isFinite(pricedTotal);
+      const dailyGross=incomeKnown?pricedTotal:null;
+      const baseIncome=incomeKnown?dailyGross/(count*(multiplier||1)):null;
       const dailyCostKnown=Number.isFinite(dailyCost);
       const setupCostKnown=Number.isFinite(setupCost);
       const dailyProfit=incomeKnown&&dailyCostKnown?dailyGross-dailyCost:null;
-      const totalIncome=incomeKnown?dailyGross:null;
-      const totalProfit=dailyProfit;
       const payoffDays=dailyProfit!==null&&dailyProfit>0&&setupCostKnown?setupCost/dailyProfit:null;
-      document.getElementById("minion-income-base").textContent=incomeKnown?minionMoney(baseIncome):"Not calculated";
+      document.getElementById("minion-income-base").textContent=incomeKnown?minionMoney(baseIncome):"Partially priced";
       document.getElementById("minion-income-minions").textContent=String(count);
       document.getElementById("minion-income-multiplier").textContent=formatted+"×";
-      document.getElementById("minion-income-formula").textContent="Income × "+count+" × "+formatted+"×";
-      document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(totalIncome):"Income not calculated";
+      document.getElementById("minion-income-formula").textContent="Item value × "+count+" minion"+(count===1?"":"s")+" · "+formatted+"× output";
+      document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(dailyGross):pricedTotal>0?minionMoney(pricedTotal)+"+":"Income unavailable";
       document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?minionMoney(dailyProfit):"—")+"/Day after "+(payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
-      return {incomeKnown,dailyGross,dailyProfit,totalIncome,totalProfit,payoffDays,setupCost};
+      const incomeItems=document.getElementById("minion-income-items");
+      if(incomeItems) incomeItems.innerHTML=pricedRows.length?pricedRows.map(row=>
+        '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+Math.floor(row.amount).toLocaleString()+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
+      ).join(""):'<div class="minion-cost-line"><span>No calculator production available</span><strong>—</strong></div>';
+      const incomeNote=document.getElementById("minion-income-note");
+      if(incomeNote) incomeNote.textContent=allOutputsPriced
+        ?"Daily value is calculated from the displayed production quantities using Bazaar instant-sell prices, with Auction House lowest BIN as a fallback. Daily fuel and beacon costs are subtracted in Total Profit."
+        :"Some production outputs have no matching market listing, or the selected minion has no verified drop table. The displayed partial value excludes unpriced items; Total Profit stays unavailable until every output is priced.";
+      return {incomeKnown,dailyGross,dailyProfit,totalIncome:dailyGross,totalProfit:dailyProfit,payoffDays,setupCost,pricedRows,allOutputsPriced};
     }
     function updateMinionCost() {
       const total = document.getElementById("minion-cost-total");
