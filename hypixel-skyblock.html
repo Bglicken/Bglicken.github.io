@@ -2918,10 +2918,16 @@
         storage:{tierSlots:capacity.minionTierSlots,minionTierItemCapacity:capacity.minionTierItemCapacity,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName,tierOneItemCapacity:capacity.tierOneItemCapacity,tierMaxItemCapacity:capacity.tierMaxItemCapacity,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
         production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||"",productionEffect:fuel.multiplier?"Output multiplier ×"+fuel.multiplier:""}:null,upgrades,productionEffects:upgrades.filter(item=>item.effect).map(item=>({source:item.name,effect:item.effect,outputMultiplier:item.outputMultiplier}))},
         beacon:{tier:selectedBeaconTier,fuel:selectedBeaconFuel,speedBonus:getSelectedBeaconSpeedBonus()},
+        inferno:{placedMinions:selectedMinion==="Inferno"?Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1))):0,risingCelsiusSpeedBonus:getInfernoRisingCelsiusBonus()},
         crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),
         mithrilInfusion:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked};
       window.minionProductionConfig=config;
       return config;
+    }
+    function getInfernoRisingCelsiusBonus() {
+      if (selectedMinion !== "Inferno") return 0;
+      const placedInfernoMinions = Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1)));
+      return placedInfernoMinions * 0.18;
     }
     function updateMinionSpeed() {
       updateUniqueFarmingMinionsVisibility();
@@ -2929,14 +2935,15 @@
       if (!tile) return;
       const baseSeconds = Number.isFinite(selectedMinionSpeedSeconds) && selectedMinionSpeedSeconds > 0
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
-      const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getSelectedBeaconSpeedBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
+      const infernoBonus = getInfernoRisingCelsiusBonus();
+      const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getSelectedBeaconSpeedBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus() + infernoBonus;
       const seconds = baseSeconds / (1 + bonus);
       const displayedSeconds = seconds.toFixed(1);
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
       const type = minionTypesByName[selectedMinion] || "Unknown type";
-      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined crystal, beacon, special upgrade, fuel, and minion upgrade speed bonus");
-      tile.title = "Base " + baseSeconds.toFixed(1) + "s · " + type + " · +" + percent + "% from compatible crystals, Beacon, Mithril Infusion, Free Will, fuel, and upgrades";
+      tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined speed bonus");
+      tile.title = "Base " + baseSeconds.toFixed(1) + "s · " + type + " · +" + percent + "% total speed bonus" + (selectedMinion === "Inferno" ? " · Rising Celsius: +" + Math.round(infernoBonus*100) + "% from " + Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1))) + " placed Inferno Minions (18% each, max 180%)" : " from compatible crystals, Beacon, Mithril Infusion, Free Will, fuel, and upgrades");
       publishMinionProductionConfig();
       saveMinionConfiguration();
     }
@@ -3652,7 +3659,8 @@
         + getSelectedMinionSpecialUpgradeBonus()
         + getSelectedBeaconSpeedBonus()
         + getMinionFuelSpeedBonus()
-        + getSelectedMinionUpgradeSpeedBonus();
+        + getSelectedMinionUpgradeSpeedBonus()
+        + getInfernoRisingCelsiusBonus();
       const actionSeconds = baseActionSeconds / (1 + speedBonus);
       const actionsPerDay = 86400 / actionSeconds;
       const harvestsPerDay = actionsPerDay / profile.actionsPerHarvest;
