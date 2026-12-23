@@ -3773,6 +3773,16 @@
           if (enchantedCoalBlocks > 0) displayedOutputs.set("Enchanted Coal Block",(displayedOutputs.get("Enchanted Coal Block")||0)+enchantedCoalBlocks);
           if (enchantedCoalRemainder > 0) displayedOutputs.set("Enchanted Coal",(displayedOutputs.get("Enchanted Coal")||0)+enchantedCoalRemainder);
           if (rawCoalRemainder > 0) displayedOutputs.set("Coal",(displayedOutputs.get("Coal")||0)+rawCoalRemainder);
+        } else if (hasUpgrade("Dwarven Super Compactor") && item === "Copper Ingot") {
+          // Copper has a second Dwarven compaction tier:
+          // 160 Copper -> 1 Enchanted Copper Ingot; 160 enchanted ingots -> 1 block.
+          const enchantedCopper = Math.floor(amount / 160);
+          const rawCopperRemainder = amount % 160;
+          const enchantedCopperBlocks = Math.floor(enchantedCopper / 160);
+          const enchantedCopperRemainder = enchantedCopper % 160;
+          if (enchantedCopperBlocks > 0) displayedOutputs.set("Enchanted Copper Block",(displayedOutputs.get("Enchanted Copper Block")||0)+enchantedCopperBlocks);
+          if (enchantedCopperRemainder > 0) displayedOutputs.set("Enchanted Copper Ingot",(displayedOutputs.get("Enchanted Copper Ingot")||0)+enchantedCopperRemainder);
+          if (rawCopperRemainder > 0) displayedOutputs.set("Copper Ingot",(displayedOutputs.get("Copper Ingot")||0)+rawCopperRemainder);
         } else if (recipe) {
           displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+amount/recipe.ratio);
         } else {
