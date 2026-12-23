@@ -2621,8 +2621,8 @@
     ];
     const MINION_UPGRADE_NAMES = MINION_UPGRADES.map(item => item.name);
     const minionItemCatalog = {
-      "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch","Inferno Minion Fuel"],
-      "Automated Shipping":["Budget Hopper","Enchanted Hopper"],
+      "Fuel Upgrade":["Coal","Charcoal","Block of Coal","Enchanted Bread","Enchanted Coal","Enchanted Charcoal","Solar Panel","Enchanted Lava Bucket","Magma Bucket","Plasma Bucket","Everburning Flame","Hamster Wheel","Foul Flesh","Tasty Cheese","Catalyst","Hyper Catalyst","Thorny Vines","Dayswitch","Nightswitch","Inferno Minion Fuel (Crude Gabagool)","Inferno Minion Fuel (Blaze Rod)","Inferno Minion Fuel (Nether Stalk)","Inferno Minion Fuel (Glowstone Dust)","Inferno Minion Fuel (Magma Cream)","Inferno Minion Fuel (Heavy Crude Gabagool)","Inferno Minion Fuel (Heavy Blaze Rod)","Inferno Minion Fuel (Heavy Nether Stalk)","Inferno Minion Fuel (Heavy Glowstone Dust)","Inferno Minion Fuel (Heavy Magma Cream)"],
+      "Automated Shipping:["Budget Hopper","Enchanted Hopper"],
       "Minion Upgrade I":MINION_UPGRADE_NAMES,
       "Minion Upgrade II":MINION_UPGRADE_NAMES,
       "Minion Storage":["Small Storage","Medium Storage","Large Storage","X-Large Storage","XX-Large Storage"]
@@ -2650,7 +2650,14 @@
       {name:"Thorny Vines",durationHours:null,boost:0.20,market:"bazaar",ids:["THORNY_VINES","ENCHANTED_VINES"],texture:minionWikiTexture("Enchanted_Vines","59fc5"),allowedMinions:["Flower"],note:"Only usable on Flower Minions; changes their output to Wild Roses."},
       {name:"Dayswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
       {name:"Nightswitch",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
-      {name:"Inferno Minion Fuel",durationHours:null,boost:0,market:"none",ids:["INFERNO_FUEL"],texture:minionWikiTexture("Inferno_Minion_Fuel"),allowedMinions:["Inferno"],comingSoon:true,note:"Coming Soon — Inferno fuel calculations are not implemented yet."}
+      ...[
+        {grade:"Rare",speed:10,gabagool:"Fuel Gabagool",gabagoolId:"FUEL_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_WART","GLOWSTONE_DUST","MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_WART_DISTILLATE","GLOWSTONE_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]},
+        {grade:"Epic",speed:15,gabagool:"Heavy Gabagool",gabagoolId:"HEAVY_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_WART","GLOWSTONE_DUST","MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_WART_DISTILLATE","GLOWSTONE_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]}
+      ].flatMap(group=>group.fuelNames.map((specialty,index)=>{
+        const name="Inferno Minion Fuel ("+(group.grade==="Epic"?"Heavy ":"")+specialty+")";
+        return {name,durationHours:24,boost:0,market:"auction",ids:[name.toUpperCase().replace(/[^A-Z0-9]+/g,"_")],texture:minionWikiTexture("Inferno_Minion_Fuel"),allowedMinions:["Inferno"],infernoFuel:true,rarity:group.grade,infernoSpeedMultiplier:group.speed,specialtyName:specialty,specialtyId:group.fuelIds[index],specialtyAmount:group.amounts[index],gabagoolName:group.gabagool,gabagoolId:group.gabagoolId,distillateName:group.distillates[index],distillateId:group.distillateIds[index],specialEffect:"×"+group.speed+" Inferno Fuel speed · 80% specialty output"};
+      }))
+
     ];
     const MINION_STORAGES = [
       {name:"Small Storage",slots:3,tier:"I",market:"bazaar",ids:["SMALL_ENCHANTED_CHEST"],requirement:"Oak Log Collection IV"},
@@ -2742,10 +2749,14 @@
     }
     function getMinionFuelSpeedBonus() {
       const fuel = getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
-      if (!fuel || !isMinionFuelCompatible(fuel, selectedMinion)) return 0;
+      if (!fuel || !isMinionFuelCompatible(fuel, selectedMinion) || fuel.infernoFuel) return 0;
       let bonus = fuel.boost || 0;
       if (fuel.combatBoost && minionTypesByName[selectedMinion] === "Combat" && selectedMinion !== "Spider") bonus += fuel.combatBoost;
       return bonus;
+    }
+    function getInfernoFuelSpeedMultiplier() {
+      const fuel=getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
+      return selectedMinion==="Inferno" && fuel && fuel.infernoFuel ? Number(fuel.infernoSpeedMultiplier)||0 : 0;
     }
     // Default to a Tier I Cobblestone Minion until minion-specific speed data is connected.
     const DEFAULT_MINION_SPEED_SECONDS = 14;
@@ -2958,13 +2969,14 @@
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
       const infernoBonus = getInfernoRisingCelsiusBonus();
       const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getSelectedBeaconSpeedBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus() + infernoBonus;
-      const seconds = baseSeconds / (1 + bonus);
+      const infernoFuelMultiplier=getInfernoFuelSpeedMultiplier();
+      const seconds = baseSeconds / ((1 + bonus) * (1 + infernoFuelMultiplier));
       const displayedSeconds = seconds.toFixed(1);
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
       const type = minionTypesByName[selectedMinion] || "Unknown type";
       tile.setAttribute("aria-label", "Minion speed: " + displayedSeconds + " seconds per action for a " + type + " minion, including " + percent + "% combined speed bonus");
-      tile.title = "Base " + baseSeconds.toFixed(1) + "s · " + type + " · +" + percent + "% total speed bonus" + (selectedMinion === "Inferno" ? " · Rising Celsius: +" + Math.round(infernoBonus*100) + "% from " + Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1))) + " placed Inferno Minions (18% each, max 180%)" : " from compatible crystals, Beacon, Mithril Infusion, Free Will, fuel, and upgrades");
+      tile.title = "Base " + baseSeconds.toFixed(1) + "s · " + type + " · +" + percent + "% additive speed bonus" + (selectedMinion === "Inferno" ? " · Rising Celsius: +" + Math.round(infernoBonus*100) + "% from " + Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1))) + " placed Inferno Minions (18% each, max 180%)" : " from compatible crystals, Beacon, Mithril Infusion, Free Will, fuel, and upgrades") + (infernoFuelMultiplier ? " · Inferno Fuel: ×"+(1+infernoFuelMultiplier)+" effective action speed" : "");
       publishMinionProductionConfig();
       saveMinionConfiguration();
     }
@@ -3115,6 +3127,19 @@
           : {price:null,source:"Bazaar Coal price unavailable"};
       }
       if (fuel.market === "none") return {price:null,source:"No Bazaar or Auction House listing"};
+      if(fuel.infernoFuel) {
+        const gabagoolPrice=findTimeSackPrice(fuel.gabagoolName,[fuel.gabagoolId],"bazaar","buy");
+        const blockPrice=findTimeSackPrice("Inferno Fuel Block",["INFERNO_FUEL_BLOCK"],"bazaar","buy");
+        const distillatePrice=findTimeSackPrice(fuel.distillateName,[fuel.distillateId],"bazaar","buy");
+        const ingredientPrices=[gabagoolPrice,blockPrice,distillatePrice];
+        const craftKnown=ingredientPrices.every(price=>price>0);
+        const craftCost=craftKnown?gabagoolPrice+2*blockPrice+6*distillatePrice:null;
+        const auctionPrice=findTimeSackPrice(fuel.name,fuel.ids,"auction","buy")||findMinionAuctionPrice([fuel.name]);
+        if(craftCost!==null && auctionPrice>0 && auctionPrice<craftCost) return {price:auctionPrice,source:"Auction House lowest BIN (cheaper than crafting)",craftCost};
+        if(craftCost!==null) return {price:craftCost,source:"Crafting · Bazaar instant-buy ingredients",craftCost,auctionPrice:auctionPrice||null};
+        if(auctionPrice>0) return {price:auctionPrice,source:"Auction House lowest BIN · crafting ingredients incomplete",craftCost:null};
+        return {price:null,source:"Fuel crafting cost unavailable · missing Bazaar ingredient prices",craftCost:null};
+      }
       const price = fuel.market === "auction"
         ? findTimeSackPrice(fuel.name,fuel.ids,"auction","buy")
         : findTimeSackPrice(fuel.name,fuel.ids,"bazaar","buy");
@@ -3679,7 +3704,8 @@
         + getMinionFuelSpeedBonus()
         + getSelectedMinionUpgradeSpeedBonus()
         + getInfernoRisingCelsiusBonus();
-      const actionSeconds = baseActionSeconds / (1 + speedBonus);
+      const infernoFuelMultiplier=getInfernoFuelSpeedMultiplier();
+      const actionSeconds = baseActionSeconds / ((1 + speedBonus) * (1 + infernoFuelMultiplier));
       const actionsPerDay = 86400 / actionSeconds;
       const harvestsPerDay = actionsPerDay / profile.actionsPerHarvest;
       const outputMultiplier = getSelectedProductionOutputMultiplier();
@@ -3725,11 +3751,24 @@
 
       // Fuel output multipliers affect the minion's ordinary drops and their spreading triggers.
       let spreadingTriggersPerDay = 0;
+      const activeInfernoFuel=getMinionFuel(minionSlotSelections["Fuel Upgrade"]);
+      const usingInfernoFuel=selectedMinion==="Inferno" && activeInfernoFuel && activeInfernoFuel.infernoFuel;
       basePerHarvest.forEach((amount,id) => {
-        const perDay = amount * harvestsPerDay * outputMultiplier;
-        addOutput(id,perDay);
-        spreadingTriggersPerDay += perDay;
+        if(usingInfernoFuel) {
+          const normalPerDay=amount*harvestsPerDay*outputMultiplier*0.2;
+          addOutput(id,normalPerDay);
+          spreadingTriggersPerDay+=normalPerDay;
+        } else {
+          const perDay = amount * harvestsPerDay * outputMultiplier;
+          addOutput(id,perDay);
+          spreadingTriggersPerDay += perDay;
+        }
       });
+      if(usingInfernoFuel) {
+        const specialtyPerDay=harvestsPerDay*0.8*activeInfernoFuel.specialtyAmount;
+        addOutput(activeInfernoFuel.specialtyId,specialtyPerDay);
+        spreadingTriggersPerDay+=specialtyPerDay;
+      }
 
       // Enchanted Egg: one egg per harvest while the island is unloaded.
       if (selectedMinion === "Chicken" && hasUpgrade("Enchanted Egg")) {
@@ -3835,6 +3874,7 @@
       const notes = [
         'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
         'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
+        usingInfernoFuel ? 'Inferno '+activeInfernoFuel.rarity+' Fuel: '+(1+activeInfernoFuel.infernoSpeedMultiplier)+'× effective action speed; 20% Crude Gabagool and 80% '+activeInfernoFuel.specialtyName+' at '+activeInfernoFuel.specialtyAmount+' average per specialty harvest. Fuel is consumed every 24 hours.' : '',
         'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compaction is calculated per minion before multiplying by the selected minion count; partial stacks from different minions are never combined.',
         'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
         selectedMinion === "Inferno" ? (selectedMinionTier >= 10 ? "Apex Minion (Tier X/XI): each Inferno Apex drop is doubled. Inferno Fuel drop chances are not included yet." : "Apex Minion ability unlocks at Tier X; Inferno Apex drops are not included until Inferno Fuel is implemented.") : "",
