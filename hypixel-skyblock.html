@@ -2936,7 +2936,7 @@
         storage:{tierSlots:capacity.minionTierSlots,minionTierItemCapacity:capacity.minionTierItemCapacity,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName,tierOneItemCapacity:capacity.tierOneItemCapacity,tierMaxItemCapacity:capacity.tierMaxItemCapacity,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
         production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||"",productionEffect:fuel.multiplier?"Output multiplier ×"+fuel.multiplier:""}:null,upgrades,productionEffects:upgrades.filter(item=>item.effect).map(item=>({source:item.name,effect:item.effect,outputMultiplier:item.outputMultiplier}))},
         beacon:{tier:selectedBeaconTier,fuel:selectedBeaconFuel,speedBonus:getSelectedBeaconSpeedBonus()},
-        inferno:{placedMinions:selectedMinion==="Inferno"?Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1))):0,risingCelsiusSpeedBonus:getInfernoRisingCelsiusBonus()},
+        inferno:{placedMinions:selectedMinion==="Inferno"?Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1))):0,risingCelsiusSpeedBonus:getInfernoRisingCelsiusBonus(),apexDropMultiplier:getInfernoApexDropMultiplier(),apexMinionAbility:selectedMinion==="Inferno"&&selectedMinionTier>=10},
         crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),
         mithrilInfusion:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked};
       window.minionProductionConfig=config;
@@ -2946,6 +2946,9 @@
       if (selectedMinion !== "Inferno") return 0;
       const placedInfernoMinions = Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input")?.value)||1)));
       return placedInfernoMinions * 0.18;
+    }
+    function getInfernoApexDropMultiplier() {
+      return selectedMinion === "Inferno" && selectedMinionTier >= 10 ? 2 : 1;
     }
     function updateMinionSpeed() {
       updateUniqueFarmingMinionsVisibility();
@@ -3834,6 +3837,7 @@
         'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
         'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compaction is calculated per minion before multiplying by the selected minion count; partial stacks from different minions are never combined.',
         'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
+        selectedMinion === "Inferno" ? (selectedMinionTier >= 10 ? "Apex Minion (Tier X/XI): each Inferno Apex drop is doubled. Inferno Fuel drop chances are not included yet." : "Apex Minion ability unlocks at Tier X; Inferno Apex drops are not included until Inferno Fuel is implemented.") : "",
         hasUpgrade("Enchanted Egg") ? "Enchanted Egg uses the unloaded-island rate of one Egg per harvest." : "",
         corruptSoilNote
       ].filter(Boolean).join(' ');
