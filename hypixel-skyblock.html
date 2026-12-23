@@ -3763,9 +3763,7 @@
       const displayedOutputs = new Map();
       outputs.forEach((amount,item) => {
         const recipe = hasSuperCompactor ? MINION_ENCHANTED_COMPACTIONS[item] : null;
-        if (recipe) {
-          displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+amount/recipe.ratio);
-        } else if (dwarvenWoodConversion && item === "Coal") {
+        if (dwarvenWoodConversion && item === "Coal") {
           // Wood + Dwarven Super Compactor: logs -> Coal -> Enchanted Coal
           // -> Enchanted Coal Block (160 Enchanted Coal per block).
           const enchantedCoal = Math.floor(amount / 160);
@@ -3775,6 +3773,8 @@
           if (enchantedCoalBlocks > 0) displayedOutputs.set("Enchanted Coal Block",(displayedOutputs.get("Enchanted Coal Block")||0)+enchantedCoalBlocks);
           if (enchantedCoalRemainder > 0) displayedOutputs.set("Enchanted Coal",(displayedOutputs.get("Enchanted Coal")||0)+enchantedCoalRemainder);
           if (rawCoalRemainder > 0) displayedOutputs.set("Coal",(displayedOutputs.get("Coal")||0)+rawCoalRemainder);
+        } else if (recipe) {
+          displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+amount/recipe.ratio);
         } else {
           displayedOutputs.set(item,(displayedOutputs.get(item)||0)+amount);
         }
