@@ -3287,7 +3287,23 @@
       breakdown.hidden = expanded;
     });
 
+    function clearIncompatibleMinionUpgradeSelections() {
+      Object.entries(minionSlotSelections).forEach(([slot,name]) => {
+        if (!slot.startsWith("Minion Upgrade")) return;
+        const upgrade = getMinionUpgrade(name);
+        if (!upgrade || isMinionUpgradeCompatible(upgrade,selectedMinion)) return;
+        delete minionSlotSelections[slot];
+        const slotElement = document.querySelector('[data-picker="'+slot+'"]');
+        if (slotElement) {
+          slotElement.replaceChildren();
+          slotElement.classList.remove("filled");
+          slotElement.title = slot;
+          slotElement.setAttribute("aria-label",slot+": choose item");
+        }
+      });
+    }
     function renderMinionHeader() {
+      clearIncompatibleMinionUpgradeSelections();
       const chosen = minionCatalog.find(item => item[0] === selectedMinion);
       selectedMinionTier = Math.min(selectedMinionTier, getMinionMaxTier(selectedMinion));
       selectedMinionSpeedSeconds = getMinionTierSpeed(selectedMinion, selectedMinionTier) || DEFAULT_MINION_SPEED_SECONDS;
