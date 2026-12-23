@@ -871,11 +871,16 @@
       if (absolute > 1_000) return "$" + (amount / 1_000).toFixed(1) + "k";
       return amount.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
     };
-    // Minion-tab currency is consistently displayed to the nearest tenth.
+    // Compact minion currency at 1k+; retain one decimal place only below $1,000.
     const minionMoney = value => {
       const amount = Number(value);
       if (!Number.isFinite(amount)) return "—";
-      return "$" + Number(amount.toFixed(1)).toLocaleString("en-US", {minimumFractionDigits:1,maximumFractionDigits:1});
+      const absolute = Math.abs(amount);
+      const sign = amount < 0 ? "-$" : "$";
+      if (absolute >= 1_000_000_000) return sign + (absolute / 1_000_000_000).toFixed(0) + "b";
+      if (absolute >= 1_000_000) return sign + (absolute / 1_000_000).toFixed(0) + "m";
+      if (absolute >= 1_000) return sign + (absolute / 1_000).toFixed(0) + "k";
+      return sign + absolute.toLocaleString("en-US", {minimumFractionDigits:1,maximumFractionDigits:1});
     };
     const quantity = value => Number.isFinite(Number(value))
       ? Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 })
@@ -3135,13 +3140,13 @@
       const dailyCostKnown=Number.isFinite(dailyCost);
       const setupCostKnown=Number.isFinite(setupCost);
       const dailyProfit=incomeKnown&&dailyCostKnown?dailyGross-dailyCost:null;
-      const payoffDays=dailyProfit!==null&&dailyProfit>0&&setupCostKnown?setupCost/dailyProfit:null;
+      const payoffDays=dailyProfit!==null&&dailyProfit<=0&&setupCostKnown?Infinity:dailyProfit>0&&setupCostKnown?setupCost/dailyProfit:null;
       document.getElementById("minion-income-base").textContent=incomeKnown?minionMoney(baseIncome):"Partially priced";
       document.getElementById("minion-income-minions").textContent=String(count);
       document.getElementById("minion-income-multiplier").textContent=formatted+"×";
       document.getElementById("minion-income-formula").textContent="Item value × "+count+" minion"+(count===1?"":"s")+" · "+formatted+"× output";
       document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(dailyGross):pricedTotal>0?minionMoney(pricedTotal)+"+":"Income unavailable";
-      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?minionMoney(dailyProfit):"—")+"/Day after "+(payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
+      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?minionMoney(dailyProfit):"—")+"/Day after "+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
       const incomeItems=document.getElementById("minion-income-items");
       if(incomeItems) incomeItems.innerHTML=pricedRows.length?pricedRows.map(row=>
         '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+Math.floor(row.amount).toLocaleString()+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
