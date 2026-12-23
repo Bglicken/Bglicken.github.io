@@ -3611,7 +3611,7 @@
         options.unshift({name:"None",texture:null});
       }
       minionPickerResults.innerHTML = options.length ? options.map(item =>
-        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"'+(item.rarity ? ' data-rarity="'+escapeHtml(item.rarity)+'"' : '')+(item.disabled ? ' disabled title="'+escapeHtml(item.requirement)+'"' : '')+'>'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+(item.comingSoon ? '<small> · Coming Soon</small>' : '')+(item.display ? '<small> · '+escapeHtml(item.display)+'</small>' : '')+(item.requirement && item.disabled && !item.comingSoon ? '<small> · '+escapeHtml(item.requirement)+'</small>' : '')+'</button>'
+        '<button type="button" class="minion-picker-option" data-minion-choice="'+escapeHtml(item.name)+'"'+(item.rarity ? ' data-rarity="'+escapeHtml(String(item.rarity).toUpperCase().replace(/ /g,"_"))+'"' : '')+(item.disabled ? ' disabled title="'+escapeHtml(item.requirement)+'"' : '')+'>'+(item.texture ? '<img src="'+minionTexture(item.texture)+'" alt="">' : '')+escapeHtml(item.name)+(item.comingSoon ? '<small> · Coming Soon</small>' : '')+(item.display ? '<small> · '+escapeHtml(item.display)+'</small>' : '')+(item.requirement && item.disabled && !item.comingSoon ? '<small> · '+escapeHtml(item.requirement)+'</small>' : '')+'</button>'
       ).join("") : '<div class="minion-picker-empty">No matching options.</div>';
     }
     document.getElementById("minion-select").addEventListener("click", () => openMinionPicker("minion"));
