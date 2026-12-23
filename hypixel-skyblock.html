@@ -1869,7 +1869,7 @@
         ? selectedMinionSpeedSeconds : DEFAULT_MINION_SPEED_SECONDS;
       const bonus = getSelectedMinionCrystalBonus() + getSelectedMinionSpecialUpgradeBonus() + getSelectedBeaconSpeedBonus() + getMinionFuelSpeedBonus() + getSelectedMinionUpgradeSpeedBonus();
       const seconds = baseSeconds / (1 + bonus);
-      const displayedSeconds = seconds.toFixed(1);
+      const displayedSeconds = Number(seconds.toFixed(3)).toLocaleString(undefined,{maximumFractionDigits:3});
       tile.textContent = displayedSeconds + "s";
       const percent = Math.round(bonus * 100);
       const type = minionTypesByName[selectedMinion] || "Unknown type";
@@ -2611,13 +2611,14 @@
         .sort((a,b) => b[1] - a[1]);
       const total = rows.reduce((sum,[,amount]) => sum + amount, 0);
       const number = value => Math.floor(value).toLocaleString();
+      const decimal = value => Number(value).toLocaleString(undefined,{maximumFractionDigits:3});
       const breakdown = rows.map(([item,amount]) =>
         '<div class="minion-cost-line"><span>'+escapeHtml(item)+':</span><strong>'+number(amount)+'/day</strong></div>'
       ).join("");
       return {rows,total,html:
         '<div class="minion-cost-breakdown"><div class="minion-cost-line"><strong>'+escapeHtml(selectedMinion)+' T'+selectedMinionTier+' · '+minionCount+' minion'+(minionCount===1?'':'s')+'</strong><strong>'+number(total)+' items/day</strong></div>'+
         breakdown+
-        '<p class="minion-cost-note">Based on '+number(actionSeconds)+'s per action after +'+number(speedBonus*100)+'% combined speed from compatible fuel, upgrades, beacon, crystals, Mithril Infusion, and Free Will; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day. ×'+number(outputMultiplier)+' production multiplier applied where applicable. Item amounts are rounded down.</p></div>'};
+        '<p class="minion-cost-note">Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed from compatible fuel, upgrades, beacon, crystals, Mithril Infusion, and Free Will; '+decimal(actionsPerDay)+' actions/day and '+decimal(harvestsPerDay)+' harvests/day. ×'+decimal(outputMultiplier)+' production multiplier applied where applicable. Only item amounts are rounded down.</p></div>'};
     }
     document.getElementById("minion-calculate").addEventListener("click", () => {
       const calculateTile = document.getElementById("minion-calculate");
