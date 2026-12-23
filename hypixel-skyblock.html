@@ -2535,14 +2535,81 @@
       selectedMinionTier = Math.min(getMinionMaxTier(selectedMinion),selectedMinionTier+1);
       renderMinionHeader();saveMinionConfiguration();
     });
+    function calculateSelectedMinionProduction() {
+      const actionSeconds = Number(selectedMinionSpeedSeconds) > 0 ? Number(selectedMinionSpeedSeconds) : DEFAULT_MINION_SPEED_SECONDS;
+      const actionsPerDay = 86400 / actionSeconds;
+      const harvestsPerDay = actionsPerDay / 2;
+      const minionCount = Math.max(1, Math.min(99, Math.floor(Number(document.getElementById("minion-count-input")?.value) || 1)));
+      const outputMultiplier = getSelectedProductionOutputMultiplier();
+      const outputs = new Map();
+      const add = (item, amount) => {
+        if (!item || !Number.isFinite(amount) || amount <= 0) return;
+        outputs.set(item, (outputs.get(item) || 0) + amount * minionCount);
+      };
+
+      // A minion harvest takes two actions. Action-based bonus drops use the
+      // displayed action interval directly, rather than the harvest interval.
+      const primaryDrop = MINION_DROP_TEXTURES[selectedMinion] || selectedMinion;
+      let primaryItem = primaryDrop.replace(/_/g, " ");
+      if (selectedMinion === "Cobblestone") primaryItem = "Cobblestone";
+      if (selectedMinion === "Copper") primaryItem = "Copper Ingot";
+      if (selectedMinion === "Diamond") primaryItem = "Diamond";
+      if (["Oak","Spruce","Birch","Dark Oak","Acacia","Jungle"].includes(selectedMinion)) primaryItem = selectedMinion + " Wood";
+      add(primaryItem, harvestsPerDay * outputMultiplier);
+
+      const upgrades = Object.entries(minionSlotSelections)
+        .filter(([slot]) => slot.startsWith("Minion Upgrade"))
+        .map(([,name]) => getMinionUpgrade(name))
+        .filter(Boolean);
+
+      upgrades.forEach(upgrade => {
+        switch (upgrade.name) {
+          case "Diamond Spreading": add("Diamond", actionsPerDay / 10); break;
+          case "Potato Spreading": add("Potato", harvestsPerDay * 0.05); break;
+          case "Sleepy Hollow": add("Purple Candy", harvestsPerDay * 0.00015); break;
+          case "Krampus Helmet": add("Red Gift", harvestsPerDay * 0.000045); break;
+          case "Berberis Fuel Injector": add("Lush Berberis", 86400 / 300); break;
+          case "Super Jacob Entertainment System": add("Jacob's Ticket", 1 / 3); break;
+          case "Lesser Soulflow Engine": add("Raw Soulflow", 86400 / 180); break;
+          case "Soulflow Engine": add("Raw Soulflow", 86400 / 90); break;
+          case "Flint Shovel": add("Flint", harvestsPerDay); break;
+          case "Hunter Knife":
+            outputs.delete(primaryItem);
+            add("French Fries", harvestsPerDay * outputMultiplier);
+            break;
+          case "Enchanted Shears": add("Wool", harvestsPerDay * 2); break;
+          case "Enchanted Egg": add("Egg", harvestsPerDay * 2); break;
+          case "Slayer Promotion":
+            add(selectedMinion === "Voidling" ? "Voidgloom Seraph Token" : selectedMinion + " Slayer Token", harvestsPerDay * (selectedMinion === "Voidling" ? 0.02 : 0.01));
+            break;
+          case "Corrupt Soil":
+            add("Sulphur", harvestsPerDay);
+            add("Corrupted Fragment", harvestsPerDay);
+            break;
+        }
+      });
+
+      const rows = Array.from(outputs.entries()).filter(([,amount]) => amount > 0).sort((a,b) => b[1] - a[1]);
+      const total = rows.reduce((sum,[,amount]) => sum + amount, 0);
+      const number = value => value.toLocaleString(undefined,{maximumFractionDigits:2});
+      const breakdown = rows.map(([item,amount]) =>
+        '<div class="minion-cost-line"><span>'+escapeHtml(item)+':</span><strong>'+number(amount)+'/day</strong></div>'
+      ).join("");
+      return {rows,total,html:
+        '<div class="minion-cost-breakdown"><div class="minion-cost-line"><strong>'+escapeHtml(selectedMinion)+' T'+selectedMinionTier+' · '+minionCount+' minion'+(minionCount===1?'':'s')+'</strong><strong>'+number(total)+' items/day</strong></div>'+
+        breakdown+
+        '<p class="minion-cost-note">Based on '+number(actionSeconds)+'s per action, '+number(actionsPerDay)+' actions/day, '+number(harvestsPerDay)+' harvests/day, and ×'+number(outputMultiplier)+' fuel/output multiplier. Upgrade bonus drops are calculated separately.</p></div>'};
+    }
     document.getElementById("minion-calculate").addEventListener("click", () => {
       const calculateTile = document.getElementById("minion-calculate");
       calculateTile.classList.add("is-lit");
       window.setTimeout(() => calculateTile.classList.remove("is-lit"), 220);
-      document.getElementById("minion-picker-title").textContent = "Calculator coming later";
+      document.getElementById("minion-picker-title").textContent = "Daily minion production";
       minionPicker.hidden = false;
       minionPickerSearch.hidden = true;
-      minionPickerResults.innerHTML = '<div class="minion-picker-empty">The GUI is ready for the calculator. Production rates and prices have not been connected yet.</div>';
+      const result = calculateSelectedMinionProduction();
+      minionPickerResults.innerHTML = result.html;
+      minionPickerResults.classList.remove("fuel-picker-results","upgrade-picker-results");
     });
     minionPickerSearch.addEventListener("focus", () => { minionPickerSearch.hidden = false; });
     renderMinionHeader();
