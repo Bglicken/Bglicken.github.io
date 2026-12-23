@@ -2450,7 +2450,7 @@
   }
 };
     const MINION_EXTRA_DROP_LABELS = {
-      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato",
+      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
       CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
       PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
@@ -3685,8 +3685,13 @@
       if (hasUpgrade("Hunter Knife")) replacements.POTATO_ITEM="FRENCH_FRIES";
 
       const basePerHarvest = new Map();
+      const woodMinionNames = ["Oak","Spruce","Birch","Dark Oak","Acacia","Jungle"];
+      const dwarvenWoodConversion = hasUpgrade("Dwarven Super Compactor") && woodMinionNames.includes(selectedMinion);
       profile.drops.forEach(drop => {
-        const outputId = replacements[drop.id] || drop.id;
+        // Identify wood by its displayed drop name as well as its legacy Minecraft
+        // log ID, so every wood species is smelted even if its variant ID changes.
+        const isWoodLog = woodMinionNames.some(name => drop.item === name + " Wood");
+        const outputId = (dwarvenWoodConversion && isWoodLog) ? "COAL" : (replacements[drop.id] || drop.id);
         let amount = drop.amount;
         if (selectedMinion === "Sheep" && hasUpgrade("Enchanted Shears") && drop.id === "WOOL") amount = 2;
         basePerHarvest.set(outputId,(basePerHarvest.get(outputId)||0)+amount);
@@ -3760,6 +3765,16 @@
         const recipe = hasSuperCompactor ? MINION_ENCHANTED_COMPACTIONS[item] : null;
         if (recipe) {
           displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+amount/recipe.ratio);
+        } else if (dwarvenWoodConversion && item === "Coal") {
+          // Wood + Dwarven Super Compactor: logs -> Coal -> Enchanted Coal
+          // -> Enchanted Coal Block (160 Enchanted Coal per block).
+          const enchantedCoal = Math.floor(amount / 160);
+          const rawCoalRemainder = amount % 160;
+          const enchantedCoalBlocks = Math.floor(enchantedCoal / 160);
+          const enchantedCoalRemainder = enchantedCoal % 160;
+          if (enchantedCoalBlocks > 0) displayedOutputs.set("Enchanted Coal Block",(displayedOutputs.get("Enchanted Coal Block")||0)+enchantedCoalBlocks);
+          if (enchantedCoalRemainder > 0) displayedOutputs.set("Enchanted Coal",(displayedOutputs.get("Enchanted Coal")||0)+enchantedCoalRemainder);
+          if (rawCoalRemainder > 0) displayedOutputs.set("Coal",(displayedOutputs.get("Coal")||0)+rawCoalRemainder);
         } else {
           displayedOutputs.set(item,(displayedOutputs.get(item)||0)+amount);
         }
