@@ -1504,6 +1504,17 @@
     // Static, expected drops per harvest. Based on Hypixel Wiki minion pages and
     // Herodirk minion data v4 (https://github.com/Herodirk/Herodirk.github.io/tree/main/minion/calculator/versions_api/4); local, no refresh/API call.
     const MINION_DROP_TABLES = {
+  "Inferno": {
+    "actionsPerHarvest": 2,
+    "corruptSoilMultiplier": 1,
+    "drops": [
+      {
+        "id": "CRUDE_GABAGOOL",
+        "item": "Crude Gabagool",
+        "amount": 1
+      }
+    ]
+  },
   "Cobblestone": {
     "actionsPerHarvest": 2,
     "corruptSoilMultiplier": 1,
@@ -2450,7 +2461,7 @@
   }
 };
     const MINION_EXTRA_DROP_LABELS = {
-      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot",
+      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
       CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
       PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
@@ -2537,7 +2548,8 @@
       "Dark Oak Wood":{name:"Enchanted Dark Oak Log",id:"ENCHANTED_DARK_OAK_LOG",ratio:160},
       "Acacia Wood":{name:"Enchanted Acacia Log",id:"ENCHANTED_ACACIA_LOG",ratio:160},
       "Jungle Wood":{name:"Enchanted Jungle Log",id:"ENCHANTED_JUNGLE_LOG",ratio:160},
-      "Hemovibe":{name:"Hemoglass",id:"HEMOGLASS",ratio:160}
+      "Hemovibe":{name:"Hemoglass",id:"HEMOGLASS",ratio:160},
+      "Crude Gabagool":{name:"Very Crude Gabagool",id:"VERY_CRUDE_GABAGOOL",ratio:192}
     };
     function minionDropTexture(name) {
       const file = MINION_DROP_TEXTURES[name] || name.replace(/\s+/g, "_");
@@ -2789,16 +2801,22 @@
     function getMinionData(name) {
       return minionDataByName.get(name) || null;
     }
+    const STATIC_MINION_TIER_SPEEDS = {
+      Inferno:[1013,982,950,919,886,855,823,792,760,728,697]
+    };
     function getMinionTierSpeed(name, tier) {
       const record = getMinionData(name);
-      if (!record) return null;
-      const value = record["t" + tier + "Speed"];
-      if (value === undefined || value === null || String(value).trim().toLowerCase() === "no" || String(value).trim() === "") return null;
-      const speed = Number(value);
-      return Number.isFinite(speed) && speed > 0 ? speed : null;
+      const value = record ? record["t" + tier + "Speed"] : null;
+      if (value !== undefined && value !== null && String(value).trim().toLowerCase() !== "no" && String(value).trim() !== "") {
+        const speed = Number(value);
+        if (Number.isFinite(speed) && speed > 0) return speed;
+      }
+      const fallback = STATIC_MINION_TIER_SPEEDS[name];
+      return fallback && tier >= 1 && tier <= fallback.length ? fallback[tier-1] : null;
     }
     function getMinionMaxTier(name) {
       const record = getMinionData(name);
+      if (name === "Inferno") return 11;
       if (!record) return 12;
       return String(record.t12Speed).trim().toLowerCase() === "no" ? 11 : 12;
     }
@@ -3523,7 +3541,7 @@
       minionPickerResults.classList.toggle("upgrade-picker-results", activeMinionPicker.startsWith("Minion Upgrade") || activeMinionPicker === "Minion Storage");
       const query = minionPickerSearch.value.trim().toLowerCase();
       const options = activeMinionPicker === "minion"
-          ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || "",comingSoon:item[0]==="Inferno"}))
+          ? minionCatalog.filter(item => item[0].toLowerCase().includes(query)).map(item => ({name:item[0],texture:item[1],display:minionTypesByName[item[0]] || ""}))
           : (minionItemCatalog[activeMinionPicker] || []).filter(name => name.toLowerCase().includes(query)).map(name => {
             const fuel = activeMinionPicker === "Fuel Upgrade" ? getMinionFuel(name) : null;
             const upgrade = activeMinionPicker.startsWith("Minion Upgrade") ? getMinionUpgrade(name) : null;
@@ -3645,9 +3663,6 @@
     });
     function calculateSelectedMinionProduction() {
       const minionCount = Math.max(1, Math.min(99, Math.floor(Number(document.getElementById("minion-count-input")?.value) || 1)));
-      if (selectedMinion === "Inferno") {
-        return {rows:[],total:0,html:'<div class="minion-cost-breakdown"><strong>Inferno Minion · Coming Soon</strong><p class="minion-cost-note">Inferno Minion production calculations are not implemented yet. No estimated item totals are shown.</p></div>'};
-      }
       const profile = MINION_DROP_TABLES[selectedMinion];
       if (!profile) {
         return {rows:[],total:0,html:'<div class="minion-cost-breakdown"><strong>'+escapeHtml(selectedMinion)+' Minion · Drop table unavailable</strong><p class="minion-cost-note">There is no verified static drop table for this selection, so an estimate is not shown.</p></div>'};
