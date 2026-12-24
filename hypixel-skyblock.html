@@ -785,17 +785,17 @@
     ];
 
     function marketItemMatches(item, name, ids) {
-      const wanted = [name, ...(ids || [])].map(normalizeMarketName).filter(Boolean);
+      // Match only complete normalized names or canonical IDs. Substring matching
+      // incorrectly lets raw drops inherit enchanted-item prices (e.g. Leather
+      // matching Enchanted Leather), and can confuse other tiered item names too.
+      const wanted = new Set([name, ...(ids || [])].map(normalizeMarketName).filter(Boolean));
       const candidates = [
         item.name, item.itemName, item.item_name, item.displayName, item.display_name,
         item.productId, item.product_id, item.productID, item.itemId, item.item_id,
         item.tag, item.id
       ].filter(Boolean).map(normalizeMarketName);
 
-      return candidates.some(candidate => wanted.some(alias =>
-        candidate === alias ||
-        (alias.length >= 6 && candidate.length >= alias.length && candidate.includes(alias))
-      ));
+      return candidates.some(candidate => wanted.has(candidate));
     }
 
     function findTimeSackPrice(name, ids, market, side) {
