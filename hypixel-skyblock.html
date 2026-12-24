@@ -3275,10 +3275,14 @@
       const pricedRows=(production.rows||[]).map(([item,amount,itemId])=>{
         const compacted=Object.values(MINION_ENCHANTED_COMPACTIONS).find(recipe=>recipe.name===item);
         const marketIds=itemId?[itemId]:(compacted?[compacted.id]:[]);
-        const bazaarPrice=findTimeSackPrice(item,marketIds,"bazaar","sell");
-        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,marketIds,"auction","sell");
+        const bazaarMatch=bazaarProducts.find(product=>marketItemMatches(product,item,marketIds));
+        const bazaarMarketPrice=findTimeSackPrice(item,marketIds,"bazaar","sell");
+        // A listed Bazaar product with no active instant-sell orders is still
+        // assigned a minimal 0.1 coin value instead of being treated as unpriced.
+        const bazaarPrice=bazaarMatch && bazaarMarketPrice===0?0.1:bazaarMarketPrice;
+        const auctionPrice=bazaarMatch?0:findTimeSackPrice(item,marketIds,"auction","sell");
         const price=bazaarPrice>0?bazaarPrice:auctionPrice;
-        return {item,amount,price,value:price>0?amount*price:null,source:bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
+        return {item,amount,price,value:price>0?amount*price:null,source: bazaarMatch && bazaarMarketPrice===0?"Bazaar minimum fallback":bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
       });
       const pricedTotal=pricedRows.reduce((sum,row)=>sum+(row.value||0),0);
       const allOutputsPriced=pricedRows.length>0&&pricedRows.every(row=>row.value!==null);
