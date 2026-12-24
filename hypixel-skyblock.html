@@ -784,18 +784,23 @@
       { start: "Not Very Moldy Bread", end: "Very Moldy Bread", startIds: ["NOT_VERY_MOLDY_BREAD"], endIds: ["VERY_MOLDY_BREAD"], startMarket: "auction", endMarket: "bazaar", hours: 150 }
     ];
 
-    function marketItemMatches(item, name, ids) {
-      // Match only complete normalized names or canonical IDs. Substring matching
-      // incorrectly lets raw drops inherit enchanted-item prices (e.g. Leather
-      // matching Enchanted Leather), and can confuse other tiered item names too.
-      const wanted = new Set([name, ...(ids || [])].map(normalizeMarketName).filter(Boolean));
-      const candidates = [
-        item.name, item.itemName, item.item_name, item.displayName, item.display_name,
-        item.productId, item.product_id, item.productID, item.itemId, item.item_id,
-        item.tag, item.id
-      ].filter(Boolean).map(normalizeMarketName);
+    function normalizeMarketId(value) {
+      // Keep Minecraft metadata separators intact: LOG:2 (Birch) is not LOG_2 (Acacia).
+      return String(value || "").trim().toUpperCase();
+    }
 
-      return candidates.some(candidate => wanted.has(candidate));
+    function marketItemMatches(item, name, ids) {
+      // Match complete display names or canonical IDs only. Never use substring
+      // matching: Leather must not inherit Enchanted Leather, and LOG:2 must not
+      // inherit LOG_2 pricing just because punctuation was stripped.
+      const wantedNames = new Set([name].map(normalizeMarketName).filter(Boolean));
+      const wantedIds = new Set((ids || []).map(normalizeMarketId).filter(Boolean));
+      const nameCandidates = [item.name,item.itemName,item.item_name,item.displayName,item.display_name]
+        .filter(Boolean).map(normalizeMarketName);
+      const idCandidates = [item.name,item.productId,item.product_id,item.productID,item.itemId,item.item_id,item.tag,item.id]
+        .filter(Boolean).map(normalizeMarketId);
+      return nameCandidates.some(candidate => wantedNames.has(candidate)) ||
+        idCandidates.some(candidate => wantedIds.has(candidate));
     }
 
     function findTimeSackPrice(name, ids, market, side) {
@@ -2475,6 +2480,14 @@
         ? Number(amount).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:3})
         : Math.floor(amount).toLocaleString();
     }
+    // Fallback shop values for minion drops without a Bazaar/Auction House listing.
+    // Iron/Gold Ore and ordinary flowers sell to NPC shops at these per-item prices.
+    const MINION_NPC_SELL_PRICES = {
+      "Iron Ore":3,"Gold Ore":3,
+      "Dandelion":1,"Poppy":1,"Allium":1,"Azure Bluet":1,"Blue Orchid":1,
+      "Peony":1,"Oxeye Daisy":1,"Rose Bush":1,"Lilac":1,"Red Tulip":1,
+      "White Tulip":1,"Pink Tulip":1,"Orange Tulip":1
+    };
     const MINION_EXTRA_DROP_LABELS = {
       SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool", NETHER_STALK:"Nether Wart", BLAZE_ROD:"Blaze Rod", GLOWSTONE_DUST:"Glowstone Dust", MAGMA_CREAM:"Magma Cream", CHILI_PEPPER:"Chili Pepper", INFERNO_VERTEX:"Inferno Vertex", INFERNO_APEX:"Inferno Apex", REAPER_PEPPER:"Reaper Pepper", GABAGOOL_THE_FISH:"Gabagool the Fish", HYPERGOLIC_IONIZED_CERAMICS:"Hypergolic Ionized Ceramics",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
@@ -3288,8 +3301,9 @@
         // assigned a minimal 0.1 coin value instead of being treated as unpriced.
         const bazaarPrice=bazaarMatch && bazaarMarketPrice===0?0.1:bazaarMarketPrice;
         const auctionPrice=bazaarMatch?0:findTimeSackPrice(item,marketIds,"auction","sell");
-        const price=bazaarPrice>0?bazaarPrice:auctionPrice;
-        return {item,amount,itemId,price,value:price>0?amount*price:null,source: bazaarMatch && bazaarMarketPrice===0?"Bazaar minimum fallback":bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
+        const npcPrice=!bazaarMatch && auctionPrice===0?Number(MINION_NPC_SELL_PRICES[item]||0):0;
+        const price=bazaarPrice>0?bazaarPrice:auctionPrice>0?auctionPrice:npcPrice;
+        return {item,amount,itemId,price,value:price>0?amount*price:null,source: bazaarMatch && bazaarMarketPrice===0?"Bazaar minimum fallback":bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":npcPrice>0?"NPC sell price":"Market price unavailable"};
       });
       const pricedTotal=pricedRows.reduce((sum,row)=>sum+(row.value||0),0);
       const allOutputsPriced=pricedRows.length>0&&pricedRows.every(row=>row.value!==null);
