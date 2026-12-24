@@ -3731,7 +3731,7 @@
       const addOutput = (id, amount) => {
         if (!id || !Number.isFinite(amount) || amount <= 0) return;
         const label = MINION_EXTRA_DROP_LABELS[id] || (profile.drops.find(drop => drop.id === id)?.item) ||
-          id.replace(/:\\d+$/,"").replace(/_/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase());
+          id.replace(/:\d+$/,"").replace(/_/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase());
         outputs.set(label,(outputs.get(label)||0)+amount);
         outputItemIds.set(label,id);
       };
