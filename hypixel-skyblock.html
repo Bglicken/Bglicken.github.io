@@ -2470,7 +2470,7 @@
   }
 };
     const MINION_EXTRA_DROP_LABELS = {
-      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool", NETHER_STALK:"Nether Wart",
+      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool", NETHER_STALK:"Nether Wart", BLAZE_ROD:"Blaze Rod", GLOWSTONE_DUST:"Glowstone Dust", MAGMA_CREAM:"Magma Cream",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
       CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
       PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
@@ -3272,10 +3272,11 @@
       const multiplier=getSelectedProductionOutputMultiplier();
       const formatted=String(Number(multiplier.toFixed(2)));
       const production=calculateSelectedMinionProduction();
-      const pricedRows=(production.rows||[]).map(([item,amount])=>{
+      const pricedRows=(production.rows||[]).map(([item,amount,itemId])=>{
         const compacted=Object.values(MINION_ENCHANTED_COMPACTIONS).find(recipe=>recipe.name===item);
-        const bazaarPrice=findTimeSackPrice(item,compacted?[compacted.id]:[],"bazaar","sell");
-        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,compacted?[compacted.id]:[],"auction","sell");
+        const marketIds=itemId?[itemId]:(compacted?[compacted.id]:[]);
+        const bazaarPrice=findTimeSackPrice(item,marketIds,"bazaar","sell");
+        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,marketIds,"auction","sell");
         const price=bazaarPrice>0?bazaarPrice:auctionPrice;
         return {item,amount,price,value:price>0?amount*price:null,source:bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
       });
@@ -3726,11 +3727,13 @@
 
       const hasUpgrade = name => selectedUpgrades.some(upgrade => upgrade.name === name);
       const outputs = new Map();
+      const outputItemIds = new Map();
       const addOutput = (id, amount) => {
         if (!id || !Number.isFinite(amount) || amount <= 0) return;
         const label = MINION_EXTRA_DROP_LABELS[id] || (profile.drops.find(drop => drop.id === id)?.item) ||
-          id.replace(/:\\d+$/,"").replace(/_/g," ").toLowerCase().replace(/\\b\\w/g,char=>char.toUpperCase());
+          id.replace(/:\\d+$/,"").replace(/_/g," ").toLowerCase().replace(/\b\w/g,char=>char.toUpperCase());
         outputs.set(label,(outputs.get(label)||0)+amount);
+        outputItemIds.set(label,id);
       };
 
       // Apply base-drop replacements before calculating spreading chances.
@@ -3835,7 +3838,14 @@
       // Compactor also receives the Auto Smelter replacements above.
       const hasSuperCompactor = hasUpgrade("Super Compactor 3000") || hasUpgrade("Dwarven Super Compactor");
       const displayedOutputs = new Map();
+      const displayedOutputIds = new Map();
+      const addDisplayedOutput = (label,amount,id) => {
+        if (!(amount > 0)) return;
+        displayedOutputs.set(label,(displayedOutputs.get(label)||0)+amount);
+        if (id) displayedOutputIds.set(label,id);
+      };
       outputs.forEach((amount,item) => {
+        const sourceId = outputItemIds.get(item);
         const recipe = hasSuperCompactor ? MINION_ENCHANTED_COMPACTIONS[item] : null;
         if (dwarvenWoodConversion && item === "Coal") {
           // Wood + Dwarven Super Compactor: logs -> Coal -> Enchanted Coal
@@ -3844,9 +3854,9 @@
           const rawCoalRemainder = amount % 160;
           const enchantedCoalBlocks = Math.floor(enchantedCoal / 160);
           const enchantedCoalRemainder = enchantedCoal % 160;
-          if (enchantedCoalBlocks > 0) displayedOutputs.set("Enchanted Coal Block",(displayedOutputs.get("Enchanted Coal Block")||0)+enchantedCoalBlocks);
-          if (enchantedCoalRemainder > 0) displayedOutputs.set("Enchanted Coal",(displayedOutputs.get("Enchanted Coal")||0)+enchantedCoalRemainder);
-          if (rawCoalRemainder > 0) displayedOutputs.set("Coal",(displayedOutputs.get("Coal")||0)+rawCoalRemainder);
+          if (enchantedCoalBlocks > 0) addDisplayedOutput("Enchanted Coal Block",enchantedCoalBlocks,"ENCHANTED_COAL_BLOCK");
+          if (enchantedCoalRemainder > 0) addDisplayedOutput("Enchanted Coal",enchantedCoalRemainder,"ENCHANTED_COAL");
+          if (rawCoalRemainder > 0) addDisplayedOutput("Coal",rawCoalRemainder,"COAL");
         } else if (hasUpgrade("Dwarven Super Compactor") && item === "Copper Ingot") {
           // Copper has a second Dwarven compaction tier:
           // 160 Copper -> 1 Enchanted Copper Ingot; 160 enchanted ingots -> 1 block.
@@ -3854,24 +3864,24 @@
           const rawCopperRemainder = amount % 160;
           const enchantedCopperBlocks = Math.floor(enchantedCopper / 160);
           const enchantedCopperRemainder = enchantedCopper % 160;
-          if (enchantedCopperBlocks > 0) displayedOutputs.set("Enchanted Copper Block",(displayedOutputs.get("Enchanted Copper Block")||0)+enchantedCopperBlocks);
-          if (enchantedCopperRemainder > 0) displayedOutputs.set("Enchanted Copper Ingot",(displayedOutputs.get("Enchanted Copper Ingot")||0)+enchantedCopperRemainder);
-          if (rawCopperRemainder > 0) displayedOutputs.set("Copper Ingot",(displayedOutputs.get("Copper Ingot")||0)+rawCopperRemainder);
+          if (enchantedCopperBlocks > 0) addDisplayedOutput("Enchanted Copper Block",enchantedCopperBlocks,"ENCHANTED_COPPER_BLOCK");
+          if (enchantedCopperRemainder > 0) addDisplayedOutput("Enchanted Copper Ingot",enchantedCopperRemainder,"ENCHANTED_COPPER");
+          if (rawCopperRemainder > 0) addDisplayedOutput("Copper Ingot",rawCopperRemainder,"COPPER_INGOT");
         } else if (recipe) {
           // Each minion compacts its own inventory independently. Do not pool
           // partial stacks from separate minions before applying the recipe.
           const enchantedAmount = Math.floor(amount / recipe.ratio);
           const rawRemainder = amount % recipe.ratio;
-          if (enchantedAmount > 0) displayedOutputs.set(recipe.name,(displayedOutputs.get(recipe.name)||0)+enchantedAmount);
-          if (rawRemainder > 0) displayedOutputs.set(item,(displayedOutputs.get(item)||0)+rawRemainder);
+          if (enchantedAmount > 0) addDisplayedOutput(recipe.name,enchantedAmount,recipe.id);
+          if (rawRemainder > 0) addDisplayedOutput(item,rawRemainder,sourceId);
         } else {
-          displayedOutputs.set(item,(displayedOutputs.get(item)||0)+amount);
+          addDisplayedOutput(item,amount,sourceId);
         }
       });
 
       // Multiply only after each individual minion's inventory has been compacted.
       const rows = Array.from(displayedOutputs.entries())
-        .map(([item,amount]) => [item,Math.floor(amount * minionCount)])
+        .map(([item,amount]) => [item,Math.floor(amount * minionCount),displayedOutputIds.get(item)||null])
         .filter(([,amount]) => amount > 0)
         .sort((a,b) => b[1]-a[1]);
       const total = rows.reduce((sum,[,amount]) => sum+amount,0);
