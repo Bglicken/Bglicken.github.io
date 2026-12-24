@@ -2469,6 +2469,12 @@
     ]
   }
 };
+    const INFERNO_LEGENDARY_EXPECTED_DROP_IDS = new Set(["CHILI_PEPPER","INFERNO_VERTEX","INFERNO_APEX","REAPER_PEPPER","GABAGOOL_THE_FISH"]);
+    function formatMinionOutputAmount(amount,itemId) {
+      return INFERNO_LEGENDARY_EXPECTED_DROP_IDS.has(itemId)
+        ? Number(amount).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:3})
+        : Math.floor(amount).toLocaleString();
+    }
     const MINION_EXTRA_DROP_LABELS = {
       SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool", NETHER_STALK:"Nether Wart", BLAZE_ROD:"Blaze Rod", GLOWSTONE_DUST:"Glowstone Dust", MAGMA_CREAM:"Magma Cream", CHILI_PEPPER:"Chili Pepper", INFERNO_VERTEX:"Inferno Vertex", INFERNO_APEX:"Inferno Apex", REAPER_PEPPER:"Reaper Pepper", GABAGOOL_THE_FISH:"Gabagool the Fish", HYPERGOLIC_IONIZED_CERAMICS:"Hypergolic Ionized Ceramics",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
@@ -3283,7 +3289,7 @@
         const bazaarPrice=bazaarMatch && bazaarMarketPrice===0?0.1:bazaarMarketPrice;
         const auctionPrice=bazaarMatch?0:findTimeSackPrice(item,marketIds,"auction","sell");
         const price=bazaarPrice>0?bazaarPrice:auctionPrice;
-        return {item,amount,price,value:price>0?amount*price:null,source: bazaarMatch && bazaarMarketPrice===0?"Bazaar minimum fallback":bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
+        return {item,amount,itemId,price,value:price>0?amount*price:null,source: bazaarMatch && bazaarMarketPrice===0?"Bazaar minimum fallback":bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":"Market price unavailable"};
       });
       const pricedTotal=pricedRows.reduce((sum,row)=>sum+(row.value||0),0);
       const allOutputsPriced=pricedRows.length>0&&pricedRows.every(row=>row.value!==null);
@@ -3302,7 +3308,7 @@
       document.getElementById("minion-profit-summary").textContent="Total Profit: "+(dailyProfit!==null?minionMoney(dailyProfit):"—")+"/Day after "+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days to Payoff Setup Costs";
       const incomeItems=document.getElementById("minion-income-items");
       if(incomeItems) incomeItems.innerHTML=pricedRows.length?pricedRows.map(row=>
-        '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+Math.floor(row.amount).toLocaleString()+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
+        '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+formatMinionOutputAmount(row.amount,row.itemId)+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
       ).join(""):'<div class="minion-cost-line"><span>No calculator production available</span><strong>—</strong></div>';
       const incomeNote=document.getElementById("minion-income-note");
       if(incomeNote) incomeNote.textContent=allOutputsPriced
@@ -3904,14 +3910,20 @@
 
       // Multiply only after each individual minion's inventory has been compacted.
       const rows = Array.from(displayedOutputs.entries())
-        .map(([item,amount]) => [item,Math.floor(amount * minionCount),displayedOutputIds.get(item)||null])
+        .map(([item,amount]) => {
+          const itemId=displayedOutputIds.get(item)||null;
+          // Rare Hypergolic drops are expected-value estimates, so preserve fractional
+          // daily rates instead of hiding sub-one-per-day output through floor().
+          const totalAmount=INFERNO_LEGENDARY_EXPECTED_DROP_IDS.has(itemId)?amount*minionCount:Math.floor(amount*minionCount);
+          return [item,totalAmount,itemId];
+        })
         .filter(([,amount]) => amount > 0)
         .sort((a,b) => b[1]-a[1]);
       const total = rows.reduce((sum,[,amount]) => sum+amount,0);
       const number = value => Math.floor(value).toLocaleString();
       const decimal = value => Number(value).toFixed(1);
-      const breakdown = rows.map(([item,amount]) =>
-        '<div class="minion-cost-line"><span>'+escapeHtml(item)+':</span><strong>'+number(amount)+'/day</strong></div>'
+      const breakdown = rows.map(([item,amount,itemId]) =>
+        '<div class="minion-cost-line"><span>'+escapeHtml(item)+':</span><strong>'+formatMinionOutputAmount(amount,itemId)+'/day</strong></div>'
       ).join("");
       const notes = [
         'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
