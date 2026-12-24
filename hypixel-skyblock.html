@@ -2470,7 +2470,7 @@
   }
 };
     const MINION_EXTRA_DROP_LABELS = {
-      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool", NETHER_STALK:"Nether Wart", BLAZE_ROD:"Blaze Rod", GLOWSTONE_DUST:"Glowstone Dust", MAGMA_CREAM:"Magma Cream",
+      SULPHUR_ORE:"Sulphur", CORRUPTED_FRAGMENT:"Corrupted Fragment", RAW_SOULFLOW:"Raw Soulflow", DIAMOND:"Diamond", POTATO_ITEM:"Potato", COAL:"Coal", IRON_INGOT:"Iron Ingot", GOLD_INGOT:"Gold Ingot", COPPER_INGOT:"Copper Ingot", CRUDE_GABAGOOL:"Crude Gabagool", NETHER_STALK:"Nether Wart", BLAZE_ROD:"Blaze Rod", GLOWSTONE_DUST:"Glowstone Dust", MAGMA_CREAM:"Magma Cream", CHILI_PEPPER:"Chili Pepper", INFERNO_VERTEX:"Inferno Vertex", INFERNO_APEX:"Inferno Apex", REAPER_PEPPER:"Reaper Pepper", GABAGOOL_THE_FISH:"Gabagool the Fish", HYPERGOLIC_IONIZED_CERAMICS:"Hypergolic Ionized Ceramics",
       LUSH_BERBERIS:"Lush Berberis", JACOBS_TICKET:"Jacob's Ticket", FRENCH_FRIES:"French Fries",
       CACTUS_GREEN:"Cactus Green", GLASS:"Glass", BRICKS:"Bricks", STONE:"Stone",
       PURPLE_CANDY:"Purple Candy", RED_GIFT:"Red Gift", EGG:"Egg"
@@ -2660,11 +2660,12 @@
       {name:"Dayswitch",rarity:"RARE",durationHours:null,boost:0.20,market:"bazaar",ids:["DAYSWITCH"],texture:minionWikiTexture("Dayswitch","8eef3"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Sunflowers."},
       {name:"Nightswitch",rarity:"RARE",durationHours:null,boost:0.20,market:"bazaar",ids:["NIGHTSWITCH"],texture:minionWikiTexture("Nightswitch","4f3c2"),allowedMinions:["Sunflower"],note:"Only usable on Sunflower Minions; changes their output to Moonflowers."},
       ...[
-        {grade:"Rare",speed:10,gabagool:"Fuel Gabagool",gabagoolId:"FUEL_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["CRUDE_GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_STALK_DISTILLATE","GLOWSTONE_DUST_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]},
-        {grade:"Epic",speed:15,gabagool:"Heavy Gabagool",gabagoolId:"HEAVY_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["CRUDE_GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_STALK_DISTILLATE","GLOWSTONE_DUST_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]}
+        {grade:"Rare",speed:10,gabagool:"Fuel Gabagool",gabagoolId:"FUEL_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],fuelItemIds:["INFERNO_FUEL_CRUDE_GABAGOOL","INFERNO_FUEL_BLAZE_ROD","INFERNO_FUEL_NETHER_STALK","INFERNO_FUEL_GLOWSTONE_DUST","INFERNO_FUEL_MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["CRUDE_GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_STALK_DISTILLATE","GLOWSTONE_DUST_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]},
+        {grade:"Epic",speed:15,gabagool:"Heavy Gabagool",gabagoolId:"HEAVY_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],fuelItemIds:["INFERNO_HEAVY_CRUDE_GABAGOOL","INFERNO_HEAVY_BLAZE_ROD","INFERNO_HEAVY_NETHER_STALK","INFERNO_HEAVY_GLOWSTONE_DUST","INFERNO_HEAVY_MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["CRUDE_GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_STALK_DISTILLATE","GLOWSTONE_DUST_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]},
+        {grade:"Legendary",speed:20,gabagool:"Hypergolic Gabagool",gabagoolId:"HYPERGOLIC_GABAGOOL",fuelNames:["Crude Gabagool","Blaze Rod","Nether Stalk","Glowstone Dust","Magma Cream"],fuelIds:["CRUDE_GABAGOOL","BLAZE_ROD","NETHER_STALK","GLOWSTONE_DUST","MAGMA_CREAM"],fuelItemIds:["INFERNO_HYPERGOLIC_CRUDE_GABAGOOL","INFERNO_HYPERGOLIC_BLAZE_ROD","INFERNO_HYPERGOLIC_NETHER_STALK","INFERNO_HYPERGOLIC_GLOWSTONE_DUST","INFERNO_HYPERGOLIC_MAGMA_CREAM"],distillates:["Gabagool Distillate","Blaze Rod Distillate","Nether Wart Distillate","Glowstone Distillate","Magma Cream Distillate"],distillateIds:["CRUDE_GABAGOOL_DISTILLATE","BLAZE_ROD_DISTILLATE","NETHER_STALK_DISTILLATE","GLOWSTONE_DUST_DISTILLATE","MAGMA_CREAM_DISTILLATE"],amounts:[1,1,5,2.5,2]}
       ].flatMap(group=>group.fuelNames.map((specialty,index)=>{
         const name="Inferno Minion Fuel ("+(group.grade==="Epic"?"Heavy ":"")+specialty+")";
-        return {name,durationHours:24,boost:0,market:"auction",ids:[name.toUpperCase().replace(/[^A-Z0-9]+/g,"_")],texture:minionWikiTexture("Inferno_Minion_Fuel"),allowedMinions:["Inferno"],infernoFuel:true,rarity:group.grade,infernoSpeedMultiplier:group.speed,specialtyName:specialty,specialtyId:group.fuelIds[index],specialtyAmount:group.amounts[index],gabagoolName:group.gabagool,gabagoolId:group.gabagoolId,distillateName:group.distillates[index],distillateId:group.distillateIds[index],specialEffect:"×"+group.speed+" Inferno Fuel speed · 80% specialty output"};
+        return {name,durationHours:24,boost:0,market:"auction",ids:[group.fuelItemIds[index]],texture:minionWikiTexture("Inferno_Minion_Fuel"),allowedMinions:["Inferno"],infernoFuel:true,infernoLegendary:group.grade==="Legendary",rarity:group.grade,infernoSpeedMultiplier:group.speed,specialtyName:specialty,specialtyId:group.fuelIds[index],specialtyAmount:group.amounts[index],gabagoolName:group.gabagool,gabagoolId:group.gabagoolId,distillateName:group.distillates[index],distillateId:group.distillateIds[index],specialEffect:"×"+group.speed+" Inferno Fuel speed · 80% specialty output"+(group.grade==="Legendary"?" · Hypergolic rare drops":"")};
       }))
 
     ];
@@ -3785,6 +3786,24 @@
         addOutput(activeInfernoFuel.specialtyId,specialtyPerDay);
         spreadingTriggersPerDay+=specialtyPerDay;
       }
+      // Hypergolic (Legendary) fuels independently roll every special drop on each action.
+      // Keep these expected amounts on a per-minion basis until after each minion is processed.
+      if(usingInfernoFuel && activeInfernoFuel.infernoLegendary) {
+        const legendaryDrops=[
+          {id:"CHILI_PEPPER",chance:136},
+          {id:"INFERNO_VERTEX",chance:5950},
+          {id:"INFERNO_APEX",chance:1309091,multiplier:getInfernoApexDropMultiplier()},
+          {id:"REAPER_PEPPER",chance:458182},
+          {id:"GABAGOOL_THE_FISH",chance:3927273}
+        ];
+        legendaryDrops.forEach(drop=>{
+          const expectedPerDay=actionsPerDay*(drop.multiplier||1)/drop.chance;
+          addOutput(drop.id,expectedPerDay);
+          spreadingTriggersPerDay+=expectedPerDay;
+        });
+        // One ceramic is produced when each 24-hour Hypergolic fuel expires.
+        addOutput("HYPERGOLIC_IONIZED_CERAMICS",1);
+      }
 
       // Enchanted Egg: one egg per harvest while the island is unloaded.
       if (selectedMinion === "Chicken" && hasUpgrade("Enchanted Egg")) {
@@ -3897,10 +3916,10 @@
       const notes = [
         'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
         'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
-        usingInfernoFuel ? 'Inferno '+activeInfernoFuel.rarity+' Fuel: '+(1+activeInfernoFuel.infernoSpeedMultiplier)+'× effective action speed; 20% Crude Gabagool and 80% '+activeInfernoFuel.specialtyName+' at '+activeInfernoFuel.specialtyAmount+' average per specialty harvest. Fuel is consumed every 24 hours.' : '',
+        usingInfernoFuel ? 'Inferno '+activeInfernoFuel.rarity+' Fuel: '+(1+activeInfernoFuel.infernoSpeedMultiplier)+'× effective action speed; 20% Crude Gabagool and 80% '+activeInfernoFuel.specialtyName+' at '+activeInfernoFuel.specialtyAmount+' average per specialty harvest. Fuel is consumed every 24 hours.'+(activeInfernoFuel.infernoLegendary?' Hypergolic drops are rolled independently per action; Tier X/XI doubles Inferno Apex. One Hypergolic Ionized Ceramics is produced per fuel expiration.':'') : '',
         'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compaction is calculated per minion before multiplying by the selected minion count; partial stacks from different minions are never combined.',
         'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
-        selectedMinion === "Inferno" ? (selectedMinionTier >= 10 ? "Apex Minion (Tier X/XI): each Inferno Apex drop is doubled. Inferno Fuel drop chances are not included yet." : "Apex Minion ability unlocks at Tier X; Inferno Apex drops are not included until Inferno Fuel is implemented.") : "",
+        selectedMinion === "Inferno" && !(usingInfernoFuel && activeInfernoFuel.infernoLegendary) ? (selectedMinionTier >= 10 ? "Apex Minion (Tier X/XI): each Inferno Apex drop is doubled when Legendary Inferno Fuel is active." : "Apex Minion ability unlocks at Tier X; Hypergolic rare drops require Legendary Inferno Fuel.") : "",
         hasUpgrade("Enchanted Egg") ? "Enchanted Egg uses the unloaded-island rate of one Egg per harvest." : "",
         corruptSoilNote
       ].filter(Boolean).join(' ');
