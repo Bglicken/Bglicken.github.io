@@ -3464,7 +3464,7 @@
         :"Some items have no current market listing; the market-value estimate is incomplete. ")+
         (hopperRate>0?(hopperKnown?"After all storage slots are allocated, each item continues filling its own partial stacks; "+hopperName+" sells only that item’s overflow once its allocated stacks reach 64 each, at "+Math.round(hopperRate*100)+"% of NPC sell price. Items without an NPC sell price contribute $0.":"Hopper revenue could not be calculated from the available NPC price values."):"Without an automated hopper, drops that cannot fit in their allocated stacks are lost; other partially filled item stacks can continue filling.")+
         " Recurring fuel and beacon costs are deducted across the selected number of days.";
-      return {incomeKnown,dailyGross,dailyProfit,totalIncome:dailyGross,totalProfit,payoffDays,setupCost,pricedRows,allOutputsPriced,fullDays,hopperDaily,hopperCoins,hopperKnown,days,capacity};
+      return {incomeKnown,dailyGross,totalIncome:dailyGross,totalProfit,payoffDays,setupCost,pricedRows,allOutputsPriced,fullDays,hopperDaily,hopperKnown,days,capacity,storageAllocation};
     }
     function updateMinionCost() {
       const total = document.getElementById("minion-cost-total");
