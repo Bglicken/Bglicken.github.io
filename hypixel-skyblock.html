@@ -3959,7 +3959,7 @@
         addOutput(activeInfernoFuel.specialtyId,specialtyPerDay);
         spreadingTriggersPerDay+=specialtyPerDay;
       }
-      // Hypergolic (Legendary) fuels independently roll every special drop on each action.
+      // Hypergolic (Legendary) fuels independently roll each special drop per harvest.
       // Keep these expected amounts on a per-minion basis until after each minion is processed.
       if(usingInfernoFuel && activeInfernoFuel.infernoLegendary) {
         const legendaryDrops=[
@@ -3970,7 +3970,9 @@
           {id:"GABAGOOL_THE_FISH",chance:3927273}
         ];
         legendaryDrops.forEach(drop=>{
-          const expectedPerDay=actionsPerDay*(drop.multiplier||1)/drop.chance;
+          // Hypergolic rare-drop chances are per harvest, not per minion
+          // action. Inferno requires two actions for one harvest.
+          const expectedPerDay=harvestsPerDay*(drop.multiplier||1)/drop.chance;
           addOutput(drop.id,expectedPerDay);
           spreadingTriggersPerDay+=expectedPerDay;
         });
