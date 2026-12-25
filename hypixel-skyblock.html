@@ -481,6 +481,7 @@
       <section class="minion-profit" aria-label="Total profit calculator">
         <button class="minion-cost-toggle minion-profit-toggle" id="minion-profit-toggle" type="button" aria-expanded="false" aria-controls="minion-profit-content"><strong id="minion-profit-summary">Total Profit: — (—/Day)&#10;— Days To Payoff Setup Costs&#10;Storage Slots Filled in — Days</strong></button>
         <div id="minion-profit-content" hidden>
+      <p class="minion-cost-note" id="minion-payoff-note">Payoff estimates include setup costs, recurring costs, storage limits, and hopper revenue.</p>
       <section class="minion-cost" aria-label="Total minion cost">
         <button class="minion-cost-toggle" id="minion-cost-toggle" type="button" aria-expanded="false" aria-controls="minion-cost-breakdown">
           <span>TOTAL COST:</span><strong id="minion-cost-total">— + $0/Day</strong>
@@ -3371,11 +3372,11 @@
         const marketIds=itemId?[itemId]:(compacted?[compacted.id]:[]);
         const bazaarMatch=bazaarProducts.find(product=>marketItemMatches(product,item,marketIds));
         const bazaarMarketPrice=findTimeSackPrice(item,marketIds,"bazaar","sell");
-        // A listed Bazaar product with no active instant-sell orders is still
-        // assigned a minimal 0.1 coin value instead of being treated as unpriced.
-        const bazaarPrice=bazaarMatch && bazaarMarketPrice===0?0.1:bazaarMarketPrice;
-        const auctionPrice=bazaarMatch?0:findTimeSackPrice(item,marketIds,"auction","sell");
-        const npcPrice=!bazaarMatch && auctionPrice===0?Number(MINION_NPC_SELL_PRICES[item]||0):0;
+        // Never invent a fallback price for a listed Bazaar item with no buy orders.
+        // Use Bazaar instant-sell value first, then AH lowest BIN, then NPC value.
+        const bazaarPrice=bazaarMarketPrice;
+        const auctionPrice=bazaarPrice>0?0:findTimeSackPrice(item,marketIds,"auction","sell");
+        const npcPrice=bazaarPrice<=0&&auctionPrice<=0?getMinionNpcSellPrice(item,itemId):0;
         const price=bazaarPrice>0?bazaarPrice:auctionPrice>0?auctionPrice:npcPrice;
         const perMinion=perMinionAmountByItem.get(item);
         return {item,amount,itemId,perMinionAmount:perMinion?perMinion.amount:amount/count,npcPrice:getMinionNpcSellPrice(item,itemId),price,value:price>0?amount*price:null,source: bazaarMatch && bazaarMarketPrice===0?"Bazaar minimum fallback":bazaarPrice>0?"Bazaar instant-sell":auctionPrice>0?"Auction House lowest BIN":npcPrice>0?"NPC sell price":"Market price unavailable"};
@@ -3425,6 +3426,11 @@
       const baseIncome=incomeKnown?dailyGross/(count*(multiplier||1)):null;
       const dailyCostKnown=Number.isFinite(dailyCost);
       const setupCostKnown=Number.isFinite(setupCost);
+      const postStorageRevenueDaily=incomeKnown?pricedRows.reduce((sum,row)=>{
+        const npc=getMinionNpcSellPrice(row.item,row.itemId);
+        return sum+row.perMinionAmount*count*(Number.isFinite(npc)&&npc>0?npc:0)*hopperRate;
+      },0):null;
+      const postStorageNetDaily=postStorageRevenueDaily!==null&&dailyCostKnown?postStorageRevenueDaily-dailyCost:null;
       let payoffDays=null;
       if(setupCostKnown) {
         if(setupCost<=0) payoffDays=0;
@@ -3459,6 +3465,10 @@
       document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(dailyGross):pricedTotal>0?minionMoney(pricedTotal)+"+":"Income unavailable";
       const fullDaysText=fullDays===null?"Unknown":fullDays.toFixed(fullDays<10?2:1);
       document.getElementById("minion-profit-summary").textContent="Total Profit: "+(totalProfit!==null?minionMoney(totalProfit):"—")+" ("+(totalProfit!==null?minionMoney(totalProfit/days):"—")+"/Day)\n"+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days To Payoff Setup Costs\nStorage Slots Filled in "+fullDaysText+" Days";
+      const payoffNote=document.getElementById("minion-payoff-note");
+      if(payoffNote) payoffNote.textContent=payoffDays===Infinity&&postStorageNetDaily!==null
+        ?"After storage fills, estimated hopper revenue is "+minionMoney(postStorageRevenueDaily)+"/Day against "+minionMoney(dailyCost)+"/Day in recurring costs ("+minionMoney(postStorageNetDaily)+"/Day net). Since that does not recover the remaining setup cost, payoff is not reached at these settings."
+        :"Payoff includes one-time setup costs, recurring fuel and beacon costs, storage limits, and hopper revenue.";
       const incomeItems=document.getElementById("minion-income-items");
       if(incomeItems) incomeItems.innerHTML=(pricedRows.length?pricedRows.map(row=>
         '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+formatMinionOutputAmount(row.amount,row.itemId)+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
@@ -3470,7 +3480,7 @@
         :"Some items have no current market listing; the market-value estimate is incomplete. ")+
         (hopperRate>0?(hopperKnown?"After all storage slots are allocated, each item continues filling its own partial stacks; "+hopperName+" sells only that item’s overflow once its allocated stacks reach 64 each, at "+Math.round(hopperRate*100)+"% of NPC sell price. Items without an NPC sell price contribute $0.":"Hopper revenue could not be calculated from the available NPC price values."):"Without an automated hopper, drops that cannot fit in their allocated stacks are lost; other partially filled item stacks can continue filling.")+
         " Recurring fuel and beacon costs are deducted across the selected number of days.";
-      return {incomeKnown,dailyGross,totalIncome:dailyGross,totalProfit,payoffDays,setupCost,pricedRows,allOutputsPriced,fullDays,hopperDaily,hopperRevenue,storedMarketRevenue,hopperKnown,days,capacity,storageAllocation};
+      return {incomeKnown,dailyGross,totalIncome:dailyGross,totalProfit,payoffDays,setupCost,pricedRows,allOutputsPriced,fullDays,hopperDaily,hopperRevenue,storedMarketRevenue,hopperKnown,days,capacity,storageAllocation,postStorageRevenueDaily,postStorageNetDaily};
     }
     function updateMinionCost() {
       const total = document.getElementById("minion-cost-total");
@@ -4101,7 +4111,7 @@
       const notes = [
         'Based on '+decimal(actionSeconds)+'s per action after +'+decimal(speedBonus*100)+'% combined speed; '+number(actionsPerDay)+' actions/day and '+number(harvestsPerDay)+' harvests/day.',
         'Static expected drop table · '+profile.actionsPerHarvest+' action'+(profile.actionsPerHarvest===1?'':'s')+' per harvest · ×'+decimal(outputMultiplier)+' base-drop multiplier.',
-        usingInfernoFuel ? 'Inferno '+activeInfernoFuel.rarity+' Fuel: '+(1+activeInfernoFuel.infernoSpeedMultiplier)+'× effective action speed; 20% Crude Gabagool and 80% '+activeInfernoFuel.specialtyName+' at '+activeInfernoFuel.specialtyAmount+' average per specialty harvest. Fuel is consumed every 24 hours.'+(activeInfernoFuel.infernoLegendary?' Hypergolic drops are rolled independently per action; Tier X/XI doubles Inferno Apex. One Hypergolic Ionized Ceramics is produced per fuel expiration.':'') : '',
+        usingInfernoFuel ? 'Inferno '+activeInfernoFuel.rarity+' Fuel: '+(1+activeInfernoFuel.infernoSpeedMultiplier)+'× effective action speed; 20% Crude Gabagool and 80% '+activeInfernoFuel.specialtyName+' at '+activeInfernoFuel.specialtyAmount+' average per specialty harvest. Fuel is consumed every 24 hours.'+(activeInfernoFuel.infernoLegendary?' Hypergolic rare drops are rolled independently per harvest; Tier X/XI doubles Inferno Apex. One Hypergolic Ionized Ceramics is produced per fuel expiration.':'') : '',
         'Standard unloaded-island baseline; AFK-specific special layouts are not modeled. Super Compactor 3000 converts eligible drops to enchanted items; Dwarven Super Compactor also applies Auto Smelter conversions. Compaction totals are calculated over the selected Number of Days and displayed as average daily output, so progress toward an enchanted recipe is carried across days. Each minion is compacted independently; partial stacks from different minions are never combined.',
         'Soulflow uses its independent offline cooldown and the fuel drop multiplier; it is not affected by minion speed.',
         selectedMinion === "Inferno" && !(usingInfernoFuel && activeInfernoFuel.infernoLegendary) ? (selectedMinionTier >= 10 ? "Apex Minion (Tier X/XI): each Inferno Apex drop is doubled when Legendary Inferno Fuel is active." : "Apex Minion ability unlocks at Tier X; Hypergolic rare drops require Legendary Inferno Fuel.") : "",
