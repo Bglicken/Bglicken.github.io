@@ -4106,6 +4106,32 @@
           addDisplayedOutput(item,amount,sourceId);
         }
       });
+      // Second-stage compaction: enchanted materials that have an enchanted-block
+      // recipe are compacted after the first-stage Super Compactor conversion.
+      // Keep this per-minion and across the same selected horizon so fractional
+      // enchanted items carry forward rather than being rounded away each day.
+      const MINION_ENCHANTED_BLOCK_COMPACTIONS = {
+        "Enchanted Iron Ingot":{name:"Enchanted Iron Block",id:"ENCHANTED_IRON_BLOCK",ratio:160},
+        "Enchanted Gold Ingot":{name:"Enchanted Gold Block",id:"ENCHANTED_GOLD_BLOCK",ratio:160},
+        "Enchanted Diamond":{name:"Enchanted Diamond Block",id:"ENCHANTED_DIAMOND_BLOCK",ratio:160},
+        "Enchanted Emerald":{name:"Enchanted Emerald Block",id:"ENCHANTED_EMERALD_BLOCK",ratio:160},
+        "Enchanted Redstone Dust":{name:"Enchanted Redstone Block",id:"ENCHANTED_REDSTONE_BLOCK",ratio:160},
+        "Enchanted Lapis Lazuli":{name:"Enchanted Lapis Block",id:"ENCHANTED_LAPIS_LAZULI_BLOCK",ratio:160},
+        "Enchanted Nether Quartz":{name:"Enchanted Quartz Block",id:"ENCHANTED_QUARTZ_BLOCK",ratio:160},
+        "Enchanted Mithril":{name:"Enchanted Mithril",id:"ENCHANTED_MITHRIL",ratio:Infinity}
+      };
+      for (const [sourceName,recipe] of Object.entries(MINION_ENCHANTED_BLOCK_COMPACTIONS)) {
+        if (!Number.isFinite(recipe.ratio)) continue;
+        const amount=displayedOutputs.get(sourceName)||0;
+        if (!(amount>0)) continue;
+        const totalEnchanted=amount*simulationDays;
+        const blocks=Math.floor(totalEnchanted/recipe.ratio);
+        const remainder=totalEnchanted-blocks*recipe.ratio;
+        displayedOutputs.delete(sourceName);
+        displayedOutputIds.delete(sourceName);
+        if(blocks>0) addDisplayedOutput(recipe.name,blocks/simulationDays,recipe.id);
+        if(remainder>1e-9) addDisplayedOutput(sourceName,remainder/simulationDays,displayedOutputIds.get(sourceName)||null);
+      }
       // Multiply only after each individual minion's inventory has been compacted.
       const rows = Array.from(displayedOutputs.entries())
         .map(([item,amount]) => {
