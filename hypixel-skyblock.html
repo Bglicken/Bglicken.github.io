@@ -471,7 +471,7 @@
         </div>
       </div>
       <section class="minion-count-section minion-configuration" aria-label="Minion configuration">
-        <div class="minion-configuration-heading">MINION CONFIGURATION</div>
+        <div class="minion-configuration-heading">Minion Configuration</div>
         <div class="minion-configuration-controls">
           <label class="minion-header-count" for="minion-count-input"><span>Total Minions</span><input id="minion-count-input" type="number" min="1" max="99" step="1" value="1" inputmode="numeric" aria-label="Total minions"></label>
           <label class="minion-header-count" for="minion-days-input"><span>Number of Days</span><input id="minion-days-input" type="number" min="1" max="3650" step="1" value="30" inputmode="numeric" aria-label="Number of days"></label>
@@ -3300,11 +3300,13 @@
     }
     const MINION_NPC_PRICE_CACHE_KEY="bglicken-minion-npc-prices-v1";
     let minionNpcSellPricesById=new Map();
+    let minionNpcSellPricesByName=new Map();
     async function loadMinionNpcSellPrices() {
       try {
         const cached=JSON.parse(localStorage.getItem(MINION_NPC_PRICE_CACHE_KEY)||"null");
         if(cached && Date.now()-cached.savedAt<7*86400000 && cached.prices) {
           minionNpcSellPricesById=new Map(Object.entries(cached.prices));
+          minionNpcSellPricesByName=new Map(Object.entries(cached.names||{}));
           return;
         }
       } catch(error) {}
@@ -3313,15 +3315,17 @@
         if(!response.ok) throw new Error("NPC item-price resource unavailable");
         const data=await response.json();
         if(!Array.isArray(data.items)) throw new Error("Invalid NPC item-price resource");
-        const prices={};
-        data.items.forEach(item=>{if(item.id && Number.isFinite(Number(item.npc_sell_price)) && Number(item.npc_sell_price)>0) prices[item.id]=Number(item.npc_sell_price);});
+        const prices={},names={};
+        data.items.forEach(item=>{if(Number.isFinite(Number(item.npc_sell_price)) && Number(item.npc_sell_price)>0){if(item.id)prices[item.id]=Number(item.npc_sell_price);if(item.name)names[String(item.name).trim().toLowerCase()]=Number(item.npc_sell_price);}});
         minionNpcSellPricesById=new Map(Object.entries(prices));
-        localStorage.setItem(MINION_NPC_PRICE_CACHE_KEY,JSON.stringify({savedAt:Date.now(),prices}));
+        minionNpcSellPricesByName=new Map(Object.entries(names));
+        localStorage.setItem(MINION_NPC_PRICE_CACHE_KEY,JSON.stringify({savedAt:Date.now(),prices,names}));
       } catch(error) { console.warn("Minion NPC sell prices could not be refreshed:",error); }
     }
     function getMinionNpcSellPrice(item,itemId) {
       const apiPrice=itemId?Number(minionNpcSellPricesById.get(itemId)||0):0;
-      return apiPrice>0?apiPrice:Number(MINION_NPC_SELL_PRICES[item]||0);
+      const namePrice=Number(minionNpcSellPricesByName.get(String(item||"").trim().toLowerCase())||0);
+      return apiPrice>0?apiPrice:namePrice>0?namePrice:Number(MINION_NPC_SELL_PRICES[item]||0);
     }
     function getMinionDaysUntilFull(perMinionRows,capacitySlots) {
       if(!Number.isFinite(capacitySlots)||capacitySlots<=0||!perMinionRows.length) return null;
