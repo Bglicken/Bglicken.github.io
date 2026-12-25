@@ -2486,9 +2486,7 @@
 };
     const INFERNO_LEGENDARY_EXPECTED_DROP_IDS = new Set(["CHILI_PEPPER","INFERNO_VERTEX","INFERNO_APEX","REAPER_PEPPER","GABAGOOL_THE_FISH"]);
     function formatMinionOutputAmount(amount,itemId) {
-      return INFERNO_LEGENDARY_EXPECTED_DROP_IDS.has(itemId)
-        ? Number(amount).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:3})
-        : Math.floor(amount).toLocaleString();
+      return Number(amount).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:3});
     }
     // Fallback shop values for minion drops without a Bazaar/Auction House listing.
     // Iron/Gold Ore and ordinary flowers sell to NPC shops at these per-item prices.
@@ -4045,48 +4043,51 @@
         displayedOutputs.set(label,(displayedOutputs.get(label)||0)+amount);
         if (id) displayedOutputIds.set(label,id);
       };
+      // Compact against the full selected time horizon, not one calendar day.
+      // Minions retain partial stacks between days, so flooring amount/ratio per
+      // day permanently loses progress toward the next enchanted item.
+      const simulationDays=Math.min(3650,Math.max(1,Math.floor(Number(document.getElementById("minion-days-input")?.value)||30)));
+      const addHorizonCompaction=(label,amount,recipe,rawId)=>{
+        const totalRaw=amount*simulationDays;
+        const compacted=Math.floor(totalRaw/recipe.ratio);
+        const remainder=totalRaw-compacted*recipe.ratio;
+        if(compacted>0) addDisplayedOutput(recipe.name,compacted/simulationDays,recipe.id);
+        if(remainder>1e-9) addDisplayedOutput(label,remainder/simulationDays,rawId);
+      };
       outputs.forEach((amount,item) => {
         const sourceId = outputItemIds.get(item);
         const recipe = hasSuperCompactor ? MINION_ENCHANTED_COMPACTIONS[item] : null;
         if (dwarvenWoodConversion && item === "Coal") {
-          // Wood + Dwarven Super Compactor: logs -> Coal -> Enchanted Coal
-          // -> Enchanted Coal Block (160 Enchanted Coal per block).
-          const enchantedCoal = Math.floor(amount / 160);
-          const rawCoalRemainder = amount % 160;
-          const enchantedCoalBlocks = Math.floor(enchantedCoal / 160);
-          const enchantedCoalRemainder = enchantedCoal % 160;
-          if (enchantedCoalBlocks > 0) addDisplayedOutput("Enchanted Coal Block",enchantedCoalBlocks,"ENCHANTED_COAL_BLOCK");
-          if (enchantedCoalRemainder > 0) addDisplayedOutput("Enchanted Coal",enchantedCoalRemainder,"ENCHANTED_COAL");
-          if (rawCoalRemainder > 0) addDisplayedOutput("Coal",rawCoalRemainder,"COAL");
+          const totalCoal=amount*simulationDays;
+          const enchantedCoal=Math.floor(totalCoal/160);
+          const rawCoalRemainder=totalCoal-enchantedCoal*160;
+          const enchantedCoalBlocks=Math.floor(enchantedCoal/160);
+          const enchantedCoalRemainder=enchantedCoal-enchantedCoalBlocks*160;
+          if(enchantedCoalBlocks>0) addDisplayedOutput("Enchanted Coal Block",enchantedCoalBlocks/simulationDays,"ENCHANTED_COAL_BLOCK");
+          if(enchantedCoalRemainder>1e-9) addDisplayedOutput("Enchanted Coal",enchantedCoalRemainder/simulationDays,"ENCHANTED_COAL");
+          if(rawCoalRemainder>1e-9) addDisplayedOutput("Coal",rawCoalRemainder/simulationDays,"COAL");
         } else if (hasUpgrade("Dwarven Super Compactor") && item === "Copper Ingot") {
-          // Copper has a second Dwarven compaction tier:
-          // 160 Copper -> 1 Enchanted Copper Ingot; 160 enchanted ingots -> 1 block.
-          const enchantedCopper = Math.floor(amount / 160);
-          const rawCopperRemainder = amount % 160;
-          const enchantedCopperBlocks = Math.floor(enchantedCopper / 160);
-          const enchantedCopperRemainder = enchantedCopper % 160;
-          if (enchantedCopperBlocks > 0) addDisplayedOutput("Enchanted Copper Block",enchantedCopperBlocks,"ENCHANTED_COPPER_BLOCK");
-          if (enchantedCopperRemainder > 0) addDisplayedOutput("Enchanted Copper Ingot",enchantedCopperRemainder,"ENCHANTED_COPPER");
-          if (rawCopperRemainder > 0) addDisplayedOutput("Copper Ingot",rawCopperRemainder,"COPPER_INGOT");
+          const totalCopper=amount*simulationDays;
+          const enchantedCopper=Math.floor(totalCopper/160);
+          const rawCopperRemainder=totalCopper-enchantedCopper*160;
+          const enchantedCopperBlocks=Math.floor(enchantedCopper/160);
+          const enchantedCopperRemainder=enchantedCopper-enchantedCopperBlocks*160;
+          if(enchantedCopperBlocks>0) addDisplayedOutput("Enchanted Copper Block",enchantedCopperBlocks/simulationDays,"ENCHANTED_COPPER_BLOCK");
+          if(enchantedCopperRemainder>1e-9) addDisplayedOutput("Enchanted Copper Ingot",enchantedCopperRemainder/simulationDays,"ENCHANTED_COPPER");
+          if(rawCopperRemainder>1e-9) addDisplayedOutput("Copper Ingot",rawCopperRemainder/simulationDays,"COPPER_INGOT");
         } else if (recipe) {
-          // Each minion compacts its own inventory independently. Do not pool
-          // partial stacks from separate minions before applying the recipe.
-          const enchantedAmount = Math.floor(amount / recipe.ratio);
-          const rawRemainder = amount % recipe.ratio;
-          if (enchantedAmount > 0) addDisplayedOutput(recipe.name,enchantedAmount,recipe.id);
-          if (rawRemainder > 0) addDisplayedOutput(item,rawRemainder,sourceId);
+          addHorizonCompaction(item,amount,recipe,sourceId);
         } else {
           addDisplayedOutput(item,amount,sourceId);
         }
       });
-
       // Multiply only after each individual minion's inventory has been compacted.
       const rows = Array.from(displayedOutputs.entries())
         .map(([item,amount]) => {
           const itemId=displayedOutputIds.get(item)||null;
           // Rare Hypergolic drops are expected-value estimates, so preserve fractional
           // daily rates instead of hiding sub-one-per-day output through floor().
-          const totalAmount=INFERNO_LEGENDARY_EXPECTED_DROP_IDS.has(itemId)?amount*minionCount:Math.floor(amount*minionCount);
+          const totalAmount=amount*minionCount;
           return [item,totalAmount,itemId];
         })
         .filter(([,amount]) => amount > 0)
