@@ -3327,21 +3327,31 @@
       const namePrice=Number(minionNpcSellPricesByName.get(String(item||"").trim().toLowerCase())||0);
       return apiPrice>0?apiPrice:namePrice>0?namePrice:Number(MINION_NPC_SELL_PRICES[item]||0);
     }
-    function getMinionDaysUntilFull(perMinionRows,capacitySlots) {
+    function getMinionStorageAllocation(perMinionRows,capacitySlots) {
       if(!Number.isFinite(capacitySlots)||capacitySlots<=0||!perMinionRows.length) return null;
-      const rates=perMinionRows.filter(([,amount])=>Number(amount)>0).map(([,amount])=>Number(amount));
-      if(!rates.length) return null;
-      // Fractional expected drops are not guaranteed to occupy an inventory slot.
-      // Count an item's first slot only after its expected accumulated amount
-      // reaches one item; each additional stack consumes another slot.
-      const slotsAt=days=>rates.reduce((sum,rate)=>{
-        const expectedItems=rate*days;
+      const items=perMinionRows
+        .filter(([,amount])=>Number(amount)>0)
+        .map(([item,amount,itemId])=>({item,itemId,rate:Number(amount)}));
+      if(!items.length) return null;
+      // A slot is occupied by an item stack, but that stack continues accepting
+      // matching drops until it contains 64 items. Once all slots have been
+      // allocated, each item can still fill the partial stacks already assigned
+      // to it. Different item types cannot use another type's partial stack.
+      const slotsAt=days=>items.reduce((sum,row)=>{
+        const expectedItems=row.rate*days;
         return sum+(expectedItems<1?0:Math.ceil((expectedItems-1e-9)/64));
       },0);
       let low=0,high=1;
       while(slotsAt(high)<capacitySlots && high<1e9) high*=2;
+      if(slotsAt(high)<capacitySlots) return null;
       for(let i=0;i<64;i++){const mid=(low+high)/2;if(slotsAt(mid)>=capacitySlots)high=mid;else low=mid;}
-      return high;
+      const allocated=items.map(row=>{
+        const accumulated=row.rate*high;
+        const slots=accumulated<1?0:Math.ceil((accumulated-1e-9)/64);
+        return {...row,slots,storedCapacity:slots*64,
+          overflowStartsAt:slots>0?Math.max(high,(slots*64)/row.rate):high};
+      });
+      return {slotsFilledDays:high,items:allocated};
     }
     function updateMinionIncomeSummary(setupCost=0,dailyCost=0) {
       const count=Math.min(99,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1)));
@@ -3370,36 +3380,64 @@
       const dailyGross=incomeKnown?pricedTotal:null;
       const capacity=getSelectedMinionStorageCapacity();
       const perMinionRows=production.perMinionRows||[];
-      const fullDays=getMinionDaysUntilFull(perMinionRows,capacity.totalSlots);
+      const storageAllocation=getMinionStorageAllocation(perMinionRows,capacity.totalSlots);
+      const fullDays=storageAllocation?storageAllocation.slotsFilledDays:null;
       const hopperName=minionSlotSelections["Automated Shipping"];
       const hopperRate=hopperName==="Budget Hopper"?0.5:hopperName==="Enchanted Hopper"?0.7:0;
+      const allocatedByItem=new Map((storageAllocation?.items||[]).map(row=>[row.item,row]));
       const hopperRows=perMinionRows.map(([item,perMinionAmount,itemId])=>{
         const rawNpcPrice=getMinionNpcSellPrice(item,itemId);
-        // Hoppers only sell items accepted by NPC shops. A zero/missing NPC
-        // sell price means that particular output contributes $0, not that
-        // every other sellable output becomes uncalculable.
         const npcPrice=Number.isFinite(rawNpcPrice)&&rawNpcPrice>0?rawNpcPrice:0;
-        return {item,perMinionAmount,npcPrice,hopperValue:perMinionAmount*npcPrice*count*hopperRate};
+        const allocation=allocatedByItem.get(item);
+        const overflowStartsAt=allocation?allocation.overflowStartsAt:(fullDays??Infinity);
+        return {item,perMinionAmount,itemId,npcPrice,overflowStartsAt,
+          hopperValue:perMinionAmount*npcPrice*count*hopperRate};
       });
       const hopperKnown=hopperRows.every(row=>Number.isFinite(row.hopperValue));
       const hopperDaily=hopperRate>0&&hopperKnown?hopperRows.reduce((sum,row)=>sum+row.hopperValue,0):hopperRate===0?0:null;
-      const producingDays=fullDays===null?days:Math.min(days,fullDays);
-      const storedIncome=incomeKnown?dailyGross*producingDays:null;
-      const hopperCoins=hopperRate>0&&hopperKnown&&fullDays!==null&&days>fullDays?hopperDaily*(days-fullDays):hopperRate===0?0:null;
-      const grossForPeriod=storedIncome!==null&&hopperCoins!==null?storedIncome+hopperCoins:null;
+      const itemRevenueThrough=elapsedDays=>pricedRows.reduce((sum,row)=>{
+        const allocation=allocatedByItem.get(row.item);
+        const overflowStartsAt=allocation?allocation.overflowStartsAt:(fullDays??Infinity);
+        const storedDays=Math.min(elapsedDays,overflowStartsAt);
+        const storedRevenue=row.price>0?row.amount*storedDays*row.price:0;
+        if(hopperRate<=0||elapsedDays<=overflowStartsAt) return sum+storedRevenue;
+        const perMinionRate=row.perMinionAmount;
+        const npcPrice=getMinionNpcSellPrice(row.item,row.itemId);
+        const sellPrice=Number.isFinite(npcPrice)&&npcPrice>0?npcPrice:0;
+        return sum+storedRevenue+(perMinionRate*count*(elapsedDays-overflowStartsAt)*sellPrice*hopperRate);
+      },0);
+      const grossForPeriod=incomeKnown?itemRevenueThrough(days):null;
       const totalRecurringCost=dailyCost===null?null:Number(dailyCost)*days;
       const totalProfit=grossForPeriod!==null&&totalRecurringCost!==null?grossForPeriod-totalRecurringCost:null;
       const baseIncome=incomeKnown?dailyGross/(count*(multiplier||1)):null;
       const dailyCostKnown=Number.isFinite(dailyCost);
       const setupCostKnown=Number.isFinite(setupCost);
-      const dailyProfit=incomeKnown&&dailyCostKnown?dailyGross-dailyCost:null;
-      const postFullDailyProfit=hopperRate>0&&hopperDaily!==null&&dailyCostKnown?hopperDaily-dailyCost:0;
       let payoffDays=null;
       if(setupCostKnown) {
         if(setupCost<=0) payoffDays=0;
-        else if(dailyProfit>0 && (fullDays===null || hopperRate===0 || setupCost<=dailyProfit*fullDays)) payoffDays=setupCost/dailyProfit;
-        else if(dailyProfit!==null && fullDays!==null && hopperRate>0 && postFullDailyProfit>0) payoffDays=fullDays+Math.max(0,setupCost-dailyProfit*fullDays)/postFullDailyProfit;
-        else payoffDays=Infinity;
+        else if(!incomeKnown||!dailyCostKnown) payoffDays=null;
+        else {
+          const events=[...new Set((storageAllocation?.items||[]).map(row=>row.overflowStartsAt).filter(Number.isFinite))].sort((a,b)=>a-b);
+          let cursor=0,net=0;
+          const revenueRateAt=at=>pricedRows.reduce((sum,row)=>{
+            const allocation=allocatedByItem.get(row.item);
+            const overflowAt=allocation?allocation.overflowStartsAt:(fullDays??Infinity);
+            if(at<overflowAt) return sum+row.amount*row.price;
+            if(hopperRate<=0) return sum;
+            const npc=getMinionNpcSellPrice(row.item,row.itemId);
+            return sum+row.perMinionAmount*count*(Number.isFinite(npc)&&npc>0?npc:0)*hopperRate;
+          },0);
+          for(const eventDay of events) {
+            const slope=revenueRateAt(cursor)-dailyCost;
+            if(slope>0&&net+slope*(eventDay-cursor)>=setupCost) {payoffDays=cursor+(setupCost-net)/slope;break;}
+            net+=slope*(eventDay-cursor);cursor=eventDay;
+          }
+          if(payoffDays===null) {
+            const slope=revenueRateAt(cursor+1e-8)-dailyCost;
+            if(slope>0) payoffDays=cursor+Math.max(0,(setupCost-net)/slope);
+            else payoffDays=Infinity;
+          }
+        }
       }
       document.getElementById("minion-income-base").textContent=incomeKnown?minionMoney(baseIncome):"Partially priced";
       document.getElementById("minion-income-minions").textContent=String(count);
@@ -3416,7 +3454,7 @@
       if(incomeNote) incomeNote.textContent=(allOutputsPriced
         ?"Stored items are valued at current Bazaar instant-sell prices (Auction House lowest BIN fallback). "
         :"Some items have no current market listing; the market-value estimate is incomplete. ")+
-        (hopperRate>0?(hopperKnown?"After both minion inventory and attached storage fill, "+hopperName+" sells NPC-accepted overflow at "+Math.round(hopperRate*100)+"% of NPC sell price; outputs without an NPC sell price contribute $0. Hopper revenue is included only for the selected days after the full date.":"Hopper revenue could not be calculated from the available NPC price values."):"Without an automated hopper, the minion stops producing when its inventory and attached storage are full.")+
+        (hopperRate>0?(hopperKnown?"After all storage slots are allocated, each item continues filling its own partial stacks; "+hopperName+" sells only that item’s overflow once its allocated stacks reach 64 each, at "+Math.round(hopperRate*100)+"% of NPC sell price. Items without an NPC sell price contribute $0.":"Hopper revenue could not be calculated from the available NPC price values."):"Without an automated hopper, drops that cannot fit in their allocated stacks are lost; other partially filled item stacks can continue filling.")+
         " Recurring fuel and beacon costs are deducted across the selected number of days.";
       return {incomeKnown,dailyGross,dailyProfit,totalIncome:dailyGross,totalProfit,payoffDays,setupCost,pricedRows,allOutputsPriced,fullDays,hopperDaily,hopperCoins,hopperKnown,days,capacity};
     }
