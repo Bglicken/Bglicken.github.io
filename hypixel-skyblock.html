@@ -3373,8 +3373,15 @@
       const fullDays=getMinionDaysUntilFull(perMinionRows,capacity.totalSlots);
       const hopperName=minionSlotSelections["Automated Shipping"];
       const hopperRate=hopperName==="Budget Hopper"?0.5:hopperName==="Enchanted Hopper"?0.7:0;
-      const hopperRows=perMinionRows.map(([item,perMinionAmount,itemId])=>({item,perMinionAmount,npcPrice:getMinionNpcSellPrice(item,itemId),hopperValue:getMinionNpcSellPrice(item,itemId)>0?perMinionAmount*getMinionNpcSellPrice(item,itemId)*count*hopperRate:null}));
-      const hopperKnown=hopperRate===0||hopperRows.every(row=>row.hopperValue!==null);
+      const hopperRows=perMinionRows.map(([item,perMinionAmount,itemId])=>{
+        const rawNpcPrice=getMinionNpcSellPrice(item,itemId);
+        // Hoppers only sell items accepted by NPC shops. A zero/missing NPC
+        // sell price means that particular output contributes $0, not that
+        // every other sellable output becomes uncalculable.
+        const npcPrice=Number.isFinite(rawNpcPrice)&&rawNpcPrice>0?rawNpcPrice:0;
+        return {item,perMinionAmount,npcPrice,hopperValue:perMinionAmount*npcPrice*count*hopperRate};
+      });
+      const hopperKnown=hopperRows.every(row=>Number.isFinite(row.hopperValue));
       const hopperDaily=hopperRate>0&&hopperKnown?hopperRows.reduce((sum,row)=>sum+row.hopperValue,0):hopperRate===0?0:null;
       const producingDays=fullDays===null?days:Math.min(days,fullDays);
       const storedIncome=incomeKnown?dailyGross*producingDays:null;
@@ -3409,7 +3416,7 @@
       if(incomeNote) incomeNote.textContent=(allOutputsPriced
         ?"Stored items are valued at current Bazaar instant-sell prices (Auction House lowest BIN fallback). "
         :"Some items have no current market listing; the market-value estimate is incomplete. ")+
-        (hopperRate>0?(hopperKnown?"After both minion inventory and attached storage fill, "+hopperName+" sells overflow at "+Math.round(hopperRate*100)+"% of NPC sell price. Hopper revenue is included only for the selected days after the full date.":"Hopper revenue is incomplete because at least one produced item has no verified NPC sell price."):"Without an automated hopper, the minion stops producing when its inventory and attached storage are full.")+
+        (hopperRate>0?(hopperKnown?"After both minion inventory and attached storage fill, "+hopperName+" sells NPC-accepted overflow at "+Math.round(hopperRate*100)+"% of NPC sell price; outputs without an NPC sell price contribute $0. Hopper revenue is included only for the selected days after the full date.":"Hopper revenue could not be calculated from the available NPC price values."):"Without an automated hopper, the minion stops producing when its inventory and attached storage are full.")+
         " Recurring fuel and beacon costs are deducted across the selected number of days.";
       return {incomeKnown,dailyGross,dailyProfit,totalIncome:dailyGross,totalProfit,payoffDays,setupCost,pricedRows,allOutputsPriced,fullDays,hopperDaily,hopperCoins,hopperKnown,days,capacity};
     }
