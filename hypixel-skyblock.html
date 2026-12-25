@@ -2984,7 +2984,7 @@
         return {slot,name,effect:item?item.effect:"",speedBonus:item?item.speedBonus||0:0,outputMultiplier:item&&item.outputMultiplier?item.outputMultiplier:((name==="Lesser Soulflow Engine"||name==="Soulflow Engine")?0.5:1)};
       });
       const config={minion:selectedMinion,tier:selectedMinionTier,minionCount:Number(document.getElementById("minion-count-input").value)||1,days:Number(document.getElementById("minion-days-input").value)||30,
-        storage:{tierSlots:capacity.minionTierSlots,minionTierItemCapacity:capacity.minionTierItemCapacity,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,storageName:capacity.storageName,tierOneItemCapacity:capacity.tierOneItemCapacity,tierMaxItemCapacity:capacity.tierMaxItemCapacity,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
+        storage:{tierSlots:capacity.minionTierSlots,minionTierItemCapacity:capacity.minionTierItemCapacity,storageSlots:capacity.storageSlots,totalSlots:capacity.totalSlots,totalItemCapacity:capacity.totalItemCapacity,storageName:capacity.storageName,tierOneItemCapacity:capacity.tierOneItemCapacity,tierMaxItemCapacity:capacity.tierMaxItemCapacity,selectedTier:capacity.selectedTier,maxTier:capacity.maxTier},
         production:{outputMultiplier:getSelectedProductionOutputMultiplier(),fuel:fuel?{name:fuel.name,multiplier:fuel.multiplier||1,speedBonus:fuel.boost||0,effect:fuel.specialEffect||"",productionEffect:fuel.multiplier?"Output multiplier ×"+fuel.multiplier:""}:null,upgrades,productionEffects:upgrades.filter(item=>item.effect).map(item=>({source:item.name,effect:item.effect,outputMultiplier:item.outputMultiplier}))},
         beacon:{tier:selectedBeaconTier,fuel:selectedBeaconFuel,speedBonus:getSelectedBeaconSpeedBonus()},
         inferno:{placedMinions:selectedMinion==="Inferno"?Math.min(10,Math.max(1,Math.floor(Number(document.getElementById("minion-count-input").value)||1))):0,risingCelsiusSpeedBonus:getInfernoRisingCelsiusBonus(),apexDropMultiplier:getInfernoApexDropMultiplier(),apexMinionAbility:selectedMinion==="Inferno"&&selectedMinionTier>=10},
@@ -3381,15 +3381,15 @@
       if(setupCostKnown) {
         if(setupCost<=0) payoffDays=0;
         else if(dailyProfit>0 && (fullDays===null || hopperRate===0 || setupCost<=dailyProfit*fullDays)) payoffDays=setupCost/dailyProfit;
-        else if(fullDays!==null && hopperRate>0 && postFullDailyProfit>0) payoffDays=fullDays+Math.max(0,setupCost-dailyProfit*fullDays)/postFullDailyProfit;
+        else if(dailyProfit!==null && fullDays!==null && hopperRate>0 && postFullDailyProfit>0) payoffDays=fullDays+Math.max(0,setupCost-dailyProfit*fullDays)/postFullDailyProfit;
         else payoffDays=Infinity;
       }
       document.getElementById("minion-income-base").textContent=incomeKnown?minionMoney(baseIncome):"Partially priced";
       document.getElementById("minion-income-minions").textContent=String(count);
       document.getElementById("minion-income-multiplier").textContent=formatted+"×";
-      document.getElementById("minion-income-formula").textContent="Item value × "+count+" minion"+(count===1?"":"s")+" · "+formatted+"× output";
+      document.getElementById("minion-income-formula").textContent="Item value × "+count+" minion"+(count===1?"":"s")+" · "+days+" days · "+capacity.totalSlots+" storage slots";
       document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(dailyGross):pricedTotal>0?minionMoney(pricedTotal)+"+":"Income unavailable";
-      const fullDaysText=fullDays===null?"Unknown":fullDays.toFixed(1);
+      const fullDaysText=fullDays===null?"Unknown":fullDays.toFixed(fullDays<10?2:1);
       document.getElementById("minion-profit-summary").textContent="Total Profit: "+(totalProfit!==null?minionMoney(totalProfit):"—")+" ("+(totalProfit!==null?minionMoney(totalProfit/days):"—")+"/Day)\\n"+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days To Payoff Setup Costs\\nMinion Full in "+fullDaysText+" Days";
       const incomeItems=document.getElementById("minion-income-items");
       if(incomeItems) incomeItems.innerHTML=pricedRows.length?pricedRows.map(row=>
@@ -3621,7 +3621,7 @@
         updateMinionSpeed();
       });
     }
-    const MINION_CONFIG_STORAGE_KEY="bglicken-minion-config-v3";
+    const MINION_CONFIG_STORAGE_KEY="bglicken-minion-config-v2";
     function saveMinionConfiguration() {
       try { localStorage.setItem(MINION_CONFIG_STORAGE_KEY,JSON.stringify({minion:selectedMinion,tier:selectedMinionTier,slots:{...minionSlotSelections},beaconTier:selectedBeaconTier,beaconFuel:selectedBeaconFuel,crystals:Array.from(document.querySelectorAll('input[name="minion-crystal"]:checked')).map(input=>input.value),mithril:!!document.getElementById("minion-mithril-infusion").checked,freeWill:!!document.getElementById("minion-free-will").checked,minionCount:document.getElementById("minion-count-input").value,days:document.getElementById("minion-days-input").value,uniqueFarmingMinions:document.getElementById("unique-farming-minions-input").value})); } catch(error) {}
     }
