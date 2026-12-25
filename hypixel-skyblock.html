@@ -3367,7 +3367,7 @@
       const fullDays=getMinionDaysUntilFull(perMinionRows,capacity.totalSlots);
       const hopperName=minionSlotSelections["Automated Shipping"];
       const hopperRate=hopperName==="Budget Hopper"?0.5:hopperName==="Enchanted Hopper"?0.7:0;
-      const hopperRows=pricedRows.map(row=>({...row,hopperValue:row.npcPrice>0?row.perMinionAmount*row.npcPrice*count*hopperRate:null}));
+      const hopperRows=perMinionRows.map(([item,perMinionAmount,itemId])=>({item,perMinionAmount,npcPrice:getMinionNpcSellPrice(item,itemId),hopperValue:getMinionNpcSellPrice(item,itemId)>0?perMinionAmount*getMinionNpcSellPrice(item,itemId)*count*hopperRate:null}));
       const hopperKnown=hopperRate===0||hopperRows.every(row=>row.hopperValue!==null);
       const hopperDaily=hopperRate>0&&hopperKnown?hopperRows.reduce((sum,row)=>sum+row.hopperValue,0):hopperRate===0?0:null;
       const producingDays=fullDays===null?days:Math.min(days,fullDays);
