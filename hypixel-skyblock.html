@@ -3432,11 +3432,17 @@
       },0):null;
       const postStorageNetDaily=postStorageRevenueDaily!==null&&dailyCostKnown?postStorageRevenueDaily-dailyCost:null;
       let payoffDays=null;
+      let payoffPeakNet=0;
       if(setupCostKnown) {
         if(setupCost<=0) payoffDays=0;
         else if(!incomeKnown||!dailyCostKnown) payoffDays=null;
         else {
-          const events=[...new Set((storageAllocation?.items||[]).map(row=>row.overflowStartsAt).filter(Number.isFinite))].sort((a,b)=>a-b);
+          // Project cumulative net earnings across each item's storage-to-hopper
+          // transition. Solve for the first time the setup cost is recovered.
+          const events=[...new Set([
+            ...(storageAllocation?.items||[]).map(row=>row.overflowStartsAt),
+            fullDays
+          ].filter(value=>Number.isFinite(value)&&value>0))].sort((a,b)=>a-b);
           let cursor=0,net=0;
           const revenueRateAt=at=>pricedRows.reduce((sum,row)=>{
             const allocation=allocatedByItem.get(row.item);
@@ -3447,14 +3453,23 @@
             return sum+row.perMinionAmount*count*(Number.isFinite(npc)&&npc>0?npc:0)*hopperRate;
           },0);
           for(const eventDay of events) {
-            const slope=revenueRateAt(cursor)-dailyCost;
-            if(slope>0&&net+slope*(eventDay-cursor)>=setupCost) {payoffDays=cursor+(setupCost-net)/slope;break;}
-            net+=slope*(eventDay-cursor);cursor=eventDay;
+            const slope=revenueRateAt(cursor+(eventDay-cursor)/2)-dailyCost;
+            const endNet=net+slope*(eventDay-cursor);
+            if(slope>0&&endNet>=setupCost) {
+              payoffDays=cursor+(setupCost-net)/slope;
+              break;
+            }
+            net=endNet;
+            payoffPeakNet=Math.max(payoffPeakNet,net);
+            cursor=eventDay;
           }
           if(payoffDays===null) {
-            const slope=revenueRateAt(cursor+1e-8)-dailyCost;
-            if(slope>0) payoffDays=cursor+Math.max(0,(setupCost-net)/slope);
-            else payoffDays=Infinity;
+            const finalSlope=revenueRateAt(cursor+1e-7)-dailyCost;
+            if(finalSlope>0) payoffDays=cursor+Math.max(0,(setupCost-net)/finalSlope);
+            else {
+              payoffPeakNet=Math.max(payoffPeakNet,net);
+              payoffDays=Infinity;
+            }
           }
         }
       }
@@ -3464,11 +3479,11 @@
       document.getElementById("minion-income-formula").textContent="Item value × "+count+" minion"+(count===1?"":"s")+" · "+days+" days · "+capacity.totalSlots+" storage slots";
       document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(dailyGross):pricedTotal>0?minionMoney(pricedTotal)+"+":"Income unavailable";
       const fullDaysText=fullDays===null?"Unknown":fullDays.toFixed(fullDays<10?2:1);
-      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(totalProfit!==null?minionMoney(totalProfit):"—")+" ("+(totalProfit!==null?minionMoney(totalProfit/days):"—")+"/Day)\n"+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days To Payoff Setup Costs\nStorage Slots Filled in "+fullDaysText+" Days";
+      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(totalProfit!==null?minionMoney(totalProfit):"—")+" ("+(totalProfit!==null?minionMoney(totalProfit/days):"—")+"/Day)\n"+(payoffDays===Infinity?"Not reached":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days To Payoff Setup Costs\nStorage Slots Filled in "+fullDaysText+" Days";
       const payoffNote=document.getElementById("minion-payoff-note");
       if(payoffNote) payoffNote.textContent=payoffDays===Infinity&&postStorageNetDaily!==null
-        ?"After storage fills, estimated hopper revenue is "+minionMoney(postStorageRevenueDaily)+"/Day against "+minionMoney(dailyCost)+"/Day in recurring costs ("+minionMoney(postStorageNetDaily)+"/Day net). Since that does not recover the remaining setup cost, payoff is not reached at these settings."
-        :"Payoff includes one-time setup costs, recurring fuel and beacon costs, storage limits, and hopper revenue.";
+        ?"Payoff is not reached under these settings. The highest projected cumulative net earnings before ongoing cash flow stops growing are "+minionMoney(payoffPeakNet)+" against "+minionMoney(setupCost)+" in setup costs. After storage fills, hopper revenue is "+minionMoney(postStorageRevenueDaily)+"/Day versus "+minionMoney(dailyCost)+"/Day in recurring costs ("+minionMoney(postStorageNetDaily)+"/Day net)."
+        :"Payoff is calculated from cumulative net earnings after recurring costs, with stored-item sales changing to hopper NPC revenue as each item's allocated storage fills.";
       const incomeItems=document.getElementById("minion-income-items");
       if(incomeItems) incomeItems.innerHTML=(pricedRows.length?pricedRows.map(row=>
         '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+formatMinionOutputAmount(row.amount,row.itemId)+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
