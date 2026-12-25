@@ -479,7 +479,7 @@
         </div>
       </section>
       <section class="minion-profit" aria-label="Total profit calculator">
-        <button class="minion-cost-toggle minion-profit-toggle" id="minion-profit-toggle" type="button" aria-expanded="false" aria-controls="minion-profit-content"><strong id="minion-profit-summary">Total Profit: — (—/Day)&#10;— Days To Payoff Setup Costs&#10;Minion Full in — Days</strong></button>
+        <button class="minion-cost-toggle minion-profit-toggle" id="minion-profit-toggle" type="button" aria-expanded="false" aria-controls="minion-profit-content"><strong id="minion-profit-summary">Total Profit: — (—/Day)&#10;— Days To Payoff Setup Costs&#10;Storage Slots Filled in — Days</strong></button>
         <div id="minion-profit-content" hidden>
       <section class="minion-cost" aria-label="Total minion cost">
         <button class="minion-cost-toggle" id="minion-cost-toggle" type="button" aria-expanded="false" aria-controls="minion-cost-breakdown">
@@ -3337,17 +3337,25 @@
       // matching drops until it contains 64 items. Once all slots have been
       // allocated, each item can still fill the partial stacks already assigned
       // to it. Different item types cannot use another type's partial stack.
-      const slotsAt=days=>items.reduce((sum,row)=>{
-        const expectedItems=row.rate*days;
-        return sum+(expectedItems<1?0:Math.ceil((expectedItems-1e-9)/64));
-      },0);
-      let low=0,high=1;
-      while(slotsAt(high)<capacitySlots && high<1e9) high*=2;
-      if(slotsAt(high)<capacitySlots) return null;
-      for(let i=0;i<64;i++){const mid=(low+high)/2;if(slotsAt(mid)>=capacitySlots)high=mid;else low=mid;}
-      const allocated=items.map(row=>{
-        const accumulated=row.rate*high;
-        const slots=accumulated<1?0:Math.ceil((accumulated-1e-9)/64);
+      // Model each stack-slot request as its own event. The first slot is
+      // requested when the first item is produced; later slots are requested
+      // after each previous 64-item stack has filled. Assign simultaneous
+      // requests in stable drop-table order so allocated slots never exceed
+      // the minion's actual capacity.
+      const requests=[];
+      items.forEach((row,itemIndex)=>{
+        for(let stackIndex=0;stackIndex<capacitySlots;stackIndex++) {
+          requests.push({itemIndex,day:(stackIndex===0?1:stackIndex*64)/row.rate});
+        }
+      });
+      requests.sort((a,b)=>a.day-b.day||a.itemIndex-b.itemIndex);
+      const assigned=Array(items.length).fill(0);
+      const lastRequest=requests[capacitySlots-1];
+      if(!lastRequest||!Number.isFinite(lastRequest.day)) return null;
+      for(let i=0;i<capacitySlots;i++) assigned[requests[i].itemIndex]++;
+      const high=lastRequest.day;
+      const allocated=items.map((row,index)=>{
+        const slots=assigned[index];
         return {...row,slots,storedCapacity:slots*64,
           overflowStartsAt:slots>0?Math.max(high,(slots*64)/row.rate):high};
       });
@@ -3445,7 +3453,7 @@
       document.getElementById("minion-income-formula").textContent="Item value × "+count+" minion"+(count===1?"":"s")+" · "+days+" days · "+capacity.totalSlots+" storage slots";
       document.getElementById("minion-income-summary").textContent=incomeKnown?minionMoney(dailyGross):pricedTotal>0?minionMoney(pricedTotal)+"+":"Income unavailable";
       const fullDaysText=fullDays===null?"Unknown":fullDays.toFixed(fullDays<10?2:1);
-      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(totalProfit!==null?minionMoney(totalProfit):"—")+" ("+(totalProfit!==null?minionMoney(totalProfit/days):"—")+"/Day)\n"+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days To Payoff Setup Costs\nMinion Full in "+fullDaysText+" Days";
+      document.getElementById("minion-profit-summary").textContent="Total Profit: "+(totalProfit!==null?minionMoney(totalProfit):"—")+" ("+(totalProfit!==null?minionMoney(totalProfit/days):"—")+"/Day)\n"+(payoffDays===Infinity?"∞":payoffDays!==null?payoffDays.toFixed(1):"—")+" Days To Payoff Setup Costs\nStorage Slots Filled in "+fullDaysText+" Days";
       const incomeItems=document.getElementById("minion-income-items");
       if(incomeItems) incomeItems.innerHTML=pricedRows.length?pricedRows.map(row=>
         '<div class="minion-cost-line"><span>'+escapeHtml(row.item)+' · '+formatMinionOutputAmount(row.amount,row.itemId)+'/day<small>'+(row.price>0?row.source+' · '+minionMoney(row.price)+' each':row.source)+'</small></span><strong>'+(row.value!==null?minionMoney(row.value):"Unpriced")+'</strong></div>'
