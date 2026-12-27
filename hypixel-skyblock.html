@@ -1244,6 +1244,7 @@
         document.getElementById("auction-count").textContent = quantity(auctionItems.length);
         document.getElementById("overview-auction-count").textContent = quantity(auctionItems.length);
         renderAuctionTable();
+        renderFlippingTable();
         renderTimeSackTable();
         renderBitsTable();
         updateTopBitsStats();
@@ -4391,6 +4392,7 @@
     ["flipping-hours","flipping-min-profit","flipping-min-percent"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderFlippingTable);
     });
+    setInterval(renderFlippingTable, 30000);
     document.getElementById("refresh-all-data").addEventListener("click", refreshAllMarketData);
 
     // Restore the shared 5-second cooldown before any automatic fetch.
