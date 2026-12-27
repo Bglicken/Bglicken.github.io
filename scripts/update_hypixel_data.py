@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # A push touching this importer triggers the one-time/full bootstrap workflow.
 OUT = ROOT / "data" / "hypixel.json"
 AUCTION_OUT = ROOT / "data" / "auction.json"
+REGULAR_AUCTIONS_OUT = ROOT / "data" / "regular-auctions.json"
+regular_auctions = []
 BAZAAR_OUT = ROOT / "data" / "bazaar.json"
 SKINS_OUT = ROOT / "data" / "skins.json"
 MINIONS_OUT = ROOT / "data" / "minions.json"
@@ -194,6 +196,8 @@ def auction_page(page):
     raise RuntimeError("Auction page " + str(page) + " failed: " + str(error))
 
 def fetch_auctions():
+    global regular_auctions
+    regular_auctions = []
     """
     Fetch one complete Hypixel auction snapshot.
 
@@ -243,7 +247,26 @@ def fetch_auctions():
                     raise RuntimeError("Auction page %s has no listing array." % page_number)
                 raw_count += len(rows)
                 for auction in rows:
-                    if not isinstance(auction, dict) or not auction.get("bin"):
+                    if not isinstance(auction, dict):
+                        continue
+                    if not auction.get("bin"):
+                        name = str(auction.get("item_name") or "").strip()
+                        try:
+                            end_ms = int(auction.get("end") or 0)
+                            starting_bid = int(auction.get("starting_bid") or 0)
+                            highest_bid = int(auction.get("highest_bid_amount") or 0)
+                        except (TypeError, ValueError):
+                            continue
+                        if name and end_ms > int(time.time() * 1000) and starting_bid > 0:
+                            regular_auctions.append({
+                                "uuid": str(auction.get("uuid") or ""),
+                                "name": name,
+                                "startingBid": starting_bid,
+                                "currentBid": max(starting_bid, highest_bid),
+                                "end": end_ms,
+                                "tier": str(auction.get("tier") or ""),
+                                "category": str(auction.get("category") or "")
+                            })
                         continue
                     name = str(auction.get("item_name") or "").strip()
                     try:
@@ -277,9 +300,10 @@ def fetch_auctions():
                 )
             if not by_name:
                 raise RuntimeError("No BIN listings found.")
+            regular_auctions.sort(key=lambda x: x["end"])
             logging.info(
-                "Validated auction snapshot %s: %s pages, %s listings, %s BIN item names.",
-                ts, pages, raw_count, len(by_name)
+                "Validated auction snapshot %s: %s pages, %s listings, %s BIN item names, %s active regular auctions.",
+                ts, pages, raw_count, len(by_name), len(regular_auctions)
             )
             return sorted(by_name.values(), key=lambda x: x["name"].casefold())
         except Exception as e:
@@ -698,6 +722,11 @@ def main():
         auctions=fetch_auctions()
         AUCTION_OUT.parent.mkdir(parents=True,exist_ok=True)
         payload={"success":True,"auction":auctions,"count":len(auctions),"lastAuctionUpdate":stamp(),"servedAt":stamp()}
+        regular_payload={"success":True,"auctions":regular_auctions,"count":len(regular_auctions),"lastAuctionUpdate":payload["lastAuctionUpdate"]}
+        REGULAR_AUCTIONS_OUT.parent.mkdir(parents=True,exist_ok=True)
+        regular_tmp=REGULAR_AUCTIONS_OUT.with_suffix(".json.tmp")
+        regular_tmp.write_text(json.dumps(regular_payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+        os.replace(regular_tmp,REGULAR_AUCTIONS_OUT)
         tmp=AUCTION_OUT.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
         os.replace(tmp,AUCTION_OUT)
@@ -732,6 +761,11 @@ def main():
         bazaar=fetch_bazaar()
         bazaar_stamp=stamp()
         auction_payload={"success":True,"auction":auctions,"count":len(auctions),"lastAuctionUpdate":auction_stamp,"servedAt":auction_stamp,"source":"Hypixel SkyBlock Auction House"}
+        regular_payload={"success":True,"auctions":regular_auctions,"count":len(regular_auctions),"lastAuctionUpdate":auction_stamp,"source":"Hypixel SkyBlock regular auctions"}
+        REGULAR_AUCTIONS_OUT.parent.mkdir(parents=True,exist_ok=True)
+        regular_tmp=REGULAR_AUCTIONS_OUT.with_suffix(".json.tmp")
+        regular_tmp.write_text(json.dumps(regular_payload,ensure_ascii=False,separators=(",",":"))+"\n",encoding="utf-8")
+        os.replace(regular_tmp,REGULAR_AUCTIONS_OUT)
         bazaar_payload={"success":True,"products":bazaar,"count":len(bazaar),"lastBazaarUpdate":bazaar_stamp,"source":"Hypixel SkyBlock Bazaar"}
         skin_payload_to_write=None
         if SKINS_OUT.exists():
