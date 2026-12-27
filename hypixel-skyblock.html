@@ -4394,12 +4394,48 @@
 
     const refreshFlipsButton = document.getElementById("refresh-flips");
     const refreshFlipsLabel = document.getElementById("refresh-flips-label");
+    const FLIPS_REFRESH_ENDPOINT = "https://bglicken-hypixel-collector.benjamin-glicken.workers.dev/run-flips";
     refreshFlipsButton.addEventListener("click", async () => {
       if (refreshFlipsButton.disabled) return;
       refreshFlipsButton.disabled = true;
-      refreshFlipsLabel.textContent = "Refreshing…";
+      refreshFlipsLabel.textContent = "Starting scan…";
+      const status = document.getElementById("flipping-status");
+      const previousSnapshotTime = regularAuctionLastUpdate;
       try {
-        await loadRegularAuctions();
+        const response = await fetch(FLIPS_REFRESH_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}",
+          cache: "no-store"
+        });
+        const result = await response.json().catch(() => ({}));
+        if (response.status === 429) {
+          const wait = Math.max(1, Number(result.retryAfter || response.headers.get("Retry-After") || 90));
+          status.textContent = "Refresh cooldown · try again in " + wait + " seconds.";
+          status.classList.remove("is-error");
+          return;
+        }
+        if (!response.ok || !result.ok) throw new Error(result.error || "The manual scan could not be started (HTTP " + response.status + ").");
+        status.textContent = "Manual Hypixel scan started · waiting for a fresh snapshot…";
+        status.classList.remove("is-error");
+        refreshFlipsLabel.textContent = "Scanning…";
+        const deadline = Date.now() + 12 * 60 * 1000;
+        let completed = false;
+        while (Date.now() < deadline) {
+          await new Promise(resolve => window.setTimeout(resolve, 15000));
+          await loadRegularAuctions();
+          if (regularAuctionLastUpdate && regularAuctionLastUpdate !== previousSnapshotTime) {
+            completed = true;
+            break;
+          }
+          status.textContent = "Hypixel scan is running · checking for the published snapshot…";
+        }
+        if (!completed) {
+          status.textContent = "Scan was requested and may still be running. The snapshot will update when GitHub finishes publishing it.";
+        }
+      } catch (error) {
+        status.textContent = "Could not refresh flips: " + error.message;
+        status.classList.add("is-error");
       } finally {
         refreshFlipsButton.disabled = false;
         refreshFlipsLabel.textContent = "Refresh Flips";
