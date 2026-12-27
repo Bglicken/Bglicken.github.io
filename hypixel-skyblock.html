@@ -23,6 +23,9 @@
     .flipping-sort-button { border:0; padding:0; background:transparent; color:inherit; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
     .flipping-sort-button:hover { color:var(--accent-color,#3978d4); }
     .flipping-sort-button .sort-indicator { display:inline-block; min-width:9px; }
+    .flipping-auction-name { border:0; padding:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; text-decoration:underline; text-decoration-color:transparent; text-underline-offset:3px; }
+    .flipping-auction-name:hover,.flipping-auction-name:focus-visible { color:var(--accent-color,#3978d4); text-decoration-color:currentColor; outline:none; }
+    .flipping-auction-name.is-copied { color:#269b62; text-decoration-color:currentColor; }
     .flipping-profit-positive { color:#269b62; font-weight:700; }
     .flipping-profit-negative { color:#d94b4b; font-weight:700; }
     .minion-cost { width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
@@ -1448,7 +1451,7 @@
       }
       body.innerHTML = rows.map(item => {
         const profitClass = item.profit >= 0 ? "flipping-profit-positive" : "flipping-profit-negative";
-        return '<tr><td class="market-item-name">' + escapeHtml(item.name) + '</td><td>' + money(item.currentBid) +
+        return '<tr><td class="market-item-name"><button type="button" class="flipping-auction-name" data-auction-uuid="' + escapeHtml(item.uuid || '') + '" data-original-name="' + escapeHtml(item.name) + '" title="Copy /viewauction command" aria-label="Copy /viewauction command for ' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</button></td><td>' + money(item.currentBid) +
           '</td><td>' + money(item.lowestBin) + '</td><td class="' + profitClass + '">' + money(item.profit) +
           '</td><td class="' + profitClass + '">' + item.percent.toFixed(2) + '%</td><td>' +
           formatTimeRemaining(item.remaining) + '</td><td>' + new Date(item.end).toLocaleString() + '</td></tr>';
@@ -4467,6 +4470,30 @@
         else flippingSort = {key,direction:key === "profit" ? "desc" : "asc"};
         renderFlippingTable();
       });
+    });
+    document.getElementById("flipping-table-body").addEventListener("click", async event => {
+      const button = event.target.closest(".flipping-auction-name");
+      if (!button) return;
+      const uuid = button.dataset.auctionUuid;
+      if (!uuid) {
+        document.getElementById("flipping-status").textContent = "This auction is missing its UUID, so its command cannot be copied.";
+        return;
+      }
+      const command = "/viewauction " + uuid;
+      try {
+        await navigator.clipboard.writeText(command);
+        button.classList.add("is-copied");
+        const originalTitle = button.title;
+        button.textContent = "Copied!";
+        button.title = "Copied " + command;
+        window.setTimeout(() => {
+          button.textContent = button.dataset.originalName;
+          button.classList.remove("is-copied");
+          button.title = originalTitle;
+        }, 1200);
+      } catch (error) {
+        document.getElementById("flipping-status").textContent = "Clipboard access was blocked by your browser. Select and copy manually: " + command;
+      }
     });
     setInterval(renderFlippingTable, 30000);
     document.getElementById("refresh-all-data").addEventListener("click", refreshAllMarketData);
