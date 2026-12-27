@@ -208,6 +208,7 @@ def fetch_auctions():
     """
     last = None
     for snapshot in range(1, 6):
+        regular_auctions = []
         try:
             first = auction_page(0)
             ts = first["lastUpdated"]
