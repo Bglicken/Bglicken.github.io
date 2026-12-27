@@ -13,6 +13,13 @@
   <script src="theme.js"></script>
 
   <style>
+    .flipping-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; align-items:end; }
+    .flipping-filter-field { display:flex; flex-direction:column; align-items:stretch; gap:6px; font-size:11px; font-weight:700; }
+    .flipping-filter-field input { width:100%; min-width:0; box-sizing:border-box; padding:9px 10px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--input-bg,var(--card-bg,#fff)); color:var(--text-primary,inherit); font:600 13px Manrope,sans-serif; }
+    .flipping-table { min-width:900px; }
+    .flipping-table td { white-space:nowrap; }
+    .flipping-profit-positive { color:#269b62; font-weight:700; }
+    .flipping-profit-negative { color:#d94b4b; font-weight:700; }
     .minion-cost { width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
     .minion-profit,.minion-income { display:block; width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
     .minion-profit > [hidden],.beacon-picker[hidden] { display:none; }
@@ -375,10 +382,28 @@
     <section class="dashboard-view" id="view-flipping" hidden>
       <div class="dashboard-section-heading">
         <div>
-          <p class="eyebrow">BAZAAR & AUCTION HOUSE</p>
+          <p class="eyebrow">REGULAR AUCTION HOUSE</p>
           <h2>Flipping</h2>
-          <span class="data-status">Track potential Bazaar and Auction House flips.</span>
+          <span class="data-status" id="flipping-status" role="status">Loading regular auctions…</span>
         </div>
+      </div>
+      <div class="market-summary">
+        <article class="market-stat"><span class="stat-label">Active regular auctions</span><strong id="flipping-count">—</strong></article>
+        <article class="market-stat"><span class="stat-label">Auctions matching filters</span><strong id="flipping-matches">—</strong></article>
+      </div>
+      <div class="market-table-wrap">
+        <div class="skin-controls flipping-filters">
+          <label class="skin-filter flipping-filter-field"><span>Hours Left (≤)</span><input id="flipping-hours" type="number" min="0.01" max="336" step="0.25" value="24" inputmode="decimal" aria-label="Maximum hours remaining"></label>
+          <label class="skin-filter flipping-filter-field"><span>Minimum Profit ($)</span><input id="flipping-min-profit" type="number" min="0" step="1" value="1000000" inputmode="numeric" aria-label="Minimum net profit in coins"></label>
+          <label class="skin-filter flipping-filter-field"><span>Minimum Profit (%)</span><input id="flipping-min-percent" type="number" min="0" step="0.1" value="10" inputmode="decimal" aria-label="Minimum net profit percentage"></label>
+        </div>
+        <div class="table-scroll">
+          <table class="market-table flipping-table">
+            <thead><tr><th>Item</th><th>Current Bid</th><th>Lowest BIN</th><th>Net Profit</th><th>Net Profit %</th><th>Time Left</th><th>Ends</th></tr></thead>
+            <tbody id="flipping-table-body"><tr><td colspan="7" class="table-message">Loading regular auction listings…</td></tr></tbody>
+          </table>
+        </div>
+        <p class="table-footnote" id="flipping-updated">Profit estimates assume resale at the current lowest BIN and automatically deduct the BIN listing fee and collection tax. Actual resale prices, item variants, and mayor tax modifiers can change results.</p>
       </div>
     </section>
 
@@ -1355,6 +1380,82 @@
       })[char]);
     }
 
+    let regularAuctionListings = [];
+    let regularAuctionLastUpdate = null;
+    const flippingNumber = id => {
+      const value = Number(document.getElementById(id).value);
+      return Number.isFinite(value) && value >= 0 ? value : 0;
+    };
+    function auctionResaleNet(salePrice) {
+      const price = Math.max(0, Number(salePrice) || 0);
+      const listingRate = price >= 100000000 ? 0.025 : price >= 10000000 ? 0.02 : 0.01;
+      const listingFee = price * listingRate;
+      const collectionTax = price > 1000000 ? Math.min(price * 0.01, price - 1000000) : 0;
+      return price - listingFee - collectionTax;
+    }
+    function formatTimeRemaining(ms) {
+      const totalMinutes = Math.max(0, Math.floor(ms / 60000));
+      const days = Math.floor(totalMinutes / 1440);
+      const hours = Math.floor((totalMinutes % 1440) / 60);
+      const minutes = totalMinutes % 60;
+      return days ? days + "d " + hours + "h" : hours + "h " + minutes + "m";
+    }
+    function renderFlippingTable() {
+      const now = Date.now();
+      const maxHours = flippingNumber("flipping-hours");
+      const minProfit = flippingNumber("flipping-min-profit");
+      const minPercent = flippingNumber("flipping-min-percent");
+      const lowestByName = new Map(auctionItems.map(item => [String(item.name || "").trim().toLowerCase(), Number(item.lowestBin || 0)]));
+      const rows = regularAuctionListings.map(auction => {
+        const currentBid = Number(auction.currentBid || auction.startingBid || 0);
+        const lowestBin = lowestByName.get(String(auction.name || "").trim().toLowerCase()) || 0;
+        const end = Number(auction.end || 0);
+        const remaining = end - now;
+        const hours = remaining / 3600000;
+        const netSale = auctionResaleNet(lowestBin);
+        const profit = netSale - currentBid;
+        const percent = currentBid > 0 ? profit / currentBid * 100 : 0;
+        return {...auction,currentBid,lowestBin,end,remaining,hours,profit,percent};
+      }).filter(item => item.remaining > 0 && item.hours <= maxHours &&
+        item.lowestBin > 0 && item.profit >= minProfit && item.percent >= minPercent);
+      rows.sort((a,b) => a.end - b.end || b.profit - a.profit);
+      document.getElementById("flipping-count").textContent = quantity(regularAuctionListings.length);
+      document.getElementById("flipping-matches").textContent = quantity(rows.length);
+      const body = document.getElementById("flipping-table-body");
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="7" class="table-message">No regular auctions match all three filters and have a matching lowest BIN price.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(item => {
+        const profitClass = item.profit >= 0 ? "flipping-profit-positive" : "flipping-profit-negative";
+        return '<tr><td class="market-item-name">' + escapeHtml(item.name) + '</td><td>' + money(item.currentBid) +
+          '</td><td>' + money(item.lowestBin) + '</td><td class="' + profitClass + '">' + money(item.profit) +
+          '</td><td class="' + profitClass + '">' + item.percent.toFixed(2) + '%</td><td>' +
+          formatTimeRemaining(item.remaining) + '</td><td>' + new Date(item.end).toLocaleString() + '</td></tr>';
+      }).join("");
+    }
+    async function loadRegularAuctions() {
+      const status = document.getElementById("flipping-status");
+      try {
+        const payload = await fetchPublishedJson("regular-auctions.json");
+        if (!Array.isArray(payload.auctions)) throw new Error("The regular-auctions snapshot is missing its listings.");
+        regularAuctionListings = payload.auctions;
+        regularAuctionLastUpdate = payload.lastAuctionUpdate || null;
+        status.textContent = "Updated " + (formatSourceTimestamp(regularAuctionLastUpdate) || "recently") +
+          " · " + quantity(regularAuctionListings.length) + " active regular auctions";
+        status.classList.remove("is-error");
+        document.getElementById("flipping-updated").textContent =
+          "Snapshot updated " + (formatSourceTimestamp(regularAuctionLastUpdate) || "recently") +
+          ". Net profit deducts the estimated BIN listing fee (1% / 2% / 2.5% by sale-price tier) and collection tax (up to 1%, capped so proceeds do not fall below 1,000,000 coins).";
+        renderFlippingTable();
+      } catch (error) {
+        status.textContent = "Could not load regular auctions: " + error.message;
+        status.classList.add("is-error");
+        document.getElementById("flipping-table-body").innerHTML =
+          '<tr><td colspan="7" class="table-message">Regular auction data is not published yet. The next successful Auction House refresh will create it.</td></tr>';
+      }
+    }
+
     async function loadBazaarData() {
       const status = document.getElementById("bazaar-status");
       status.textContent = "Updating…";
@@ -1438,7 +1539,7 @@
         updateRefreshCooldown();
         refreshCooldownInterval = setInterval(updateRefreshCooldown, 250);
         setTimeout(() => {
-          Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes()]);
+          Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes(), loadRegularAuctions()]);
         }, 5000);
         return true;
       }
@@ -4287,6 +4388,9 @@
       });
     });
 
+    ["flipping-hours","flipping-min-profit","flipping-min-percent"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderFlippingTable);
+    });
     document.getElementById("refresh-all-data").addEventListener("click", refreshAllMarketData);
 
     // Restore the shared 5-second cooldown before any automatic fetch.
@@ -4294,7 +4398,7 @@
     // and automatically load the latest published snapshots after 5 seconds.
     const marketDataCoolingDown = initializeRefreshCooldown();
     if (!marketDataCoolingDown) {
-      Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes()]).then(() => {
+      Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes(), loadRegularAuctions()]).then(() => {
         // Recalculate once every market and recipe snapshot has finished loading.
         updateMinionCost();
       });
