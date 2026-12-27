@@ -1410,7 +1410,45 @@
       const minutes = totalMinutes % 60;
       return days ? days + "d " + hours + "h" : hours + "h " + minutes + "m";
     }
+    const FLIPPING_FILTERS_KEY = "hypixel-flipping-filters-v1";
     let flippingSort = {key:"remaining",direction:"asc"};
+    function saveFlippingPreferences() {
+      try {
+        localStorage.setItem(FLIPPING_FILTERS_KEY, JSON.stringify({
+          hours: document.getElementById("flipping-hours").value,
+          minProfit: document.getElementById("flipping-min-profit").value,
+          minPercent: document.getElementById("flipping-min-percent").value,
+          sortKey: flippingSort.key,
+          sortDirection: flippingSort.direction
+        }));
+      } catch (error) {
+        // Filtering still works if browser storage is unavailable.
+      }
+    }
+    function restoreFlippingPreferences() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FLIPPING_FILTERS_KEY) || "null");
+        if (!saved || typeof saved !== "object") return;
+        const fields = [
+          ["hours","flipping-hours"],
+          ["minProfit","flipping-min-profit"],
+          ["minPercent","flipping-min-percent"]
+        ];
+        fields.forEach(([key,id]) => {
+          if (saved[key] !== undefined && saved[key] !== null && saved[key] !== "") {
+            const value = Number(saved[key]);
+            if (Number.isFinite(value) && value >= 0) document.getElementById(id).value = String(value);
+          }
+        });
+        if (saved.sortKey === "profit" || saved.sortKey === "remaining") {
+          flippingSort.key = saved.sortKey;
+          flippingSort.direction = saved.sortDirection === "asc" ? "asc" : "desc";
+        }
+      } catch (error) {
+        // Ignore invalid or unavailable saved preferences and use defaults.
+      }
+    }
+    restoreFlippingPreferences();
     function updateFlippingSortIndicators() {
       document.querySelectorAll(".flipping-sort-button").forEach(button => {
         const active = button.dataset.sort === flippingSort.key;
@@ -4461,13 +4499,17 @@
       }
     });
     ["flipping-hours","flipping-min-profit","flipping-min-percent"].forEach(id => {
-      document.getElementById(id).addEventListener("input", renderFlippingTable);
+      document.getElementById(id).addEventListener("input", () => {
+        saveFlippingPreferences();
+        renderFlippingTable();
+      });
     });
     document.querySelectorAll(".flipping-sort-button").forEach(button => {
       button.addEventListener("click", () => {
         const key = button.dataset.sort;
         if (flippingSort.key === key) flippingSort.direction = flippingSort.direction === "asc" ? "desc" : "asc";
         else flippingSort = {key,direction:key === "profit" ? "desc" : "asc"};
+        saveFlippingPreferences();
         renderFlippingTable();
       });
     });
