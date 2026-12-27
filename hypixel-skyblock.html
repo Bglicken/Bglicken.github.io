@@ -20,6 +20,9 @@
     .flipping-filter-field input { width:100%; min-width:0; box-sizing:border-box; padding:9px 10px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--input-bg,var(--card-bg,#fff)); color:var(--text-primary,inherit); font:600 13px Manrope,sans-serif; }
     .flipping-table { min-width:900px; }
     .flipping-table td { white-space:nowrap; }
+    .flipping-sort-button { border:0; padding:0; background:transparent; color:inherit; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .flipping-sort-button:hover { color:var(--accent-color,#3978d4); }
+    .flipping-sort-button .sort-indicator { display:inline-block; min-width:9px; }
     .flipping-profit-positive { color:#269b62; font-weight:700; }
     .flipping-profit-negative { color:#d94b4b; font-weight:700; }
     .minion-cost { width:100%; max-width:none; margin:0 0 12px; color:var(--text-primary,inherit); box-sizing:border-box; }
@@ -402,7 +405,7 @@
         </div>
         <div class="table-scroll">
           <table class="market-table flipping-table">
-            <thead><tr><th>Item</th><th>Current Bid</th><th>Lowest BIN</th><th>Net Profit</th><th>Net Profit %</th><th>Time Left</th><th>Ends</th></tr></thead>
+            <thead><tr><th>Item</th><th>Current Bid</th><th>Lowest BIN</th><th><button type="button" class="flipping-sort-button" data-sort="profit" aria-label="Sort by net profit">Net Profit <span class="sort-indicator" aria-hidden="true"></span></button></th><th>Net Profit %</th><th><button type="button" class="flipping-sort-button" data-sort="remaining" aria-label="Sort by time left">Time Left <span class="sort-indicator" aria-hidden="true">↑</span></button></th><th>Ends</th></tr></thead>
             <tbody id="flipping-table-body"><tr><td colspan="7" class="table-message">Loading regular auction listings…</td></tr></tbody>
           </table>
         </div>
@@ -1404,6 +1407,15 @@
       const minutes = totalMinutes % 60;
       return days ? days + "d " + hours + "h" : hours + "h " + minutes + "m";
     }
+    let flippingSort = {key:"remaining",direction:"asc"};
+    function updateFlippingSortIndicators() {
+      document.querySelectorAll(".flipping-sort-button").forEach(button => {
+        const active = button.dataset.sort === flippingSort.key;
+        const indicator = button.querySelector(".sort-indicator");
+        indicator.textContent = active ? (flippingSort.direction === "asc" ? "↑" : "↓") : "";
+        button.setAttribute("aria-sort", active ? (flippingSort.direction === "asc" ? "ascending" : "descending") : "none");
+      });
+    }
     function renderFlippingTable() {
       const now = Date.now();
       const maxHours = flippingNumber("flipping-hours");
@@ -1422,7 +1434,11 @@
         return {...auction,currentBid,lowestBin,end,remaining,hours,profit,percent};
       }).filter(item => item.remaining > 0 && item.hours <= maxHours &&
         item.lowestBin > 0 && item.profit >= minProfit && item.percent >= minPercent);
-      rows.sort((a,b) => a.end - b.end || b.profit - a.profit);
+      rows.sort((a,b) => {
+        const comparison = flippingSort.key === "profit" ? a.profit - b.profit : a.remaining - b.remaining;
+        return (flippingSort.direction === "asc" ? comparison : -comparison) || a.end - b.end || b.profit - a.profit;
+      });
+      updateFlippingSortIndicators();
       document.getElementById("flipping-count").textContent = quantity(regularAuctionListings.length);
       document.getElementById("flipping-matches").textContent = quantity(rows.length);
       const body = document.getElementById("flipping-table-body");
@@ -4443,6 +4459,14 @@
     });
     ["flipping-hours","flipping-min-profit","flipping-min-percent"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderFlippingTable);
+    });
+    document.querySelectorAll(".flipping-sort-button").forEach(button => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.sort;
+        if (flippingSort.key === key) flippingSort.direction = flippingSort.direction === "asc" ? "desc" : "asc";
+        else flippingSort = {key,direction:key === "profit" ? "desc" : "asc"};
+        renderFlippingTable();
+      });
     });
     setInterval(renderFlippingTable, 30000);
     document.getElementById("refresh-all-data").addEventListener("click", refreshAllMarketData);
