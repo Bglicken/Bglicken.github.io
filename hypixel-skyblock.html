@@ -1442,7 +1442,7 @@
         if (!Array.isArray(payload.auctions)) throw new Error("The regular-auctions snapshot is missing its listings.");
         regularAuctionListings = payload.auctions;
         regularAuctionLastUpdate = payload.lastAuctionUpdate || null;
-        status.textContent = "Updated " + (formatSourceTimestamp(regularAuctionLastUpdate) || "recently") +
+        status.textContent = (formatSourceTimestamp(regularAuctionLastUpdate) || "Waiting for first snapshot") +
           " · " + quantity(regularAuctionListings.length) + " active regular auctions";
         status.classList.remove("is-error");
         document.getElementById("flipping-updated").textContent =
