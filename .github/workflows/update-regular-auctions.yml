@@ -1,0 +1,39 @@
+name: Update Hypixel regular auction listings
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hypixel-data-publish
+  cancel-in-progress: false
+
+jobs:
+  refresh-regular-auctions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch complete regular Auction House snapshot
+        run: python scripts/update_hypixel_data.py --mode auction
+      - name: Commit regular auction snapshot
+        shell: bash
+        run: |
+          git add data/auction.json data/regular-auctions.json
+          if git diff --cached --quiet; then
+            echo "No Auction House data changes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update regular Auction House listings"
+          git push origin main
