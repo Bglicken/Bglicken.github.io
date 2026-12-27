@@ -405,11 +405,12 @@
           <label class="skin-filter flipping-filter-field"><span>Hours Left (≤)</span><input id="flipping-hours" type="number" min="0.01" max="336" step="0.25" value="24" inputmode="decimal" aria-label="Maximum hours remaining"></label>
           <label class="skin-filter flipping-filter-field"><span>Minimum Profit ($)</span><input id="flipping-min-profit" type="number" min="0" step="1" value="1000000" inputmode="numeric" aria-label="Minimum net profit in coins"></label>
           <label class="skin-filter flipping-filter-field"><span>Minimum Profit (%)</span><input id="flipping-min-percent" type="number" min="0" step="0.1" value="10" inputmode="decimal" aria-label="Minimum net profit percentage"></label>
+          <label class="skin-filter flipping-filter-field"><span>Profit Target (%)</span><input id="flipping-profit-target" type="number" min="0" step="0.1" value="25" inputmode="decimal" aria-label="Target net profit percentage"></label>
         </div>
         <div class="table-scroll">
           <table class="market-table flipping-table">
-            <thead><tr><th>Item</th><th>Current Bid</th><th>Lowest BIN</th><th><button type="button" class="flipping-sort-button" data-sort="profit" aria-label="Sort by net profit">Net Profit <span class="sort-indicator" aria-hidden="true"></span></button></th><th>Net Profit %</th><th><button type="button" class="flipping-sort-button" data-sort="remaining" aria-label="Sort by time left">Time Left <span class="sort-indicator" aria-hidden="true">↑</span></button></th><th>Ends</th></tr></thead>
-            <tbody id="flipping-table-body"><tr><td colspan="7" class="table-message">Loading regular auction listings…</td></tr></tbody>
+            <thead><tr><th>Item</th><th>Current Bid</th><th>Lowest BIN</th><th><button type="button" class="flipping-sort-button" data-sort="profit" aria-label="Sort by net profit">Net Profit <span class="sort-indicator" aria-hidden="true"></span></button></th><th>Net Profit %</th><th>Target Bid</th><th><button type="button" class="flipping-sort-button" data-sort="remaining" aria-label="Sort by time left">Time Left <span class="sort-indicator" aria-hidden="true">↑</span></button></th><th>Ends</th></tr></thead>
+            <tbody id="flipping-table-body"><tr><td colspan="8" class="table-message">Loading regular auction listings…</td></tr></tbody>
           </table>
         </div>
         <p class="table-footnote" id="flipping-updated">Profit estimates assume resale at the current lowest BIN and automatically deduct the BIN listing fee and collection tax. Actual resale prices, item variants, and mayor tax modifiers can change results.</p>
@@ -1418,6 +1419,7 @@
           hours: document.getElementById("flipping-hours").value,
           minProfit: document.getElementById("flipping-min-profit").value,
           minPercent: document.getElementById("flipping-min-percent").value,
+          profitTarget: document.getElementById("flipping-profit-target").value,
           sortKey: flippingSort.key,
           sortDirection: flippingSort.direction
         }));
@@ -1432,7 +1434,8 @@
         const fields = [
           ["hours","flipping-hours"],
           ["minProfit","flipping-min-profit"],
-          ["minPercent","flipping-min-percent"]
+          ["minPercent","flipping-min-percent"],
+          ["profitTarget","flipping-profit-target"]
         ];
         fields.forEach(([key,id]) => {
           if (saved[key] !== undefined && saved[key] !== null && saved[key] !== "") {
@@ -1462,6 +1465,7 @@
       const maxHours = flippingNumber("flipping-hours");
       const minProfit = flippingNumber("flipping-min-profit");
       const minPercent = flippingNumber("flipping-min-percent");
+      const profitTarget = flippingNumber("flipping-profit-target");
       const lowestByName = new Map(auctionItems.map(item => [String(item.name || "").trim().toLowerCase(), Number(item.lowestBin || 0)]));
       const rows = regularAuctionListings.map(auction => {
         const currentBid = Number(auction.currentBid || auction.startingBid || 0);
@@ -1472,7 +1476,8 @@
         const netSale = auctionResaleNet(lowestBin);
         const profit = netSale - currentBid;
         const percent = currentBid > 0 ? profit / currentBid * 100 : 0;
-        return {...auction,currentBid,lowestBin,end,remaining,hours,profit,percent};
+        const targetBid = lowestBin > 0 ? Math.floor((netSale / (1 + profitTarget / 100)) / 50000) * 50000 : 0;
+        return {...auction,currentBid,lowestBin,end,remaining,hours,profit,percent,targetBid};
       }).filter(item => item.remaining > 0 && item.hours <= maxHours &&
         item.lowestBin > 0 && item.profit >= minProfit && item.percent >= minPercent);
       rows.sort((a,b) => {
@@ -1484,14 +1489,14 @@
       document.getElementById("flipping-matches").textContent = quantity(rows.length);
       const body = document.getElementById("flipping-table-body");
       if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="7" class="table-message">No regular auctions match all three filters and have a matching lowest BIN price.</td></tr>';
+        body.innerHTML = '<tr><td colspan="8" class="table-message">No regular auctions match all three filters and have a matching lowest BIN price.</td></tr>';
         return;
       }
       body.innerHTML = rows.map(item => {
         const profitClass = item.profit >= 0 ? "flipping-profit-positive" : "flipping-profit-negative";
         return '<tr><td class="market-item-name"><button type="button" class="flipping-auction-name" data-auction-uuid="' + escapeHtml(item.uuid || '') + '" data-original-name="' + escapeHtml(item.name) + '" title="Copy /viewauction command" aria-label="Copy /viewauction command for ' + escapeHtml(item.name) + '">' + escapeHtml(item.name) + '</button></td><td>' + money(item.currentBid) +
           '</td><td>' + money(item.lowestBin) + '</td><td class="' + profitClass + '">' + money(item.profit) +
-          '</td><td class="' + profitClass + '">' + item.percent.toFixed(2) + '%</td><td>' +
+          '</td><td class="' + profitClass + '">' + item.percent.toFixed(2) + '%</td><td>' + money(item.targetBid) + '</td><td>' +
           formatTimeRemaining(item.remaining) + '</td><td>' + new Date(item.end).toLocaleString() + '</td></tr>';
       }).join("");
     }
@@ -1513,7 +1518,7 @@
         status.textContent = "Could not load regular auctions: " + error.message;
         status.classList.add("is-error");
         document.getElementById("flipping-table-body").innerHTML =
-          '<tr><td colspan="7" class="table-message">Regular auction data is not published yet. The next successful Auction House refresh will create it.</td></tr>';
+          '<tr><td colspan="8" class="table-message">Regular auction data is not published yet. The next successful Auction House refresh will create it.</td></tr>';
       }
     }
 
@@ -4498,7 +4503,7 @@
         refreshFlipsLabel.textContent = "Refresh Flips";
       }
     });
-    ["flipping-hours","flipping-min-profit","flipping-min-percent"].forEach(id => {
+    ["flipping-hours","flipping-min-profit","flipping-min-percent","flipping-profit-target"].forEach(id => {
       document.getElementById(id).addEventListener("input", () => {
         saveFlippingPreferences();
         renderFlippingTable();
