@@ -13,6 +13,8 @@
   <script src="theme.js"></script>
 
   <style>
+    .flipping-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .flipping-heading .refresh-action { flex:0 0 auto; }
     .flipping-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:12px; align-items:end; }
     .flipping-filter-field { display:flex; flex-direction:column; align-items:stretch; gap:6px; font-size:11px; font-weight:700; }
     .flipping-filter-field input { width:100%; min-width:0; box-sizing:border-box; padding:9px 10px; border:1px solid var(--border-color,rgba(128,128,128,.4)); border-radius:6px; background:var(--input-bg,var(--card-bg,#fff)); color:var(--text-primary,inherit); font:600 13px Manrope,sans-serif; }
@@ -380,12 +382,13 @@
     </section>
 
     <section class="dashboard-view" id="view-flipping" hidden>
-      <div class="dashboard-section-heading">
+      <div class="dashboard-section-heading flipping-heading">
         <div>
           <p class="eyebrow">REGULAR AUCTION HOUSE</p>
           <h2>Flipping</h2>
           <span class="data-status" id="flipping-status" role="status">Loading regular auctions…</span>
         </div>
+        <button class="dashboard-action refresh-action" id="refresh-flips" type="button">↻ <span id="refresh-flips-label">Refresh Flips</span></button>
       </div>
       <div class="market-summary">
         <article class="market-stat"><span class="stat-label">Active regular auctions</span><strong id="flipping-count">—</strong></article>
@@ -4389,6 +4392,19 @@
       });
     });
 
+    const refreshFlipsButton = document.getElementById("refresh-flips");
+    const refreshFlipsLabel = document.getElementById("refresh-flips-label");
+    refreshFlipsButton.addEventListener("click", async () => {
+      if (refreshFlipsButton.disabled) return;
+      refreshFlipsButton.disabled = true;
+      refreshFlipsLabel.textContent = "Refreshing…";
+      try {
+        await loadRegularAuctions();
+      } finally {
+        refreshFlipsButton.disabled = false;
+        refreshFlipsLabel.textContent = "Refresh Flips";
+      }
+    });
     ["flipping-hours","flipping-min-profit","flipping-min-percent"].forEach(id => {
       document.getElementById(id).addEventListener("input", renderFlippingTable);
     });
