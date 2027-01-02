@@ -963,3 +963,21 @@ h1, h2, h3, h4, h5, h6,
 @media(prefers-reduced-motion:reduce){
   .theme-control .theme-toggle,.theme-control .theme-switcher{transition:none!important}
 }
+
+
+/* Tighten vertical spacing around the SkyBlock dashboard title. */
+.skyblock-main {
+  padding-top: 16px;
+}
+.skyblock-title-row {
+  margin-top: 0;
+  margin-bottom: 14px;
+}
+@media (max-width: 760px) {
+  .skyblock-main {
+    padding-top: 16px;
+  }
+  .skyblock-title-row {
+    margin-bottom: 12px;
+  }
+}
