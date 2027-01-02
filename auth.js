@@ -21,6 +21,8 @@
   let syncPaused = false;
   let syncTimer = null;
   let pendingConflict = null;
+  let domReady = false;
+  let queuedSession = null;
 
   function preferenceSnapshot() {
     const result = {};
@@ -58,9 +60,12 @@
   function applyPreferences(map) {
     syncPaused = true;
     try {
-      Object.keys(localStorage).forEach(key => {
-        if (isPreferenceKey(key)) localStorage.removeItem(key);
-      });
+      const existingKeys = [];
+      for (let index = 0; index < localStorage.length; index++) {
+        const key = localStorage.key(index);
+        if (key && isPreferenceKey(key)) existingKeys.push(key);
+      }
+      existingKeys.forEach(key => localStorage.removeItem(key));
       Object.entries(map || {}).forEach(([key, value]) => {
         if (isPreferenceKey(key) && typeof value === "string") localStorage.setItem(key, value);
       });
@@ -251,9 +256,22 @@
     if (event.storageArea === localStorage && event.key && isPreferenceKey(event.key)) scheduleSync();
   });
 
-  document.addEventListener("DOMContentLoaded", bindUi);
+  document.addEventListener("DOMContentLoaded", () => {
+    domReady = true;
+    bindUi();
+    showAccountView();
+    if (queuedSession) {
+      const session = queuedSession;
+      queuedSession = null;
+      hydrateFromCloud(session).catch(error => setStatus("Could not load cloud settings: " + error.message, true));
+    }
+  });
   supabase.auth.onAuthStateChange((event, session) => {
     if (session) {
+      if (!domReady) {
+        queuedSession = session;
+        return;
+      }
       setTimeout(() => hydrateFromCloud(session).catch(error => {
         setStatus("Could not load cloud settings: " + error.message, true);
       }), 0);
@@ -261,9 +279,10 @@
       currentUserId = null;
       syncReady = false;
       pendingConflict = null;
-      showAccountView();
-      setStatus("Signed out. Your settings remain saved on this device.");
+      if (domReady) {
+        showAccountView();
+        setStatus("Signed out. Your settings remain saved on this device.");
+      }
     }
   });
-  showAccountView();
 })();
