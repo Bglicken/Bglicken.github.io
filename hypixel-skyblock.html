@@ -221,9 +221,9 @@
     .refresh-progress-panel.is-complete .refresh-progress-fill { background:#269b62; }
     .refresh-progress-message { display:block; margin-top:4px; color:var(--text-secondary,inherit); font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
     @keyframes refresh-progress-shimmer { from { background-position:100% 0; } to { background-position:-100% 0; } }
-</style>
+\n    /* Compact, vertically centered site header for the SkyBlock dashboard. */\n    .hypixel-dashboard-page .site-header { min-height:64px; height:64px; box-sizing:border-box; align-items:center; padding-top:0; padding-bottom:0; }\n    .hypixel-dashboard-page .site-header > * { align-self:center; }\n    .hypixel-dashboard-page .wordmark { line-height:1; }\n    .hypixel-dashboard-page .main-nav { align-items:center; }\n    .hypixel-dashboard-page .main-nav a { line-height:1.2; }\n    .hypixel-dashboard-page .auth-account-button { align-self:center; margin-top:0; margin-bottom:0; }\n    @media (max-width:760px) { .hypixel-dashboard-page .site-header { min-height:58px; height:58px; padding-left:18px; padding-right:18px; } }\n</style>
 </head>
-<body>
+<body class="hypixel-dashboard-page">
   <header class="site-header">
     <a class="wordmark" href="index.html" aria-label="Ben Glicken home">BG<span>.</span></a>
     <nav class="main-nav" aria-label="Main navigation">
@@ -278,7 +278,6 @@
   </div>
 
   <main class="subpage-main skyblock-main">
-    <p class="eyebrow"><span class="eyebrow-line"></span> PERSONAL PROJECT / HYPIXEL SKYBLOCK</p>
     <div class="skyblock-title-row">
       <img class="hypixel-logo" src="https://hypixel.net/styles/hypixel-v2/images/game-icons/SkyBlock-64.png" alt="Hypixel SkyBlock logo" width="64" height="64">
       <h1>Bglicken's Hypixel Skyblock Dashboard<span class="heading-dot">.</span></h1>
@@ -310,7 +309,7 @@
         </div>
         <label class="dashboard-ign-control" for="dashboard-ign">
           <span>Player IGN</span>
-          <input id="dashboard-ign" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Enter Minecraft username" aria-label="Minecraft username">
+          <input id="dashboard-ign" name="minecraft-ign" type="text" maxlength="16" autocomplete="nickname" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" spellcheck="false" placeholder="Enter Minecraft username" aria-label="Minecraft username">
         </label>
       </div>
       <div class="dashboard-overview-group">
