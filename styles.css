@@ -981,3 +981,20 @@ h1, h2, h3, h4, h5, h6,
     margin-bottom: 12px;
   }
 }
+
+
+/* Explicitly override the generic subpage spacing on the SkyBlock dashboard. */
+.subpage-main.skyblock-main {
+  padding: 16px 34px 0 !important;
+}
+.subpage-main.skyblock-main > .skyblock-title-row {
+  margin: 0 0 12px !important;
+}
+@media (max-width: 760px) {
+  .subpage-main.skyblock-main {
+    padding: 16px 22px 0 !important;
+  }
+  .subpage-main.skyblock-main > .skyblock-title-row {
+    margin-bottom: 10px !important;
+  }
+}
