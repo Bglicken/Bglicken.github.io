@@ -155,3 +155,18 @@
 .account-comparison-placeholder strong { font: 700 13px "Manrope",sans-serif; }
 .account-comparison-placeholder span { color: var(--muted,#687386); font-size: 12px; line-height: 1.55; }
 .account-back-button { margin-top: 16px; }
+
+
+/* Account comparison matrix */
+.account-modal-panel:has(.account-comparison-table) { width: min(100%, 620px); }
+.account-comparison-scroll { width:100%; margin-top:16px; overflow-x:auto; border:1px solid var(--line,rgba(128,128,128,.3)); border-radius:6px; }
+.account-comparison-table { width:100%; min-width:440px; border-collapse:collapse; font:12px "DM Sans",sans-serif; text-align:left; }
+.account-comparison-table th,.account-comparison-table td { padding:12px 11px; border-bottom:1px solid var(--line,rgba(128,128,128,.22)); vertical-align:middle; line-height:1.45; }
+.account-comparison-table thead th { background:rgba(128,128,128,.08); color:var(--ink,#182332); font-weight:700; }
+.account-comparison-table tbody th { width:26%; color:var(--ink,#182332); font-weight:700; }
+.account-comparison-table tbody td { color:var(--muted,#687386); }
+.account-comparison-table tbody tr:last-child th,.account-comparison-table tbody tr:last-child td { border-bottom:0; }
+@media (max-width:620px) {
+  .account-modal-panel:has(.account-comparison-table) { width:min(100%,520px); padding:17px; }
+  .account-comparison-table th,.account-comparison-table td { padding:10px 8px; font-size:11px; }
+}
