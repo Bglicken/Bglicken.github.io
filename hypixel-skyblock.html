@@ -4467,16 +4467,6 @@
     });
     updateMinionCost(); // Apply any saved Mithril Infusion / Free Will selections.
 
-    // Keep the entered player IGN on this browser.
-    const DASHBOARD_IGN_STORAGE_KEY = "bglicken-hypixel-dashboard-ign";
-    const dashboardIgnInput = document.getElementById("dashboard-ign");
-    // Keep browser/password-manager autofill from treating the IGN as a login name.
-    dashboardIgnInput.addEventListener("focus", () => dashboardIgnInput.removeAttribute("readonly"), { once: true });
-    dashboardIgnInput.value = localStorage.getItem(DASHBOARD_IGN_STORAGE_KEY) || "";
-    dashboardIgnInput.addEventListener("input", () => {
-      localStorage.setItem(DASHBOARD_IGN_STORAGE_KEY, dashboardIgnInput.value.trim());
-    });
-
     document.querySelectorAll(".dashboard-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".dashboard-tab").forEach(item => {
