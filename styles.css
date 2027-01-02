@@ -1184,3 +1184,87 @@ h1, h2, h3, h4, h5, h6,
     font-size: 9px;
   }
 }
+
+
+/* Reliable, animated grouped navigation dropdowns on touch and desktop. */
+.dashboard-nav-menu > summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.dashboard-nav-dropdown {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-7px) scale(.98);
+  transform-origin: top left;
+  transition:
+    opacity .17s ease,
+    transform .2s cubic-bezier(.2,.75,.25,1),
+    visibility 0s linear .2s;
+  will-change: opacity, transform;
+}
+.dashboard-nav-menu[open] > .dashboard-nav-dropdown {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition:
+    opacity .17s ease,
+    transform .2s cubic-bezier(.2,.75,.25,1),
+    visibility 0s;
+  animation: dashboard-dropdown-in .2s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes dashboard-dropdown-in {
+  from { opacity: 0; transform: translateY(-7px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width: 760px) {
+  /* The old horizontal-scroll strip clipped the menus and blocked touch selection. */
+  nav.dashboard-tabs {
+    height: auto !important;
+    min-height: 46px;
+    max-height: none !important;
+    flex-wrap: wrap !important;
+    align-items: stretch;
+    overflow: visible !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    touch-action: auto;
+    gap: 2px 4px;
+  }
+  nav.dashboard-tabs > .dashboard-tab {
+    height: 46px;
+  }
+  nav.dashboard-tabs > .dashboard-nav-menu {
+    position: relative;
+    flex: 0 0 auto;
+    align-self: stretch;
+    overflow: visible;
+  }
+  nav.dashboard-tabs .dashboard-nav-dropdown {
+    z-index: 500;
+    top: calc(100% + 3px);
+    left: 0;
+    min-width: max(150px, 100%);
+    max-width: min(240px, calc(100vw - 24px));
+  }
+  /* Keep the lightbulb centered against the navigation row on phones. */
+  .site-header > .main-nav {
+    align-items: center !important;
+  }
+  .site-header > .main-nav > .theme-control {
+    align-self: center !important;
+    margin-top: auto;
+    margin-bottom: auto;
+  }
+  .hypixel-dashboard-page .main-nav > .theme-control {
+    align-self: center !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-nav-dropdown,
+  .dashboard-nav-menu[open] > .dashboard-nav-dropdown {
+    animation: none !important;
+    transition: none !important;
+  }
+}
