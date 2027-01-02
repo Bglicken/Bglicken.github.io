@@ -11,7 +11,8 @@
     "bglicken-hypixel-bits-multiplier",
     "hypixel-flipping-filters-v1",
     "bglicken-minion-config-v2",
-    "bglicken-hypixel-dashboard-ign"
+    "bglicken-hypixel-dashboard-ign",
+    "ben-glicken-theme"
   ]);
   const TOGGLE_PREFIX = "bglicken-hypixel-toggle-";
   const isPreferenceKey = key => FIXED_KEYS.has(key) || key.startsWith(TOGGLE_PREFIX);
