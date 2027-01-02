@@ -123,7 +123,7 @@
     if (signedIn) signedIn.hidden = !currentUserId;
     if (signedOut) signedOut.hidden = !!currentUserId;
     const email = document.getElementById("account-user-email");
-    if (email) email.textContent = currentUserEmail || "Google account connected";
+    if (email) email.textContent = currentUserEmail;
     showAccountScreen(currentUserId ? "account" : "signin");
     syncIgnSettings();
     updateWelcome();
@@ -154,7 +154,7 @@
     if (title) title.textContent = onboardingRequired ? "Set Up Your Minecraft Profile" : "My Account";
     if (subtitle) subtitle.textContent = onboardingRequired
       ? "Finish setting up your dashboard account."
-      : (currentUserEmail || "Google account connected");
+      : "";
   }
 
   function showAccountScreen(screen) {
