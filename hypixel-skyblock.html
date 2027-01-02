@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20270102-4">
   <script src="theme.js?v=20270102-2" defer></script>
-  <link rel="stylesheet" href="auth.css?v=20270102-3">
+  <link rel="stylesheet" href="auth.css?v=20270102-4">
   <style>
     /* Keep the dashboard visible while the account button shows its startup state. */
     html.auth-pending #account-trigger {
@@ -27,7 +27,7 @@
   </style>
   <script>document.documentElement.classList.add("auth-pending");</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20270102-6"></script>
+  <script src="auth.js?v=20270102-7"></script>
 
   <style>
     .flipping-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
@@ -349,14 +349,21 @@
         <div class="account-comparison-scroll">
           <table class="account-comparison-table">
             <thead>
-              <tr><th scope="col">Feature</th><th scope="col">No Account</th><th scope="col">Basic</th><th scope="col">Elite</th></tr>
+              <tr>
+                <th scope="col">Feature</th>
+                <th scope="col" data-tier-column="common"><span class="tier-rarity tier-common">Common</span><span class="tier-subtitle">(No Account)</span></th>
+                <th scope="col" data-tier-column="basic"><span class="tier-rarity tier-uncommon">Uncommon</span></th>
+                <th scope="col" data-tier-column="elite"><span class="tier-rarity tier-rare">Rare</span></th>
+                <th scope="col" data-tier-column="epic"><span class="tier-rarity tier-epic">Epic</span></th>
+                <th scope="col" data-tier-column="legendary"><span class="tier-rarity tier-legendary">Legendary</span></th>
+                <th scope="col" data-tier-column="mythic"><span class="tier-rarity tier-mythic">Mythic</span></th>
+              </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Sync</th><td>Local Browser Cache</td><td>Synced Across Devices</td><td>Synced Across Devices</td></tr>
-              <tr><th scope="row">Refresh Data</th><td>5 Minutes</td><td>30 Seconds</td><td>5 Seconds</td></tr>
-              <tr><th scope="row">Auction Flipping</th><td>5 Minutes</td><td>30 Seconds</td><td>5 Seconds</td></tr>
-              <tr><th scope="row">Hypixel Account</th><td>None</td><td>Saved Across Devices</td><td>Saved Across Devices</td></tr>
-              <tr><th scope="row">Cost</th><td>Free</td><td>Free</td><td>Invite Only</td></tr>
+              <tr><th scope="row">Sync</th><td>Local Browser Cache</td><td>Synced Across Devices</td><td>Synced Across Devices</td><td>Synced Across Devices</td><td>Synced Across Devices</td><td>Synced Across Devices</td></tr>
+              <tr><th scope="row">Refresh Data &amp; Flips</th><td>5 Minutes</td><td>3 Minutes</td><td>1 Minute</td><td>30 Seconds</td><td>15 Seconds</td><td>1 Second</td></tr>
+              <tr><th scope="row">Hypixel Account</th><td>None</td><td>Saved Across Devices</td><td>Saved Across Devices</td><td>Saved Across Devices</td><td>Saved Across Devices</td><td>Saved Across Devices</td></tr>
+              <tr><th scope="row">Cost</th><td>Free</td><td>Free</td><td>Invite Only</td><td>Invite Only</td><td>Invite Only</td><td>Invite Only</td></tr>
             </tbody>
           </table>
         </div>
