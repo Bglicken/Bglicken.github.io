@@ -236,10 +236,12 @@
     currentUserEmail = session.user.email || "";
     window.__skyblockAuthUser = session.user;
     window.__skyblockAccount = { tierCode: "basic", tierName: "Basic", status: "active", features: {} };
+    // Render the signed-in account state as soon as the persisted session is
+    // restored; tier and preference hydration can continue in the background.
+    showAccountView();
     await loadAccountTier(userId);
     syncReady = false;
     hydrationInProgressFor = userId;
-    showAccountView();
     setStatus("Verifying your Google account and loading settings…");
 
     try {
@@ -379,7 +381,6 @@
   document.addEventListener("DOMContentLoaded", async () => {
     domReady = true;
     bindUi();
-    showAccountView();
     setStatus("Checking your Google sign-in…");
     const { data, error } = await supabase.auth.getSession();
     if (error) {
