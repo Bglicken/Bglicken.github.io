@@ -29,6 +29,8 @@
   let syncTimer = null;
   let hydrationInProgressFor = null;
   let domReady = false;
+  let onboardingRequired = false;
+  const IGN_KEY = "bglicken-hypixel-dashboard-ign";
 
   function preferenceSnapshot() {
     const result = {};
@@ -92,10 +94,12 @@
     if (modal) {
       modal.hidden = false;
       document.body.classList.add("account-modal-open");
+      syncIgnSettings();
     }
   }
 
   function closeModal() {
+    if (onboardingRequired) return;
     const modal = document.getElementById("account-modal");
     if (modal) {
       modal.hidden = true;
@@ -119,6 +123,57 @@
     if (signedOut) signedOut.hidden = !!currentUserId;
     const email = document.getElementById("account-user-email");
     if (email) email.textContent = currentUserEmail || "Google account connected";
+    syncIgnSettings();
+    updateWelcome();
+  }
+
+  function displayName() {
+    const metadata = window.__skyblockAuthUser?.user_metadata || {};
+    return metadata.full_name || metadata.name || metadata.given_name ||
+      (currentUserEmail ? currentUserEmail.split("@")[0] : "Player");
+  }
+
+  function updateWelcome() {
+    const el = document.getElementById("skyblock-welcome");
+    if (!el) return;
+    el.hidden = !currentUserId;
+    el.textContent = currentUserId ? "Welcome back, " + displayName() : "";
+  }
+
+  function syncIgnSettings() {
+    const input = document.getElementById("account-minecraft-ign");
+    if (input && document.activeElement !== input) input.value = localStorage.getItem(IGN_KEY) || "";
+    const save = document.getElementById("account-save-ign");
+    if (save) save.textContent = onboardingRequired ? "Continue" : "Save Minecraft IGN";
+    const close = document.getElementById("account-close");
+    if (close) close.hidden = onboardingRequired;
+    const title = document.getElementById("account-modal-title");
+    if (title) title.textContent = onboardingRequired ? "Set Up Your Minecraft Profile" : "Dashboard Account";
+    const desc = document.querySelector(".account-modal-heading p");
+    if (desc) desc.textContent = onboardingRequired
+      ? "Enter your Minecraft username to finish setting up your dashboard account."
+      : "Optional cloud backup for your dashboard settings.";
+  }
+
+  async function saveMinecraftIgn() {
+    const input = document.getElementById("account-minecraft-ign");
+    const ign = (input?.value || "").trim();
+    if (!/^[A-Za-z0-9_]{3,16}$/.test(ign)) {
+      setStatus("Enter a valid Minecraft username (3–16 letters, numbers, or underscores).", true);
+      input?.focus();
+      return;
+    }
+    localStorage.setItem(IGN_KEY, ign);
+    onboardingRequired = false;
+    syncReady = true;
+    try {
+      await saveCloudPreferences();
+      setStatus("Minecraft IGN saved and synced to your Google account.");
+    } catch (error) {
+      setStatus("Minecraft IGN saved on this device, but cloud sync failed: " + error.message, true);
+    }
+    showAccountView();
+    closeModal();
   }
 
   async function hydrateFromCloud(session) {
@@ -128,6 +183,7 @@
 
     currentUserId = userId;
     currentUserEmail = session.user.email || "";
+    window.__skyblockAuthUser = session.user;
     syncReady = false;
     hydrationInProgressFor = userId;
     showAccountView();
@@ -189,7 +245,9 @@
 
       setStatus("Signed in with Google as " + (currentUserEmail || "your account") +
         ". Settings are synced.");
+      onboardingRequired = !(localStorage.getItem(IGN_KEY) || "").trim();
       showAccountView();
+      if (onboardingRequired) openModal();
     } catch (error) {
       setStatus("Signed in as " + (currentUserEmail || "your Google account") +
         ", but settings sync failed: " + error.message, true);
@@ -233,12 +291,13 @@
     document.getElementById("account-close")?.addEventListener("click", closeModal);
     document.getElementById("account-google-signin")?.addEventListener("click", signIn);
     document.getElementById("account-signout")?.addEventListener("click", signOut);
+    document.getElementById("account-save-ign")?.addEventListener("click", saveMinecraftIgn);
     const modal = document.getElementById("account-modal");
     modal?.addEventListener("click", event => {
-      if (event.target === modal) closeModal();
+      if (event.target === modal && !onboardingRequired) closeModal();
     });
     document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeModal();
+      if (event.key === "Escape" && !onboardingRequired) closeModal();
     });
   }
 
@@ -273,6 +332,8 @@
     } else {
       currentUserId = null;
       currentUserEmail = "";
+      window.__skyblockAuthUser = null;
+      onboardingRequired = false;
       showAccountView();
       setStatus("Not signed in. Settings are saved locally on this device.");
     }
@@ -285,6 +346,8 @@
     } else if (event === "SIGNED_OUT") {
       currentUserId = null;
       currentUserEmail = "";
+      window.__skyblockAuthUser = null;
+      onboardingRequired = false;
       syncReady = false;
       hydrationInProgressFor = null;
       showAccountView();
