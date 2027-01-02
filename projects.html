@@ -18,8 +18,18 @@
       <a href="about-me.html">About Me</a>
       <a href="projects.html" aria-current="page">Projects</a>
       <a href="contact-me.html">Contact Me</a>
+          <div class="theme-control">
+        <button class="theme-toggle" type="button" aria-label="Choose color theme" aria-expanded="false" aria-controls="theme-menu" title="Color theme">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4m-2-19a7 7 0 0 0-4 12.75c.6.42 1 1.02 1 1.75h6c0-.73.4-1.33 1-1.75A7 7 0 0 0 12 2Z"/><path d="M12 0v1M3.5 3.5l.8.8m15.4-.8-.8.8M1 11h1m20 0h1"/></svg>
+        </button>
+        <div class="theme-switcher" id="theme-menu" role="group" aria-label="Color theme" aria-hidden="true" inert>
+          <button type="button" data-theme-choice="light" aria-pressed="false" aria-label="Light theme" title="Light"><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2m10 0h2M3.05 3.05l1.42 1.42m7.06 7.06 1.42 1.42m0-9.9-1.42 1.42m-7.06 7.06-1.42 1.42"/></svg></button>
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Dark theme" title="Dark"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M13.5 10.4A6.2 6.2 0 0 1 5.6 2.5 6.3 6.3 0 1 0 13.5 10.4Z"/></svg></button>
+        </div>
+      </div>
     </nav>
-    <button class="theme-toggle" type="button" aria-label="Switch color theme">◐ <span>Dark mode</span></button>
+    
   </header>
   <main class="subpage-main">
     <p class="eyebrow"><span class="eyebrow-line"></span> 02 / PORTFOLIO</p>
