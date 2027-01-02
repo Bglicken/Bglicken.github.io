@@ -158,15 +158,26 @@
 
 
 /* Account comparison matrix */
-.account-modal-panel:has(.account-comparison-table) { width: min(100%, 620px); }
+.account-modal-panel:has(.account-comparison-table) { width: min(100%, 820px); }
 .account-comparison-scroll { width:100%; margin-top:16px; overflow-x:auto; border:1px solid var(--line,rgba(128,128,128,.3)); border-radius:6px; }
-.account-comparison-table { width:100%; min-width:440px; border-collapse:collapse; font:12px "DM Sans",sans-serif; text-align:left; }
-.account-comparison-table th,.account-comparison-table td { padding:12px 11px; border-bottom:1px solid var(--line,rgba(128,128,128,.22)); vertical-align:middle; line-height:1.45; }
-.account-comparison-table thead th { background:rgba(128,128,128,.08); color:var(--ink,#182332); font-weight:700; }
-.account-comparison-table tbody th { width:26%; color:var(--ink,#182332); font-weight:700; }
-.account-comparison-table tbody td { color:var(--muted,#687386); }
+.account-comparison-table { width:100%; min-width:760px; border-collapse:collapse; font:11px "DM Sans",sans-serif; text-align:left; }
+.account-comparison-table th,.account-comparison-table td { padding:11px 9px; border-bottom:1px solid var(--line,rgba(128,128,128,.22)); vertical-align:middle; line-height:1.4; }
+.account-comparison-table thead th { background:rgba(128,128,128,.08); color:var(--ink,#182332); font-weight:700; white-space:nowrap; }
+.account-comparison-table thead th:first-child { min-width:125px; }
+.account-comparison-table tbody th { width:16%; color:var(--ink,#182332); font-weight:700; min-width:125px; }
+.account-comparison-table tbody td { color:var(--muted,#687386); min-width:105px; }
 .account-comparison-table tbody tr:last-child th,.account-comparison-table tbody tr:last-child td { border-bottom:0; }
+.account-comparison-table .tier-rarity { display:block; font-weight:800; font-size:12px; }
+.account-comparison-table .tier-subtitle { display:block; margin-top:2px; color:var(--muted,#687386); font-size:9px; font-weight:500; }
+.tier-common { color:#a0a0a0; }
+.tier-uncommon { color:#55ff55; }
+.tier-rare { color:#5555ff; }
+.tier-epic { color:#aa00aa; }
+.tier-legendary { color:#ffaa00; }
+.tier-mythic { color:#ff55ff; }
+.account-comparison-table .is-current-tier { background:rgba(55,130,220,.13) !important; box-shadow:inset 1px 0 rgba(55,130,220,.35),inset -1px 0 rgba(55,130,220,.35); }
+.account-comparison-table thead .is-current-tier { box-shadow:inset 0 2px #3984dc,inset 1px 0 rgba(55,130,220,.35),inset -1px 0 rgba(55,130,220,.35); }
 @media (max-width:620px) {
-  .account-modal-panel:has(.account-comparison-table) { width:min(100%,520px); padding:17px; }
-  .account-comparison-table th,.account-comparison-table td { padding:10px 8px; font-size:11px; }
+  .account-modal-panel:has(.account-comparison-table) { width:min(100%,94vw); padding:17px; }
+  .account-comparison-table th,.account-comparison-table td { padding:10px 8px; font-size:10px; }
 }
