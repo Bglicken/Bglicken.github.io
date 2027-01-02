@@ -10,7 +10,7 @@
   const initialTheme = validThemes.includes(savedTheme) ? savedTheme : "system";
   root.dataset.theme = initialTheme;
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function initializeThemeControl() {
     const themeControl = document.querySelector(".theme-control");
     const themeToggle = document.querySelector(".theme-toggle");
     const themeMenu = document.querySelector("#theme-menu");
@@ -62,5 +62,11 @@
         }
       });
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeThemeControl, { once: true });
+  } else {
+    initializeThemeControl();
+  }
 })();
