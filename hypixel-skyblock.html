@@ -13,19 +13,16 @@
   <script src="theme.js?v=20270102-2" defer></script>
   <link rel="stylesheet" href="auth.css?v=20270102-3">
   <style>
-    /* Hold the dashboard until Supabase has verified the startup session. */
-    html.auth-pending body { opacity:0; pointer-events:none; }
-    html.auth-pending::before {
-      content:"Checking account…";
-      position:fixed;
-      inset:0;
-      z-index:20000;
-      display:grid;
-      place-items:center;
-      background:var(--page-bg,#fff);
-      color:var(--text-secondary,#687386);
-      font:600 13px "DM Sans",sans-serif;
-      letter-spacing:.02em;
+    /* Keep the dashboard visible while the account button shows its startup state. */
+    html.auth-pending #account-trigger {
+      font-size:0;
+      cursor:wait;
+      pointer-events:none;
+    }
+    html.auth-pending #account-trigger::after {
+      content:"Checking Account…";
+      font:600 12px "DM Sans",sans-serif;
+      letter-spacing:0;
     }
   </style>
   <script>document.documentElement.classList.add("auth-pending");</script>
