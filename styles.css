@@ -932,3 +932,55 @@ h1, h2, h3, h4, h5, h6,
 .dashboard-overview-group .dashboard-dual-values > div {
   min-width: 0;
 }
+
+
+/* Light / System / Dark selector copied from the JM Business Solutions site. */
+.site-header .main-nav { margin-right: 20px; }
+.site-header .theme-control { position: relative; width: 36px; height: 36px; margin-right: 12px; display: grid; place-items: center; flex: 0 0 36px; }
+.site-header .theme-control .theme-toggle,
+.site-header .theme-control .theme-switcher { grid-area: 1 / 1; }
+.site-header .theme-control .theme-toggle {
+  appearance: none; display: grid; place-items: center; width: 36px; height: 36px;
+  padding: 8px; border: 1px solid transparent; border-radius: 50%;
+  background: transparent; color: var(--ink); cursor: pointer;
+  transition: opacity .16s ease, transform .22s ease, background .18s ease, color .18s ease, border-color .18s ease;
+}
+.site-header .theme-control .theme-toggle:hover,
+.site-header .theme-control .theme-toggle[aria-expanded="true"] {
+  background: var(--surface); border-color: var(--line); color: var(--accent);
+}
+.site-header .theme-control .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.site-header .theme-control .theme-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.site-header .theme-control .theme-switcher {
+  position: absolute; top: 50%; right: 0; z-index: 30; margin: 0;
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  box-shadow: 0 8px 28px rgba(15,25,35,.18);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-50%) scaleX(.82); transform-origin: right center;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2,.75,.25,1), visibility 0s linear .24s;
+}
+.site-header .theme-control .theme-switcher button {
+  appearance: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 28px; border: 0; border-radius: 999px; padding: 7px 10px;
+  background: transparent; color: var(--text-secondary, var(--muted));
+  font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  white-space: nowrap; cursor: pointer; transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.site-header .theme-control .theme-switcher button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.site-header .theme-control .theme-switcher button[aria-pressed="true"] { background: var(--card-bg, var(--paper)); color: var(--ink); box-shadow: 0 1px 4px rgba(15,25,35,.14); }
+.site-header .theme-control .theme-switcher button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.site-header .theme-control.is-open .theme-switcher {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: translateY(-50%) scaleX(1);
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2,.75,.25,1), visibility 0s;
+}
+.site-header .theme-control.is-open .theme-toggle { opacity: 0; transform: scale(.72); pointer-events: none; }
+@media (max-width: 760px) {
+  .site-header .main-nav { margin-right: 12px; }
+  .site-header .theme-control { margin-right: 8px; }
+  .site-header .theme-control .theme-switcher { right: 0; left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .theme-control .theme-toggle,
+  .site-header .theme-control .theme-switcher { transition: none !important; }
+}
