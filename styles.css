@@ -1118,3 +1118,69 @@ h1, h2, h3, h4, h5, h6,
     min-width:150px;
   }
 }
+
+
+/* Mobile portfolio header: balance the logo, links, theme control and account button. */
+@media (max-width: 760px) {
+  .site-header {
+    min-height: 66px;
+    padding: 0 14px;
+    gap: 9px;
+  }
+  .site-header > .wordmark {
+    flex: 0 0 auto;
+    font-size: 23px;
+    letter-spacing: -2px;
+  }
+  .site-header > .main-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(5px, 1.6vw, 10px);
+    margin: 0;
+  }
+  .site-header > .main-nav > a {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: clamp(9px, 2.75vw, 11px);
+    letter-spacing: -.025em;
+    white-space: nowrap;
+  }
+  .site-header > .main-nav > .theme-control {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+  }
+  .site-header .auth-account-button {
+    flex: 0 0 auto;
+    margin: 0 0 0 2px;
+    padding: 8px 10px;
+    font-size: 10px;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 390px) {
+  .site-header {
+    padding-right: 10px;
+    padding-left: 10px;
+    gap: 7px;
+  }
+  .site-header > .wordmark { font-size: 21px; }
+  .site-header > .main-nav { gap: 5px; }
+  .site-header > .main-nav > a {
+    font-size: 9px;
+    letter-spacing: -.04em;
+  }
+  .site-header > .main-nav > .theme-control {
+    width: 29px;
+    height: 29px;
+    flex-basis: 29px;
+  }
+  .site-header .auth-account-button {
+    margin-left: 0;
+    padding: 7px 8px;
+    font-size: 9px;
+  }
+}
