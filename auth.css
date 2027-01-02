@@ -54,18 +54,42 @@
   font-size: 12px;
   line-height: 1.65;
 }
-.account-modal-close {
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border: 1px solid var(--line, rgba(128,128,128,.3));
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font-size: 18px;
-  cursor: pointer;
+.account-user-email {
+  margin: 0 0 8px;
+  color: var(--ink, #182332);
+  font: 600 14px "DM Sans", sans-serif;
+  overflow-wrap: anywhere;
 }
-.account-google-button, .account-merge-button, .account-signout-button {
+.account-google-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  color: #3c4043;
+  box-shadow: 0 1px 2px rgba(60,64,67,.18);
+  font: 500 14px Arial, sans-serif;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: background .16s, box-shadow .16s, border-color .16s;
+}
+.account-google-button:hover {
+  border-color: #d2e3fc;
+  background: #f8faff;
+  box-shadow: 0 1px 3px rgba(60,64,67,.28);
+}
+.account-google-button:focus-visible {
+  outline: 2px solid #4285f4;
+  outline-offset: 2px;
+}
+.google-logo { display: block; width: 18px; height: 18px; flex: 0 0 18px; }
+.account-signout-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -73,26 +97,14 @@
   min-height: 42px;
   margin-top: 16px;
   padding: 10px 14px;
-  border: 1px solid var(--accent, #3978d4);
+  border: 1px solid var(--line, rgba(128,128,128,.35));
   border-radius: 4px;
-  background: var(--accent, #3978d4);
-  color: #fff;
+  background: transparent;
+  color: var(--ink, inherit);
   font: 700 12px "DM Sans", sans-serif;
   cursor: pointer;
 }
-.account-google-button:hover, .account-merge-button:hover { filter: brightness(1.06); }
-.account-signout-button {
-  border-color: var(--line, rgba(128,128,128,.35));
-  background: transparent;
-  color: var(--ink, inherit);
-}
-.account-choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
-.account-choice-row button { margin-top: 0; }
-.account-choice-row .account-use-cloud {
-  border-color: var(--line, rgba(128,128,128,.35));
-  background: transparent;
-  color: var(--ink, inherit);
-}
+.account-signout-button:hover { border-color: var(--accent, #3978d4); }
 .account-sync-status {
   min-height: 18px;
   margin: 15px 0 0;
@@ -106,5 +118,4 @@
 @media (max-width: 620px) {
   .site-header .auth-account-button { margin-left: 7px; padding: 8px 10px; }
   .account-modal-panel { padding: 21px; }
-  .account-choice-row { grid-template-columns: 1fr; }
 }
