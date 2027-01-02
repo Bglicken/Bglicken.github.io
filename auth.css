@@ -126,3 +126,32 @@
 .account-save-ign-button { min-height:40px; padding:9px 13px; border:1px solid var(--accent,#3978d4); border-radius:4px; background:var(--accent,#3978d4); color:#fff; font:700 12px "DM Sans",sans-serif; cursor:pointer; }
 .account-save-ign-button:hover { filter:brightness(1.06); }
 .account-modal-close[hidden] { display:none !important; }
+
+
+/* Account modal: clear, compact account and sign-in screens. */
+.account-modal-heading { margin-bottom: 15px; }
+.account-modal-heading h2 { margin-bottom: 4px; }
+.account-modal-heading p { font-size: 12px; }
+.account-user-email { margin: 0 0 7px; color: var(--muted,#687386); font-size: 12px; font-weight: 500; }
+.account-sync-note { font-size: 11px; line-height: 1.45; }
+.account-signin-intro { margin-bottom: 8px; color: var(--ink,#182332); font-size: 13px; font-weight: 600; }
+.account-feature-list { margin: 0; padding-left: 19px; color: var(--muted,#687386); font-size: 12px; line-height: 1.65; }
+.account-feature-list li + li { margin-top: 4px; }
+.account-google-button { margin-top: 18px; }
+.account-upgrade-button, .account-back-button {
+  display: flex; align-items: center; justify-content: center; width: 100%;
+  min-height: 42px; margin-top: 12px; padding: 10px 14px;
+  border: 1px solid var(--line,rgba(128,128,128,.35)); border-radius: 4px;
+  background: var(--surface,transparent); color: var(--ink,inherit);
+  font: 700 12px "DM Sans",sans-serif; cursor: pointer;
+}
+.account-upgrade-button:hover, .account-back-button:hover { border-color: var(--accent,#3978d4); color: var(--accent,#3978d4); }
+.account-signout-button { margin-top: 10px; }
+.account-comparison-placeholder {
+  display: flex; flex-direction: column; gap: 6px; margin-top: 16px; padding: 14px;
+  border: 1px solid var(--line,rgba(128,128,128,.3)); border-radius: 5px;
+  background: var(--surface,transparent);
+}
+.account-comparison-placeholder strong { font: 700 13px "Manrope",sans-serif; }
+.account-comparison-placeholder span { color: var(--muted,#687386); font-size: 12px; line-height: 1.55; }
+.account-back-button { margin-top: 16px; }
