@@ -331,11 +331,11 @@
       </div>
 
       <div id="account-upgrade-view" hidden>
-        <p class="account-modal-copy">Compare the features available with and without a Gmail account.</p>
+        <p class="account-modal-copy">Compare the features available with and without an account.</p>
         <div class="account-comparison-scroll">
           <table class="account-comparison-table">
             <thead>
-              <tr><th scope="col">Feature</th><th scope="col">No Account</th><th scope="col">Gmail Account</th></tr>
+              <tr><th scope="col">Feature</th><th scope="col">No Account</th><th scope="col">Basic</th></tr>
             </thead>
             <tbody>
               <tr><th scope="row">Sync</th><td>Local Browser Cache</td><td>Synced Across Devices</td></tr>
@@ -1068,8 +1068,15 @@
     const ACCOUNT_REFRESH_COOLDOWN_MS = 30 * 1000;
     const GUEST_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
     const isGmailAccountSignedIn = () => Boolean(window.__skyblockAuthUser?.id);
+    const getAccountFeatureNumber = (key, fallback) => {
+      const value = Number(window.__skyblockAccount?.features?.[key]);
+      return Number.isFinite(value) && value > 0 ? value : fallback;
+    };
     const getRefreshCooldownDuration = () => isGmailAccountSignedIn()
-      ? ACCOUNT_REFRESH_COOLDOWN_MS
+      ? getAccountFeatureNumber("market_data.refresh_cooldown_seconds", ACCOUNT_REFRESH_COOLDOWN_MS / 1000) * 1000
+      : GUEST_REFRESH_COOLDOWN_MS;
+    const getFlipsRefreshCooldownDuration = () => isGmailAccountSignedIn()
+      ? getAccountFeatureNumber("auction_flipping.refresh_cooldown_seconds", ACCOUNT_REFRESH_COOLDOWN_MS / 1000) * 1000
       : GUEST_REFRESH_COOLDOWN_MS;
     let refreshCooldownInterval = null;
 
@@ -4619,7 +4626,7 @@
       refreshFlipsButton.dataset.coolingDown = "true";
       refreshFlipsLabel.textContent = "Available in " + Math.ceil(remainingMs / 1000) + "s";
     }
-    function startFlipsCooldown(duration = getRefreshCooldownDuration()) {
+    function startFlipsCooldown(duration = getFlipsRefreshCooldownDuration()) {
       localStorage.setItem(FLIPS_COOLDOWN_DURATION_KEY, String(duration));
       localStorage.setItem(FLIPS_COOLDOWN_KEY, String(Date.now() + duration));
       if (flipsCooldownInterval) clearInterval(flipsCooldownInterval);
@@ -4630,7 +4637,7 @@
       const availableAt = Number(localStorage.getItem(FLIPS_COOLDOWN_KEY) || 0);
       if (availableAt > Date.now()) {
         if (!Number(localStorage.getItem(FLIPS_COOLDOWN_DURATION_KEY))) {
-          localStorage.setItem(FLIPS_COOLDOWN_DURATION_KEY, String(getRefreshCooldownDuration()));
+          localStorage.setItem(FLIPS_COOLDOWN_DURATION_KEY, String(getFlipsRefreshCooldownDuration()));
         }
         updateFlipsCooldown();
         flipsCooldownInterval = setInterval(updateFlipsCooldown, 250);
@@ -4657,7 +4664,7 @@
         });
         const result = await response.json().catch(() => ({}));
         if (response.status === 429) {
-          const wait = Math.max(getRefreshCooldownDuration(), Number(result.retryAfter || response.headers.get("Retry-After") || 0) * 1000);
+          const wait = Math.max(getFlipsRefreshCooldownDuration(), Number(result.retryAfter || response.headers.get("Retry-After") || 0) * 1000);
           startFlipsCooldown(wait);
           status.textContent = "Refresh cooldown · try again in " + Math.ceil(wait / 1000) + " seconds.";
           status.classList.remove("is-error");
