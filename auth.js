@@ -116,6 +116,24 @@
     status.classList.toggle("is-error", isError);
   }
 
+  function highlightCurrentTier() {
+    const table = document.querySelector(".account-comparison-table");
+    if (!table) return;
+    const tierCode = currentUserId ? (window.__skyblockAccount?.tierCode || "basic") : "common";
+    table.querySelectorAll("[data-tier-column]").forEach(cell => {
+      const active = cell.dataset.tierColumn === tierCode;
+      cell.classList.toggle("is-current-tier", active);
+      cell.setAttribute("aria-current", active ? "true" : "false");
+    });
+    table.querySelectorAll("tbody tr").forEach(row => {
+      row.querySelectorAll("td").forEach((cell, index) => {
+        const column = table.querySelectorAll("thead [data-tier-column]")[index];
+        const active = column?.dataset.tierColumn === tierCode;
+        cell.classList.toggle("is-current-tier", !!active);
+      });
+    });
+  }
+
   function showAccountView() {
     const button = document.getElementById("account-trigger");
     if (button) button.textContent = currentUserId ? "Account" : "Sign In";
@@ -128,6 +146,7 @@
     showAccountScreen(currentUserId ? "account" : "signin");
     syncIgnSettings();
     updateWelcome();
+    highlightCurrentTier();
   }
 
   async function loadAccountTier(userId) {
@@ -147,10 +166,11 @@
       const features = Object.fromEntries((featureRows || []).map(row => [row.feature_key, row.feature_value]));
       window.__skyblockAccount = {
         tierCode,
-        tierName: tier?.display_name || (tierCode === "basic" ? "Basic" : tierCode),
+        tierName: tier?.display_name || tierCode,
         status: entitlement?.status || "active",
         features
       };
+      highlightCurrentTier();
     } catch (error) {
       console.warn("Could not load account tier; using Basic defaults:", error);
       window.__skyblockAccount = fallback;
