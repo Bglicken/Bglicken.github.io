@@ -11,9 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=20270102-3">
   <script src="theme.js?v=20270102-2" defer></script>
-  <link rel="stylesheet" href="auth.css?v=20270102-1">
+  <link rel="stylesheet" href="auth.css?v=20270102-2">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20270102-1"></script>
+  <script src="auth.js?v=20270102-2"></script>
 
   <style>
     .flipping-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
@@ -294,35 +294,51 @@
     <section class="account-modal-panel">
       <div class="account-modal-heading">
         <div>
-          <h2 id="account-modal-title">Dashboard Account</h2>
-          <p>Optional cloud backup for your dashboard settings.</p>
+          <h2 id="account-modal-title">Sign In</h2>
+          <p id="account-modal-subtitle"></p>
         </div>
         <button class="account-modal-close" id="account-close" type="button" aria-label="Close account dialog">×</button>
       </div>
-      <div id="account-signin-view">
-        <div id="account-signed-out">
-          <p class="account-modal-copy">Continue using the dashboard without signing in. Sign in with Google only when you want your preferences synced across devices.</p>
-          <button class="account-google-button" id="account-google-signin" type="button">
-            <svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.99 46.98 31.86 46.98 24.55Z"/>
-              <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.12.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.56 2.56 10.78l7.97-6.19Z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
-            </svg>
-            <span>Sign in with Google</span>
-          </button>
-        </div>
-        <div id="account-signed-in" hidden>
-          <p class="account-user-email" id="account-user-email"></p>
-          <p class="account-modal-copy">Your dashboard settings are synced to this Google account. Signing out keeps this device's settings intact.</p>
-          <div class="account-ign-settings">
-            <label for="account-minecraft-ign">Minecraft IGN</label>
-            <input id="account-minecraft-ign" name="skyblock-account-player" type="text" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter Minecraft username">
-            <button class="account-save-ign-button" id="account-save-ign" type="button">Save Minecraft IGN</button>
-          </div>
-          <button class="account-signout-button" id="account-signout" type="button">Sign Out</button>
-        </div>
+
+      <div id="account-signed-out" hidden>
+        <p class="account-modal-copy account-signin-intro">Sign In with Google to unlock additional features:</p>
+        <ul class="account-feature-list" id="account-signin-features">
+          <li>Sync your dashboard settings across devices.</li>
+          <li>Back up your dashboard preferences to your Google account.</li>
+          <li>Save your Minecraft IGN to your account.</li>
+        </ul>
+        <button class="account-google-button" id="account-google-signin" type="button">
+          <svg class="google-logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.99 46.98 31.86 46.98 24.55Z"/>
+            <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.12.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.93 7.56 2.56 10.78l7.97-6.19Z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/>
+          </svg>
+          <span>Sign in with Google</span>
+        </button>
       </div>
+
+      <div id="account-signed-in" hidden>
+        <p class="account-user-email" id="account-user-email"></p>
+        <p class="account-modal-copy account-sync-note">All dashboard settings are synced to this Google account.</p>
+        <div class="account-ign-settings">
+          <label for="account-minecraft-ign">Minecraft IGN</label>
+          <input id="account-minecraft-ign" name="skyblock-account-player" type="text" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter Minecraft username">
+          <button class="account-save-ign-button" id="account-save-ign" type="button">Save Minecraft IGN</button>
+        </div>
+        <button class="account-upgrade-button" id="account-upgrade" type="button">Upgrade Account</button>
+        <button class="account-signout-button" id="account-signout" type="button">Sign Out</button>
+      </div>
+
+      <div id="account-upgrade-view" hidden>
+        <p class="account-modal-copy">Compare account types and see what additional features are available.</p>
+        <div class="account-comparison-placeholder">
+          <strong>Account Comparisons Coming Soon</strong>
+          <span>We’ll outline the differences between using the dashboard with a Google account and without one here.</span>
+        </div>
+        <button class="account-back-button" id="account-upgrade-back" type="button">Back to My Account</button>
+      </div>
+
       <p class="account-sync-status" id="account-sync-status" role="status" aria-live="polite">Settings are saved locally on this device.</p>
     </section>
   </div>
