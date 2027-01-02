@@ -147,14 +147,21 @@
     const hasLocal = Object.keys(localMap).length > 0;
 
     if (hasCloud && hasLocal) {
-      showConflict(cloudMap, localMap);
+      if (JSON.stringify(cloudMap) !== JSON.stringify(localMap)) {
+        showConflict(cloudMap, localMap);
+        return;
+      }
+      syncReady = true;
+      setStatus("Your local and cloud settings are already in sync.");
+      showAccountView();
       return;
     }
 
     if (hasCloud) {
       applyPreferences(cloudMap);
       syncReady = true;
-      setStatus("Cloud settings loaded on this device.");
+      window.location.reload();
+      return;
     } else {
       syncReady = true;
       try {
@@ -174,8 +181,8 @@
       await saveCloudPreferences(merged);
       syncReady = true;
       pendingConflict = null;
-      showAccountView();
       setStatus("Local settings merged into your cloud account.");
+      window.location.reload();
     } catch (error) {
       setStatus("Could not merge settings: " + error.message, true);
     }
@@ -186,8 +193,8 @@
     applyPreferences(pendingConflict.cloudMap);
     pendingConflict = null;
     syncReady = true;
-    showAccountView();
-    setStatus("Cloud settings loaded. Your local settings remain in your account history only if previously synced.");
+    setStatus("Cloud settings loaded on this device.");
+    window.location.reload();
   }
 
   async function signIn() {
