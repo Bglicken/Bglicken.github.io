@@ -221,7 +221,52 @@
     .refresh-progress-panel.is-complete .refresh-progress-fill { background:#269b62; }
     .refresh-progress-message { display:block; margin-top:4px; color:var(--text-secondary,inherit); font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
     @keyframes refresh-progress-shimmer { from { background-position:100% 0; } to { background-position:-100% 0; } }
-\n    /* Compact, vertically centered site header for the SkyBlock dashboard. */\n    .hypixel-dashboard-page .site-header { min-height:64px; height:64px; box-sizing:border-box; align-items:center; padding-top:0; padding-bottom:0; }\n    .hypixel-dashboard-page .site-header > * { align-self:center; }\n    .hypixel-dashboard-page .wordmark { line-height:1; }\n    .hypixel-dashboard-page .main-nav { align-items:center; }\n    .hypixel-dashboard-page .main-nav a { line-height:1.2; }\n    .hypixel-dashboard-page .auth-account-button { align-self:center; margin-top:0; margin-bottom:0; }\n    @media (max-width:760px) { .hypixel-dashboard-page .site-header { min-height:58px; height:58px; padding-left:18px; padding-right:18px; } }\n</style>
+
+    /* Compact, vertically centered site header for the SkyBlock dashboard. */
+    .hypixel-dashboard-page .site-header {
+      height: 54px;
+      min-height: 54px;
+      padding-top: 0;
+      padding-bottom: 0;
+      box-sizing: border-box;
+      align-items: center;
+    }
+    .hypixel-dashboard-page .site-header > * { align-self: center; }
+    .hypixel-dashboard-page .wordmark { display: flex; align-items: center; line-height: 1; }
+    .hypixel-dashboard-page .main-nav {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      margin-top: 0;
+      margin-bottom: 0;
+    }
+    .hypixel-dashboard-page .main-nav a {
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .hypixel-dashboard-page .theme-control { display: flex; align-items: center; height: 100%; }
+    .hypixel-dashboard-page .theme-toggle { display: inline-flex; align-items: center; justify-content: center; }
+    .hypixel-dashboard-page .auth-account-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      margin-top: 0;
+      margin-bottom: 0;
+      line-height: 1;
+    }
+    @media (max-width: 760px) {
+      .hypixel-dashboard-page .site-header {
+        height: 52px;
+        min-height: 52px;
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+    }
+</style>
 </head>
 <body class="hypixel-dashboard-page">
   <header class="site-header">
