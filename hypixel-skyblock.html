@@ -315,6 +315,11 @@
         <div id="account-signed-in" hidden>
           <p class="account-user-email" id="account-user-email"></p>
           <p class="account-modal-copy">Your dashboard settings are synced to this Google account. Signing out keeps this device's settings intact.</p>
+          <div class="account-ign-settings">
+            <label for="account-minecraft-ign">Minecraft IGN</label>
+            <input id="account-minecraft-ign" name="skyblock-account-player" type="text" maxlength="16" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter Minecraft username">
+            <button class="account-save-ign-button" id="account-save-ign" type="button">Save Minecraft IGN</button>
+          </div>
           <button class="account-signout-button" id="account-signout" type="button">Sign Out</button>
         </div>
       </div>
@@ -325,7 +330,10 @@
   <main class="subpage-main skyblock-main">
     <div class="skyblock-title-row">
       <img class="hypixel-logo" src="https://hypixel.net/styles/hypixel-v2/images/game-icons/SkyBlock-64.png" alt="Hypixel SkyBlock logo" width="64" height="64">
-      <h1>Bglicken's Hypixel Skyblock Dashboard<span class="heading-dot">.</span></h1>
+      <div class="skyblock-title-copy">
+        <h1>Bglicken's Hypixel Skyblock Dashboard<span class="heading-dot">.</span></h1>
+        <p class="skyblock-welcome" id="skyblock-welcome" hidden></p>
+      </div>
     </div>
 
     <nav class="dashboard-tabs" aria-label="Dashboard sections">
@@ -352,10 +360,6 @@
             <span class="refresh-progress-message" id="refresh-progress-message">Preparing refresh…</span>
           </div>
         </div>
-        <label class="dashboard-ign-control" for="dashboard-ign">
-          <span>Player IGN</span>
-          <input id="dashboard-ign" name="skyblock-player-name" type="text" maxlength="16" autocomplete="off" autocapitalize="none" data-form-type="other" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" spellcheck="false" readonly placeholder="Enter Minecraft username" aria-label="Minecraft username">
-        </label>
       </div>
       <div class="dashboard-overview-group">
         <h3>Economy</h3>
