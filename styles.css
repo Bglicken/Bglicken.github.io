@@ -998,3 +998,42 @@ h1, h2, h3, h4, h5, h6,
     margin-bottom: 10px !important;
   }
 }
+
+
+/* On narrow screens, make room for the expanded theme selector by
+   compressing the navigation labels and gaps instead of widening the page. */
+@media (max-width: 760px) {
+  .hypixel-dashboard-page .main-nav {
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 7px;
+  }
+  .hypixel-dashboard-page .main-nav:has(.theme-control.is-open) {
+    min-width: 0;
+    gap: clamp(3px, 1vw, 6px);
+  }
+  .hypixel-dashboard-page .main-nav:has(.theme-control.is-open) > a {
+    min-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    font-size: clamp(8px, 2.5vw, 10px) !important;
+    letter-spacing: -.045em;
+    white-space: nowrap;
+  }
+  .hypixel-dashboard-page .theme-control.is-open {
+    width: 112px;
+    flex: 0 0 112px;
+  }
+  .hypixel-dashboard-page .theme-control .theme-switcher button {
+    min-width: 23px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .hypixel-dashboard-page .theme-control .theme-switcher button[data-theme-choice="light"],
+  .hypixel-dashboard-page .theme-control .theme-switcher button[data-theme-choice="dark"] {
+    width: 25px;
+    min-width: 25px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+}
