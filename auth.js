@@ -4,7 +4,12 @@
   const SUPABASE_URL = "https://dwvzaltgkkuhbodrorxs.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__LgSTeeq_UZ3WfmvBQRK1A_qJ89hCcR";
   const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      flowType: "pkce"
+    }
   });
 
   const FIXED_KEYS = new Set([
@@ -198,7 +203,10 @@
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.href,
+        // Never send the current fragment/query back to Supabase. The dashboard
+        // can have a trailing "#" from in-page navigation, which breaks the
+        // implicit token response by producing a double-hash callback URL.
+        redirectTo: window.location.origin + window.location.pathname,
         scopes: "openid email profile",
         queryParams: { prompt: "select_account" }
       }
