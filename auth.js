@@ -141,10 +141,14 @@
         return;
       }
 
-      const cloudMap = data?.preferences?.localStorage &&
+      const storedCloudMap = data?.preferences?.localStorage &&
         typeof data.preferences.localStorage === "object"
         ? data.preferences.localStorage
         : {};
+      const cloudMap = Object.fromEntries(
+        Object.entries(storedCloudMap).filter(([key, value]) =>
+          isPreferenceKey(key) && typeof value === "string")
+      );
       const localMap = preferenceSnapshot();
       const hasCloud = Object.keys(cloudMap).length > 0;
       const hasLocal = Object.keys(localMap).length > 0;
