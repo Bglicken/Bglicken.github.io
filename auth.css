@@ -181,3 +181,90 @@
   .account-modal-panel:has(.account-comparison-table) { width:min(100%,94vw); padding:17px; }
   .account-comparison-table th,.account-comparison-table td { padding:10px 8px; font-size:10px; }
 }
+
+
+/* Responsive account comparison: readable tier cards on narrow screens. */
+.account-modal-panel:has(.account-comparison-table) {
+  max-height: min(90dvh, 900px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.account-comparison-scroll { min-width: 0; }
+.account-comparison-mobile { display: none; }
+@media (max-width: 620px) {
+  .account-modal {
+    align-items: start;
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .account-modal-panel:has(.account-comparison-table) {
+    width: 100%;
+    max-width: 520px;
+    max-height: none;
+    margin: auto;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  .account-comparison-scroll {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    margin-top: 12px;
+  }
+  .account-comparison-table { display: none; }
+  .account-comparison-mobile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .account-tier-card {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line, rgba(128,128,128,.3));
+    border-radius: 6px;
+    background: var(--surface, transparent);
+  }
+  .account-tier-card.is-current-tier {
+    border-color: #3984dc;
+    background: rgba(55,130,220,.09);
+    box-shadow: inset 0 0 0 1px rgba(55,130,220,.22);
+  }
+  .account-tier-card h3 {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+    margin: 0 0 8px;
+    font: 800 14px "DM Sans", sans-serif;
+  }
+  .account-tier-card h3 small {
+    color: var(--muted, #687386);
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .account-tier-card dl { display: grid; gap: 0; margin: 0; }
+  .account-tier-feature {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 10px;
+    padding: 7px 0;
+    border-top: 1px solid var(--line, rgba(128,128,128,.18));
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .account-tier-feature dt {
+    min-width: 0;
+    color: var(--muted, #687386);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .account-tier-feature dd {
+    min-width: 0;
+    margin: 0;
+    color: var(--ink, #182332);
+    font-weight: 700;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .account-back-button { margin-top: 12px; }
+}
