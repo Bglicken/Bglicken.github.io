@@ -124,6 +124,7 @@
     if (signedOut) signedOut.hidden = !!currentUserId;
     const email = document.getElementById("account-user-email");
     if (email) email.textContent = currentUserEmail || "Google account connected";
+    showAccountScreen(currentUserId ? "account" : "signin");
     syncIgnSettings();
     updateWelcome();
   }
@@ -149,11 +150,31 @@
     const close = document.getElementById("account-close");
     if (close) close.hidden = onboardingRequired;
     const title = document.getElementById("account-modal-title");
-    if (title) title.textContent = onboardingRequired ? "Set Up Your Minecraft Profile" : "Dashboard Account";
-    const desc = document.querySelector(".account-modal-heading p");
-    if (desc) desc.textContent = onboardingRequired
-      ? "Enter your Minecraft username to finish setting up your dashboard account."
-      : "Optional cloud backup for your dashboard settings.";
+    const subtitle = document.getElementById("account-modal-subtitle");
+    if (title) title.textContent = onboardingRequired ? "Set Up Your Minecraft Profile" : "My Account";
+    if (subtitle) subtitle.textContent = onboardingRequired
+      ? "Finish setting up your dashboard account."
+      : (currentUserEmail || "Google account connected");
+  }
+
+  function showAccountScreen(screen) {
+    const signedOut = document.getElementById("account-signed-out");
+    const signedIn = document.getElementById("account-signed-in");
+    const upgrade = document.getElementById("account-upgrade-view");
+    if (signedOut) signedOut.hidden = screen !== "signin";
+    if (signedIn) signedIn.hidden = screen !== "account";
+    if (upgrade) upgrade.hidden = screen !== "upgrade";
+    const title = document.getElementById("account-modal-title");
+    const subtitle = document.getElementById("account-modal-subtitle");
+    if (screen === "signin") {
+      if (title) title.textContent = "Sign In";
+      if (subtitle) subtitle.textContent = "";
+    } else if (screen === "upgrade") {
+      if (title) title.textContent = "Upgrade Account";
+      if (subtitle) subtitle.textContent = "Account type comparisons";
+    } else {
+      syncIgnSettings();
+    }
   }
 
   async function saveMinecraftIgn() {
@@ -298,6 +319,8 @@
     document.getElementById("account-google-signin")?.addEventListener("click", signIn);
     document.getElementById("account-signout")?.addEventListener("click", signOut);
     document.getElementById("account-save-ign")?.addEventListener("click", saveMinecraftIgn);
+    document.getElementById("account-upgrade")?.addEventListener("click", () => showAccountScreen("upgrade"));
+    document.getElementById("account-upgrade-back")?.addEventListener("click", () => showAccountScreen("account"));
     const modal = document.getElementById("account-modal");
     modal?.addEventListener("click", event => {
       if (event.target === modal && !onboardingRequired) closeModal();
