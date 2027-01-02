@@ -10,35 +10,28 @@
   const initialTheme = validThemes.includes(savedTheme) ? savedTheme : "system";
   root.dataset.theme = initialTheme;
 
-  const themeControl = document.querySelector(".theme-control");
-  const themeToggle = document.querySelector(".theme-toggle");
-  const themeMenu = document.querySelector("#theme-menu");
-  const themeButtons = document.querySelectorAll("[data-theme-choice]");
+  document.addEventListener("DOMContentLoaded", () => {
+    const themeControl = document.querySelector(".theme-control");
+    const themeToggle = document.querySelector(".theme-toggle");
+    const themeMenu = document.querySelector("#theme-menu");
+    const themeButtons = document.querySelectorAll("[data-theme-choice]");
 
-  function applyTheme(theme) {
-    if (!validThemes.includes(theme)) return;
-    root.dataset.theme = theme;
-    themeButtons.forEach((button) => {
-      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
-    });
-    try { localStorage.setItem(storageKey, theme); } catch (_) {}
-  }
+    function applyTheme(theme) {
+      if (!validThemes.includes(theme)) return;
+      root.dataset.theme = theme;
+      themeButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.themeChoice === theme));
+      });
+      try { localStorage.setItem(storageKey, theme); } catch (_) {}
+    }
 
-  function setMenuOpen(open) {
-    if (!themeControl || !themeToggle || !themeMenu) return;
-    themeControl.classList.toggle("is-open", open);
-    themeToggle.setAttribute("aria-expanded", String(open));
-    themeMenu.setAttribute("aria-hidden", String(!open));
-    themeMenu.inert = !open;
-  }
-
-  applyTheme(initialTheme);
-
-  if (themeControl && themeToggle && themeMenu) {
-    themeToggle.addEventListener("click", (event) => {
-      event.stopPropagation();
-      setMenuOpen(!themeControl.classList.contains("is-open"));
-    });
+    function setMenuOpen(open) {
+      if (!themeControl || !themeToggle || !themeMenu) return;
+      themeControl.classList.toggle("is-open", open);
+      themeToggle.setAttribute("aria-expanded", String(open));
+      themeMenu.setAttribute("aria-hidden", String(!open));
+      themeMenu.inert = !open;
+    }
 
     themeButtons.forEach((button) => {
       button.addEventListener("click", () => {
@@ -46,27 +39,28 @@
         setMenuOpen(false);
       });
     });
-
-    document.addEventListener("click", (event) => {
-      if (!themeControl.contains(event.target)) setMenuOpen(false);
+    themeButtons.forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.themeChoice === initialTheme));
     });
 
-    document.addEventListener("focusin", (event) => {
-      if (!themeControl.contains(event.target)) setMenuOpen(false);
-    });
+    if (themeControl && themeToggle && themeMenu) {
+      themeToggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setMenuOpen(!themeControl.classList.contains("is-open"));
+      });
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && themeControl.classList.contains("is-open")) {
-        setMenuOpen(false);
-        themeToggle.focus();
-      }
-    });
-  }
-
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
-    if (root.dataset.theme === "system") {
-      // CSS follows the system preference; this event keeps the selector state intact.
-      applyTheme("system");
+      document.addEventListener("click", (event) => {
+        if (!themeControl.contains(event.target)) setMenuOpen(false);
+      });
+      document.addEventListener("focusin", (event) => {
+        if (!themeControl.contains(event.target)) setMenuOpen(false);
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && themeControl.classList.contains("is-open")) {
+          setMenuOpen(false);
+          themeToggle.focus();
+        }
+      });
     }
   });
 })();
