@@ -23,6 +23,7 @@
   const isPreferenceKey = key => FIXED_KEYS.has(key) || key.startsWith(TOGGLE_PREFIX);
 
   let currentUserId = null;
+  window.__skyblockAccount = null;
   let currentUserEmail = "";
   let syncReady = false;
   let syncPaused = false;
@@ -129,6 +130,33 @@
     updateWelcome();
   }
 
+  async function loadAccountTier(userId) {
+    const fallback = { tierCode: "basic", tierName: "Basic", status: "active", features: {} };
+    try {
+      const { data: entitlement, error: entitlementError } = await supabase
+        .from("user_account_entitlements")
+        .select("tier_code,status")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (entitlementError) throw entitlementError;
+      const tierCode = entitlement?.tier_code || "basic";
+      const [{ data: tier }, { data: featureRows }] = await Promise.all([
+        supabase.from("account_tiers").select("display_name").eq("code", tierCode).maybeSingle(),
+        supabase.from("account_tier_features").select("feature_key,feature_value").eq("tier_code", tierCode)
+      ]);
+      const features = Object.fromEntries((featureRows || []).map(row => [row.feature_key, row.feature_value]));
+      window.__skyblockAccount = {
+        tierCode,
+        tierName: tier?.display_name || (tierCode === "basic" ? "Basic" : tierCode),
+        status: entitlement?.status || "active",
+        features
+      };
+    } catch (error) {
+      console.warn("Could not load account tier; using Basic defaults:", error);
+      window.__skyblockAccount = fallback;
+    }
+  }
+
   function displayName() {
     const metadata = window.__skyblockAuthUser?.user_metadata || {};
     return metadata.full_name || metadata.name || metadata.given_name ||
@@ -207,6 +235,8 @@
     currentUserId = userId;
     currentUserEmail = session.user.email || "";
     window.__skyblockAuthUser = session.user;
+    window.__skyblockAccount = { tierCode: "basic", tierName: "Basic", status: "active", features: {} };
+    await loadAccountTier(userId);
     syncReady = false;
     hydrationInProgressFor = userId;
     showAccountView();
@@ -362,6 +392,7 @@
       currentUserId = null;
       currentUserEmail = "";
       window.__skyblockAuthUser = null;
+      window.__skyblockAccount = null;
       onboardingRequired = false;
       showAccountView();
       setStatus("Not signed in. Settings are saved locally on this device.");
@@ -376,6 +407,7 @@
       currentUserId = null;
       currentUserEmail = "";
       window.__skyblockAuthUser = null;
+      window.__skyblockAccount = null;
       onboardingRequired = false;
       syncReady = false;
       hydrationInProgressFor = null;
