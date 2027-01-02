@@ -31,6 +31,7 @@
   let domReady = false;
   let onboardingRequired = false;
   const IGN_KEY = "bglicken-hypixel-dashboard-ign";
+  const IGN_SETUP_PREFIX = "bglicken-hypixel-ign-setup-";
 
   function preferenceSnapshot() {
     const result = {};
@@ -164,6 +165,7 @@
       return;
     }
     localStorage.setItem(IGN_KEY, ign);
+    if (currentUserId) localStorage.setItem(IGN_SETUP_PREFIX + currentUserId, "complete");
     onboardingRequired = false;
     syncReady = true;
     try {
@@ -210,6 +212,8 @@
         Object.entries(storedCloudMap).filter(([key, value]) =>
           isPreferenceKey(key) && typeof value === "string")
       );
+      const cloudHasIgn = typeof cloudMap[IGN_KEY] === "string" && !!cloudMap[IGN_KEY].trim();
+      const setupStatusKey = IGN_SETUP_PREFIX + userId;
       const localMap = preferenceSnapshot();
       const hasCloud = Object.keys(cloudMap).length > 0;
       const hasLocal = Object.keys(localMap).length > 0;
@@ -220,6 +224,7 @@
         const merged = { ...cloudMap, ...localMap };
         applyPreferences(merged);
         await saveCloudPreferences(merged);
+        if (!cloudHasIgn) localStorage.setItem(setupStatusKey, "required");
         syncReady = true;
         setStatus("Signed in as " + (currentUserEmail || "your Google account") +
           ". Local and cloud settings have been merged.");
@@ -245,7 +250,8 @@
 
       setStatus("Signed in with Google as " + (currentUserEmail || "your account") +
         ". Settings are synced.");
-      onboardingRequired = !(localStorage.getItem(IGN_KEY) || "").trim();
+      onboardingRequired = localStorage.getItem(setupStatusKey) === "required" || !cloudHasIgn;
+      if (onboardingRequired) localStorage.setItem(setupStatusKey, "required");
       showAccountView();
       if (onboardingRequired) openModal();
     } catch (error) {
