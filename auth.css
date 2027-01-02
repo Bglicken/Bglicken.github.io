@@ -119,3 +119,10 @@
   .site-header .auth-account-button { margin-left: 7px; padding: 8px 10px; }
   .account-modal-panel { padding: 21px; }
 }
+
+.account-ign-settings { display:flex; flex-direction:column; gap:7px; margin-top:18px; }
+.account-ign-settings label { color:var(--ink,#182332); font:700 11px "DM Sans",sans-serif; }
+.account-ign-settings input { width:100%; box-sizing:border-box; min-height:42px; padding:10px 12px; border:1px solid var(--line,rgba(128,128,128,.35)); border-radius:4px; background:var(--surface,#fff); color:var(--ink,#182332); font:14px "DM Sans",sans-serif; }
+.account-save-ign-button { min-height:40px; padding:9px 13px; border:1px solid var(--accent,#3978d4); border-radius:4px; background:var(--accent,#3978d4); color:#fff; font:700 12px "DM Sans",sans-serif; cursor:pointer; }
+.account-save-ign-button:hover { filter:brightness(1.06); }
+.account-modal-close[hidden] { display:none !important; }
