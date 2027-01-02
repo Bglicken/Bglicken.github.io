@@ -354,7 +354,7 @@
         </div>
         <label class="dashboard-ign-control" for="dashboard-ign">
           <span>Player IGN</span>
-          <input id="dashboard-ign" name="minecraft-ign" type="text" maxlength="16" autocomplete="nickname" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" spellcheck="false" placeholder="Enter Minecraft username" aria-label="Minecraft username">
+          <input id="dashboard-ign" name="skyblock-player-name" type="text" maxlength="16" autocomplete="off" autocapitalize="none" data-form-type="other" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" spellcheck="false" readonly placeholder="Enter Minecraft username" aria-label="Minecraft username">
         </label>
       </div>
       <div class="dashboard-overview-group">
@@ -4466,6 +4466,8 @@
     // Keep the entered player IGN on this browser.
     const DASHBOARD_IGN_STORAGE_KEY = "bglicken-hypixel-dashboard-ign";
     const dashboardIgnInput = document.getElementById("dashboard-ign");
+    // Keep browser/password-manager autofill from treating the IGN as a login name.
+    dashboardIgnInput.addEventListener("focus", () => dashboardIgnInput.removeAttribute("readonly"), { once: true });
     dashboardIgnInput.value = localStorage.getItem(DASHBOARD_IGN_STORAGE_KEY) || "";
     dashboardIgnInput.addEventListener("input", () => {
       localStorage.setItem(DASHBOARD_IGN_STORAGE_KEY, dashboardIgnInput.value.trim());
