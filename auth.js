@@ -382,21 +382,42 @@
     domReady = true;
     bindUi();
     setStatus("Checking your Google sign-in…");
-    const { data, error } = await supabase.auth.getSession();
-    if (error) {
-      setStatus("Could not verify sign-in status: " + error.message, true);
-      return;
-    }
-    if (data.session) {
-      await hydrateFromCloud(data.session);
-    } else {
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+
+      let verifiedUser = null;
+      if (data.session) {
+        // Confirm the saved session with Supabase before initializing the
+        // dashboard or exposing either account state.
+        const { data: userData, error: userError } = await supabase.auth.getUser();
+        if (userError) throw userError;
+        verifiedUser = userData?.user || null;
+      }
+
+      if (verifiedUser && data.session) {
+        await hydrateFromCloud({ ...data.session, user: verifiedUser });
+      } else {
+        currentUserId = null;
+        currentUserEmail = "";
+        window.__skyblockAuthUser = null;
+        window.__skyblockAccount = null;
+        onboardingRequired = false;
+        showAccountView();
+        setStatus("Not signed in. Settings are saved locally on this device.");
+      }
+    } catch (error) {
       currentUserId = null;
       currentUserEmail = "";
       window.__skyblockAuthUser = null;
       window.__skyblockAccount = null;
-      onboardingRequired = false;
+      window.__skyblockAccountVerificationError = error.message;
       showAccountView();
-      setStatus("Not signed in. Settings are saved locally on this device.");
+      setStatus("Could not verify sign-in status: " + error.message, true);
+    } finally {
+      // The dashboard stays behind the startup screen until account status
+      // and (when signed in) cloud preferences have been initialized.
+      document.documentElement.classList.remove("auth-pending");
     }
   });
 
