@@ -984,3 +984,51 @@ h1, h2, h3, h4, h5, h6,
   .site-header .theme-control .theme-toggle,
   .site-header .theme-control .theme-switcher { transition: none !important; }
 }
+
+
+/* Match JM's expanding in-navigation theme selector on the dashboard. */
+.site-header .main-nav {
+  display:flex;
+  align-items:center;
+  gap:36px;
+  min-width:0;
+  transition:gap .22s ease, margin .22s ease;
+}
+.site-header .main-nav .theme-control {
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  margin:0;
+  transition:flex-basis .24s cubic-bezier(.2,.75,.25,1),width .24s cubic-bezier(.2,.75,.25,1);
+}
+.site-header .main-nav .theme-control.is-open {
+  flex-basis:158px;
+  width:158px;
+}
+.site-header .main-nav .theme-control .theme-switcher {
+  right:0;
+  left:auto;
+  top:50%;
+}
+.site-header .main-nav:has(.theme-control.is-open) {
+  gap:clamp(10px,1.35vw,20px);
+  margin-right:20px;
+}
+.site-header .main-nav:has(.theme-control.is-open) > a {
+  font-size:11px;
+  letter-spacing:-.025em;
+}
+.site-header .main-nav:has(.theme-control.is-open) > a:last-of-type {
+  white-space:nowrap;
+}
+.site-header .auth-account-button {
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+@media(max-width:760px) {
+  .site-header { padding-inline:18px; }
+  .site-header .main-nav { gap:clamp(8px,2vw,16px); margin-right:14px; }
+  .site-header .main-nav:has(.theme-control.is-open) { gap:8px; margin-right:10px; }
+  .site-header .main-nav:has(.theme-control.is-open) > a { font-size:10px; }
+  .site-header .main-nav .theme-control.is-open { flex-basis:148px; width:148px; }
+}
