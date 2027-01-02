@@ -11,6 +11,9 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
+  <link rel="stylesheet" href="auth.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="auth.js"></script>
 
   <style>
     .flipping-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
@@ -229,7 +232,38 @@
       <a href="contact-me.html">Contact Me</a>
     </nav>
     <button class="theme-toggle" type="button" aria-label="Switch color theme">◐ <span>Dark mode</span></button>
+    <button class="auth-account-button" id="account-trigger" type="button">Sign In</button>
   </header>
+
+  <div class="account-modal" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title" hidden>
+    <section class="account-modal-panel">
+      <div class="account-modal-heading">
+        <div>
+          <h2 id="account-modal-title">Dashboard Account</h2>
+          <p>Optional cloud backup for your dashboard settings.</p>
+        </div>
+        <button class="account-modal-close" id="account-close" type="button" aria-label="Close account dialog">×</button>
+      </div>
+      <div id="account-signin-view">
+        <div id="account-signed-out">
+          <p class="account-modal-copy">Continue using the dashboard without signing in. Sign in with Google only when you want your preferences synced across devices.</p>
+          <button class="account-google-button" id="account-google-signin" type="button">Continue With Google</button>
+        </div>
+        <div id="account-signed-in" hidden>
+          <p class="account-modal-copy">Your account is connected. Dashboard preferences will sync to your private cloud record. Signing out keeps this device's settings intact.</p>
+          <button class="account-signout-button" id="account-signout" type="button">Sign Out</button>
+        </div>
+      </div>
+      <div id="account-conflict-view" hidden>
+        <p class="account-modal-copy">There are settings saved on this device and in your cloud account. Merge this device's settings into the cloud (local values take priority when the same setting differs), or load the cloud settings onto this device.</p>
+        <div class="account-choice-row">
+          <button class="account-merge-button" id="account-merge-local" type="button">Merge Local Settings</button>
+          <button class="account-merge-button account-use-cloud" id="account-use-cloud" type="button">Use Cloud Settings</button>
+        </div>
+      </div>
+      <p class="account-sync-status" id="account-sync-status" role="status" aria-live="polite">Settings are saved locally on this device.</p>
+    </section>
+  </div>
 
   <main class="subpage-main skyblock-main">
     <p class="eyebrow"><span class="eyebrow-line"></span> PERSONAL PROJECT / HYPIXEL SKYBLOCK</p>
