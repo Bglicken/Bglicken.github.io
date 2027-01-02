@@ -116,6 +116,88 @@
     status.classList.toggle("is-error", isError);
   }
 
+
+  // The comparison table is the single source of truth for both the mobile
+  // account cards and the signed-out explanation of Uncommon benefits.
+  function renderAccountComparisonViews() {
+    const table = document.querySelector(".account-comparison-table");
+    const scroll = table?.closest(".account-comparison-scroll");
+    if (!table || !scroll) return;
+
+    let mobile = scroll.querySelector(".account-comparison-mobile");
+    if (!mobile) {
+      mobile = document.createElement("div");
+      mobile.className = "account-comparison-mobile";
+      mobile.setAttribute("aria-label", "Account tier comparison");
+      scroll.appendChild(mobile);
+    }
+    mobile.replaceChildren();
+
+    const tierHeaders = Array.from(table.querySelectorAll("thead [data-tier-column]"));
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    tierHeaders.forEach((header, tierIndex) => {
+      const tierCode = header.dataset.tierColumn;
+      const card = document.createElement("section");
+      card.className = "account-tier-card";
+      card.dataset.tierColumn = tierCode;
+
+      const heading = document.createElement("h3");
+      const rarity = header.querySelector(".tier-rarity");
+      const subtitle = header.querySelector(".tier-subtitle");
+      const title = document.createElement("span");
+      title.className = rarity?.className || "tier-rarity";
+      title.textContent = rarity?.textContent || header.textContent.trim();
+      heading.appendChild(title);
+      if (subtitle?.textContent.trim()) {
+        const sub = document.createElement("small");
+        sub.textContent = subtitle.textContent.trim();
+        heading.appendChild(sub);
+      }
+      card.appendChild(heading);
+
+      const list = document.createElement("dl");
+      rows.forEach(row => {
+        const feature = row.querySelector("th[scope='row']")?.textContent.trim() || "Feature";
+        const value = row.querySelectorAll("td")[tierIndex]?.textContent.trim() || "—";
+        const item = document.createElement("div");
+        item.className = "account-tier-feature";
+        const term = document.createElement("dt");
+        term.textContent = feature;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        item.append(term, description);
+        list.appendChild(item);
+      });
+      card.appendChild(list);
+      mobile.appendChild(card);
+    });
+
+    const benefits = document.getElementById("account-signin-features");
+    if (benefits) {
+      benefits.replaceChildren();
+      const commonHeader = tierHeaders.find(header => header.dataset.tierColumn === "common");
+      const uncommonHeader = tierHeaders.find(header => header.dataset.tierColumn === "basic");
+      const commonIndex = tierHeaders.indexOf(commonHeader);
+      const uncommonIndex = tierHeaders.indexOf(uncommonHeader);
+      rows.forEach(row => {
+        const feature = row.querySelector("th[scope='row']")?.textContent.trim() || "Feature";
+        const cells = row.querySelectorAll("td");
+        const commonValue = cells[commonIndex]?.textContent.trim() || "";
+        const uncommonValue = cells[uncommonIndex]?.textContent.trim() || "";
+        if (!commonValue || !uncommonValue || commonValue === uncommonValue) return;
+        const item = document.createElement("li");
+        item.textContent = feature + ": " + uncommonValue + " (Common: " + commonValue + ")";
+        benefits.appendChild(item);
+      });
+      if (!benefits.children.length) {
+        const item = document.createElement("li");
+        item.textContent = "Your dashboard account benefits are shown in the account comparison.";
+        benefits.appendChild(item);
+      }
+    }
+    highlightCurrentTier();
+  }
+
   function highlightCurrentTier() {
     const table = document.querySelector(".account-comparison-table");
     if (!table) return;
@@ -124,6 +206,9 @@
       const active = cell.dataset.tierColumn === tierCode;
       cell.classList.toggle("is-current-tier", active);
       cell.setAttribute("aria-current", active ? "true" : "false");
+    });
+    document.querySelectorAll(".account-tier-card[data-tier-column]").forEach(card => {
+      card.classList.toggle("is-current-tier", card.dataset.tierColumn === tierCode);
     });
     table.querySelectorAll("tbody tr").forEach(row => {
       row.querySelectorAll("td").forEach((cell, index) => {
@@ -366,6 +451,7 @@
   }
 
   function bindUi() {
+    renderAccountComparisonViews();
     document.getElementById("account-trigger")?.addEventListener("click", openModal);
     document.getElementById("account-close")?.addEventListener("click", closeModal);
     document.getElementById("account-google-signin")?.addEventListener("click", signIn);
