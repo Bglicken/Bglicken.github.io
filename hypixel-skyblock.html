@@ -13,26 +13,24 @@
   <script src="theme.js?v=20270102-2" defer></script>
   <link rel="stylesheet" href="auth.css?v=20270102-3">
   <style>
-    /* Supabase restores its persisted browser session after page scripts start.
-       Use that local hint to avoid briefly showing "Sign In" to returning users. */
-    .auth-session-hint #account-trigger { font-size:0; }
-    .auth-session-hint #account-trigger::after {
-      content:"Account";
-      font:700 11px "DM Sans",sans-serif;
-      letter-spacing:.04em;
+    /* Hold the dashboard until Supabase has verified the startup session. */
+    html.auth-pending body { opacity:0; pointer-events:none; }
+    html.auth-pending::before {
+      content:"Checking account…";
+      position:fixed;
+      inset:0;
+      z-index:20000;
+      display:grid;
+      place-items:center;
+      background:var(--page-bg,#fff);
+      color:var(--text-secondary,#687386);
+      font:600 13px "DM Sans",sans-serif;
+      letter-spacing:.02em;
     }
   </style>
-  <script>
-    (() => {
-      try {
-        const stored = localStorage.getItem("sb-dwvzaltgkkuhbodrorxs-auth-token");
-        const session = stored ? JSON.parse(stored) : null;
-        if (session?.user?.id) document.documentElement.classList.add("auth-session-hint");
-      } catch (_) {}
-    })();
-  </script>
+  <script>document.documentElement.classList.add("auth-pending");</script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="auth.js?v=20270102-5"></script>
+  <script src="auth.js?v=20270102-6"></script>
 
   <style>
     .flipping-heading { display:flex; justify-content:space-between; align-items:center; gap:16px; }
