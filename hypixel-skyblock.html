@@ -331,10 +331,19 @@
       </div>
 
       <div id="account-upgrade-view" hidden>
-        <p class="account-modal-copy">Compare account types and see what additional features are available.</p>
-        <div class="account-comparison-placeholder">
-          <strong>Account Comparisons Coming Soon</strong>
-          <span>We’ll outline the differences between using the dashboard with a Google account and without one here.</span>
+        <p class="account-modal-copy">Compare the features available with and without a Gmail account.</p>
+        <div class="account-comparison-scroll">
+          <table class="account-comparison-table">
+            <thead>
+              <tr><th scope="col">Feature</th><th scope="col">No Account</th><th scope="col">Gmail Account</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Sync</th><td>Local Browser Cache</td><td>Synced Across Devices</td></tr>
+              <tr><th scope="row">Refresh Data</th><td>5 Minutes</td><td>30 Seconds</td></tr>
+              <tr><th scope="row">Auction Flipping</th><td>5 Minutes</td><td>30 Seconds</td></tr>
+              <tr><th scope="row">Hypixel Account</th><td>None</td><td>Saved Across Devices</td></tr>
+            </tbody>
+          </table>
         </div>
         <button class="account-back-button" id="account-upgrade-back" type="button">Back to My Account</button>
       </div>
@@ -1039,8 +1048,14 @@
         pricedCount + " item pairs currently have complete prices.";
     }
 
-    const REFRESH_COOLDOWN_MS = 5000;
     const REFRESH_COOLDOWN_KEY = "bglickenAllMarketRefreshAvailableAt";
+    const REFRESH_COOLDOWN_DURATION_KEY = "bglickenAllMarketRefreshDuration";
+    const ACCOUNT_REFRESH_COOLDOWN_MS = 30 * 1000;
+    const GUEST_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
+    const isGmailAccountSignedIn = () => Boolean(window.__skyblockAuthUser?.id);
+    const getRefreshCooldownDuration = () => isGmailAccountSignedIn()
+      ? ACCOUNT_REFRESH_COOLDOWN_MS
+      : GUEST_REFRESH_COOLDOWN_MS;
     let refreshCooldownInterval = null;
 
     const money = value => {
@@ -1676,12 +1691,14 @@
       const button = document.getElementById("refresh-all-data");
       const label = document.getElementById("refresh-all-label");
       const availableAt = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
+      const duration = Math.max(1, Number(localStorage.getItem(REFRESH_COOLDOWN_DURATION_KEY) || getRefreshCooldownDuration()));
       const remainingMs = availableAt - Date.now();
 
       if (remainingMs <= 0) {
         if (refreshCooldownInterval) clearInterval(refreshCooldownInterval);
         refreshCooldownInterval = null;
         localStorage.removeItem(REFRESH_COOLDOWN_KEY);
+        localStorage.removeItem(REFRESH_COOLDOWN_DURATION_KEY);
         delete button.dataset.coolingDown;
         button.disabled = false;
         button.style.setProperty("--cooldown-progress", "0%");
@@ -1691,7 +1708,7 @@
       }
 
       const remainingSeconds = Math.ceil(remainingMs / 1000);
-      const elapsedPercent = 100 - (remainingMs / REFRESH_COOLDOWN_MS * 100);
+      const elapsedPercent = 100 - (remainingMs / duration * 100);
       button.dataset.coolingDown = "true";
       button.disabled = true;
       button.style.setProperty("--cooldown-progress", elapsedPercent + "%");
@@ -1700,7 +1717,9 @@
     }
 
     function startRefreshCooldown() {
-      localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
+      const duration = getRefreshCooldownDuration();
+      localStorage.setItem(REFRESH_COOLDOWN_DURATION_KEY, String(duration));
+      localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + duration));
       if (refreshCooldownInterval) clearInterval(refreshCooldownInterval);
       updateRefreshCooldown();
       refreshCooldownInterval = setInterval(updateRefreshCooldown, 250);
@@ -1709,17 +1728,20 @@
     function initializeRefreshCooldown() {
       const existingCooldown = Number(localStorage.getItem(REFRESH_COOLDOWN_KEY) || 0);
       if (existingCooldown > Date.now()) {
-        // A page reload during cooldown restarts the 5-second lockout,
-        // then automatically refreshes all market data after a short delay.
-        localStorage.setItem(REFRESH_COOLDOWN_KEY, String(Date.now() + REFRESH_COOLDOWN_MS));
+        // Preserve the original expiry across reloads instead of restarting the cooldown.
+        const remainingMs = existingCooldown - Date.now();
+        if (!Number(localStorage.getItem(REFRESH_COOLDOWN_DURATION_KEY))) {
+          localStorage.setItem(REFRESH_COOLDOWN_DURATION_KEY, String(getRefreshCooldownDuration()));
+        }
         updateRefreshCooldown();
         refreshCooldownInterval = setInterval(updateRefreshCooldown, 250);
         setTimeout(() => {
           Promise.allSettled([loadAuctionData(), loadBazaarData(), loadSkinData(), loadMinionData(), loadMinionRecipes(), loadRegularAuctions()]);
-        }, 5000);
+        }, remainingMs);
         return true;
       }
       localStorage.removeItem(REFRESH_COOLDOWN_KEY);
+      localStorage.removeItem(REFRESH_COOLDOWN_DURATION_KEY);
       updateRefreshCooldown();
       return false;
     }
@@ -4560,9 +4582,53 @@
     const refreshFlipsButton = document.getElementById("refresh-flips");
     const refreshFlipsLabel = document.getElementById("refresh-flips-label");
     const FLIPS_REFRESH_ENDPOINT = "https://bglicken-hypixel-collector.benjamin-glicken.workers.dev/run-flips";
+    const FLIPS_COOLDOWN_KEY = "bglickenFlipsRefreshAvailableAt";
+    const FLIPS_COOLDOWN_DURATION_KEY = "bglickenFlipsRefreshDuration";
+    let flipsCooldownInterval = null;
+    function updateFlipsCooldown() {
+      const availableAt = Number(localStorage.getItem(FLIPS_COOLDOWN_KEY) || 0);
+      const remainingMs = availableAt - Date.now();
+      if (remainingMs <= 0) {
+        if (flipsCooldownInterval) clearInterval(flipsCooldownInterval);
+        flipsCooldownInterval = null;
+        localStorage.removeItem(FLIPS_COOLDOWN_KEY);
+        localStorage.removeItem(FLIPS_COOLDOWN_DURATION_KEY);
+        if (!refreshFlipsButton.dataset.scanning) {
+          refreshFlipsButton.disabled = false;
+          refreshFlipsLabel.textContent = "Refresh Flips";
+        }
+        return;
+      }
+      refreshFlipsButton.disabled = true;
+      refreshFlipsButton.dataset.coolingDown = "true";
+      refreshFlipsLabel.textContent = "Available in " + Math.ceil(remainingMs / 1000) + "s";
+    }
+    function startFlipsCooldown(duration = getRefreshCooldownDuration()) {
+      localStorage.setItem(FLIPS_COOLDOWN_DURATION_KEY, String(duration));
+      localStorage.setItem(FLIPS_COOLDOWN_KEY, String(Date.now() + duration));
+      if (flipsCooldownInterval) clearInterval(flipsCooldownInterval);
+      updateFlipsCooldown();
+      flipsCooldownInterval = setInterval(updateFlipsCooldown, 250);
+    }
+    function initializeFlipsCooldown() {
+      const availableAt = Number(localStorage.getItem(FLIPS_COOLDOWN_KEY) || 0);
+      if (availableAt > Date.now()) {
+        if (!Number(localStorage.getItem(FLIPS_COOLDOWN_DURATION_KEY))) {
+          localStorage.setItem(FLIPS_COOLDOWN_DURATION_KEY, String(getRefreshCooldownDuration()));
+        }
+        updateFlipsCooldown();
+        flipsCooldownInterval = setInterval(updateFlipsCooldown, 250);
+        return;
+      }
+      localStorage.removeItem(FLIPS_COOLDOWN_KEY);
+      localStorage.removeItem(FLIPS_COOLDOWN_DURATION_KEY);
+      updateFlipsCooldown();
+    }
+    initializeFlipsCooldown();
     refreshFlipsButton.addEventListener("click", async () => {
       if (refreshFlipsButton.disabled) return;
       refreshFlipsButton.disabled = true;
+      refreshFlipsButton.dataset.scanning = "true";
       refreshFlipsLabel.textContent = "Starting scan…";
       const status = document.getElementById("flipping-status");
       const previousSnapshotTime = regularAuctionLastUpdate;
@@ -4575,12 +4641,14 @@
         });
         const result = await response.json().catch(() => ({}));
         if (response.status === 429) {
-          const wait = Math.max(1, Number(result.retryAfter || response.headers.get("Retry-After") || 90));
-          status.textContent = "Refresh cooldown · try again in " + wait + " seconds.";
+          const wait = Math.max(getRefreshCooldownDuration(), Number(result.retryAfter || response.headers.get("Retry-After") || 0) * 1000);
+          startFlipsCooldown(wait);
+          status.textContent = "Refresh cooldown · try again in " + Math.ceil(wait / 1000) + " seconds.";
           status.classList.remove("is-error");
           return;
         }
         if (!response.ok || !result.ok) throw new Error(result.error || "The manual scan could not be started (HTTP " + response.status + ").");
+        startFlipsCooldown();
         status.textContent = "Manual Hypixel scan started · waiting for a fresh snapshot…";
         status.classList.remove("is-error");
         refreshFlipsLabel.textContent = "Scanning…";
@@ -4602,8 +4670,8 @@
         status.textContent = "Could not refresh flips: " + error.message;
         status.classList.add("is-error");
       } finally {
-        refreshFlipsButton.disabled = false;
-        refreshFlipsLabel.textContent = "Refresh Flips";
+        delete refreshFlipsButton.dataset.scanning;
+        updateFlipsCooldown();
       }
     });
     ["flipping-hours","flipping-min-profit","flipping-min-percent","flipping-profit-target"].forEach(id => {
