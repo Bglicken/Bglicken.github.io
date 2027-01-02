@@ -363,16 +363,31 @@
 
     <nav class="dashboard-tabs" aria-label="Dashboard sections">
       <button class="dashboard-tab is-active" type="button" data-tab="dashboard" aria-selected="true">Dashboard</button>
-      <button class="dashboard-tab" type="button" data-tab="flipping" aria-selected="false">Flipping</button>
-      <button class="dashboard-tab" type="button" data-tab="bits" aria-selected="false">Bits</button>
-      <button class="dashboard-tab" type="button" data-tab="kat" aria-selected="false">Kat</button>
+      <details class="dashboard-nav-menu">
+        <summary>Economy <span class="dashboard-nav-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="dashboard-nav-dropdown">
+          <button class="dashboard-tab" type="button" data-tab="flipping" aria-selected="false">Flipping</button>
+          <button class="dashboard-tab" type="button" data-tab="bits" aria-selected="false">Bits</button>
+          <button class="dashboard-tab" type="button" data-tab="time-sack" aria-selected="false">Time Sack</button>
+          <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
+        </div>
+      </details>
       <button class="dashboard-tab" type="button" data-tab="minions" aria-selected="false">Minions</button>
-      <button class="dashboard-tab" type="button" data-tab="time-sack" aria-selected="false">Time Sack</button>
-      <button class="dashboard-tab" type="button" data-tab="skins" aria-selected="false">Skins</button>
-      <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
-      <button class="dashboard-tab" type="button" data-tab="budgets" aria-selected="false">Budgets</button>
-      <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar Data</button>
-      <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
+      <details class="dashboard-nav-menu">
+        <summary>Coming Soon <span class="dashboard-nav-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="dashboard-nav-dropdown">
+          <button class="dashboard-tab" type="button" data-tab="kat" aria-selected="false">Kat</button>
+          <button class="dashboard-tab" type="button" data-tab="investments" aria-selected="false">Investments</button>
+          <button class="dashboard-tab" type="button" data-tab="budgets" aria-selected="false">Budgets</button>
+        </div>
+      </details>
+      <details class="dashboard-nav-menu">
+        <summary>Data <span class="dashboard-nav-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="dashboard-nav-dropdown">
+          <button class="dashboard-tab" type="button" data-tab="bazaar" aria-selected="false">Bazaar Data</button>
+          <button class="dashboard-tab" type="button" data-tab="auction" aria-selected="false">Auction Data</button>
+        </div>
+      </details>
     </nav>
 
     <section class="dashboard-view" id="view-dashboard">
@@ -4512,6 +4527,7 @@
           item.classList.toggle("is-active", active);
           item.setAttribute("aria-selected", String(active));
         });
+        document.querySelectorAll(".dashboard-nav-menu").forEach(menu => { menu.open = false; });
         document.querySelectorAll(".dashboard-view").forEach(view => {
           view.hidden = view.id !== "view-" + tab.dataset.tab;
         });
